@@ -408,7 +408,7 @@ export class NoticesService {
            $1, $2, $3, $4, $5, $6, 'draft',
            $7, $8, $9,
            CASE
-             WHEN $10::double precision IS NULL OR $11::double precision IS NULL THEN NULL
+             WHEN $10::double precision IS NULL OR $11::double precision IS NULL THEN NULL::extensions.geography
              ELSE extensions.ST_SetSRID(extensions.ST_MakePoint($11::double precision, $10::double precision), 4326)::extensions.geography
            END,
            $12, $13, $14, $15, $16,
@@ -547,7 +547,7 @@ export class NoticesService {
                place_id = $7,
                transit_line = $8,
                location = CASE
-                 WHEN $9::double precision IS NULL OR $10::double precision IS NULL THEN NULL
+                 WHEN $9::double precision IS NULL OR $10::double precision IS NULL THEN NULL::extensions.geography
                  ELSE extensions.ST_SetSRID(extensions.ST_MakePoint($10::double precision, $9::double precision), 4326)::extensions.geography
                END,
                source_name = $11,

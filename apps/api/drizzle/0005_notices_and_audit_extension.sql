@@ -10,7 +10,7 @@ CREATE TABLE "unimovil"."notices" (
 	"affected_zone" text NOT NULL,
 	"place_id" text,
 	"transit_line" text,
-	"location" "extensions"."geography(Point,4326)",
+	"location" extensions.geography(Point,4326),
 	"source_name" text NOT NULL,
 	"source_reference" text,
 	"is_restriction" boolean DEFAULT false NOT NULL,
@@ -71,6 +71,7 @@ CREATE POLICY notices_public_read ON unimovil.notices
   USING (status = 'published' AND starts_at <= now() AND (expires_at IS NULL OR expires_at > now()));
 --> statement-breakpoint
 DROP VIEW IF EXISTS unimovil.public_notices;
+--> statement-breakpoint
 CREATE VIEW unimovil.public_notices WITH (security_barrier = true, security_invoker = true) AS
 SELECT public_id,
        title,
@@ -109,6 +110,7 @@ REVOKE DELETE ON unimovil.notices FROM anon, authenticated, unimovil_runtime;
 ALTER TABLE unimovil.incident_audit_events
   DROP CONSTRAINT IF EXISTS incident_audit_action_check,
   DROP CONSTRAINT IF EXISTS incident_audit_entity_type_check;
+--> statement-breakpoint
 ALTER TABLE unimovil.incident_audit_events
   ADD CONSTRAINT incident_audit_action_check CHECK (
     action IN (
