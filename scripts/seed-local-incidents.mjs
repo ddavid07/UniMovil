@@ -36,8 +36,37 @@ try {
      )
      ON CONFLICT (public_id) DO NOTHING`,
   );
+  await client.query(
+    `INSERT INTO unimovil.notices
+       (public_id, title, summary, body, category, priority, status,
+        affected_zone, place_id, location, source_name, source_reference,
+        is_restriction, affects_routing, route_impact_note, starts_at, expires_at)
+     VALUES (
+       'local-demo-campus-notice',
+       'Aviso sintético de ejemplo: paso peatonal en revisión',
+       'Dato de demostración local. No representa un corte oficial de la UCM.',
+       'Este aviso sintético permite comprobar el flujo local de consulta y administración de avisos sin datos reales.',
+       'maintenance',
+       'medium',
+       'published',
+       'Entorno de Ciudad Universitaria (ejemplo sintético)',
+       NULL,
+       extensions.ST_SetSRID(
+         extensions.ST_MakePoint(-3.7262::double precision, 40.4486::double precision),
+         4326
+       )::extensions.geography,
+       'Seed sintético local de UniMovil',
+       'local-seed-sprint-9',
+       true,
+       false,
+       NULL,
+       now() - interval '1 hour',
+       now() + interval '14 days'
+     )
+     ON CONFLICT (public_id) DO NOTHING`,
+  );
 } finally {
   await client.end();
 }
 
-console.log('Inserted the synthetic local public incident fixture if it was absent.');
+console.log('Inserted synthetic local public incident and notice fixtures if absent.');

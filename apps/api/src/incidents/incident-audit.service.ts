@@ -21,6 +21,15 @@ const ALLOWED_CHANGE_FIELDS = new Set([
   'publishedRevision',
   'duplicateOfIncidentId',
   'closureKind',
+  'title',
+  'status',
+  'priority',
+  'startsAt',
+  'expiresAt',
+  'affectedZone',
+  'sourceName',
+  'isRestriction',
+  'affectsRouting',
 ]);
 
 export interface RecordAuditEventInput {
@@ -47,11 +56,15 @@ export function sanitizeAuditChanges(
   for (const [key, value] of Object.entries(changes)) {
     if (!ALLOWED_CHANGE_FIELDS.has(key) || !value) continue;
     const before =
-      typeof value.before === 'string' || typeof value.before === 'number'
+      typeof value.before === 'string' ||
+      typeof value.before === 'number' ||
+      typeof value.before === 'boolean'
         ? value.before
         : null;
     const after =
-      typeof value.after === 'string' || typeof value.after === 'number'
+      typeof value.after === 'string' ||
+      typeof value.after === 'number' ||
+      typeof value.after === 'boolean'
         ? value.after
         : null;
     sanitized[key] = { before, after };

@@ -54,6 +54,10 @@ export const AUDIT_ACTION_LABELS: Readonly<Record<AuditAction, string>> = {
   publish_incident: 'Publicación aprobada',
   unpublish_incident: 'Retirada de publicación',
   access_evidence: 'Acceso a evidencia privada',
+  create_notice: 'Borrador de aviso creado',
+  update_notice: 'Edición de aviso',
+  publish_notice: 'Publicación o programación de aviso',
+  withdraw_notice: 'Retirada de aviso',
   access_denied: 'Acceso denegado',
 };
 
@@ -65,6 +69,7 @@ export const AUDIT_OUTCOME_LABELS: Readonly<Record<AuditOutcome, string>> = {
 export const AUDIT_ENTITY_LABELS: Readonly<Record<AuditEntityType, string>> = {
   incident: 'Incidencia',
   incident_attachment: 'Evidencia privada',
+  notice: 'Aviso o restricción',
   audit_log: 'Auditoría',
 };
 
@@ -80,6 +85,10 @@ export const AUDIT_REASON_LABELS: Readonly<Record<AuditReasonCode, string>> = {
   INVALID_ASSIGNEE_ROLE: 'La cuenta asignada no es gestora',
   UNASSIGNED_IN_PROGRESS: 'Caso en proceso sin responsable',
   INVALID_PUBLIC_PROJECTION: 'Proyección pública incompleta',
+  INVALID_VALIDITY_WINDOW: 'Ventana de vigencia no válida',
+  INVALID_ROUTING_IMPACT: 'Impacto en rutas incompleto o sin ubicación',
+  INVALID_NOTICE_TRANSITION: 'Cambio de estado de aviso no permitido',
+  ALREADY_WITHDRAWN: 'El aviso ya está retirado',
   CONFLICT_REVISION: 'Conflicto de revisión concurrente',
   NOT_FOUND: 'Elemento no encontrado',
   VALIDATION_ERROR: 'Validación rechazada',

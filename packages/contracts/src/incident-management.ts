@@ -47,6 +47,10 @@ export const auditActions = [
   'publish_incident',
   'unpublish_incident',
   'access_evidence',
+  'create_notice',
+  'update_notice',
+  'publish_notice',
+  'withdraw_notice',
   'access_denied',
 ] as const;
 
@@ -55,6 +59,7 @@ export const auditOutcomes = ['success', 'rejected'] as const;
 export const auditEntityTypes = [
   'incident',
   'incident_attachment',
+  'notice',
   'audit_log',
 ] as const;
 
@@ -70,6 +75,10 @@ export const auditReasonCodes = [
   'INVALID_ASSIGNEE_ROLE',
   'UNASSIGNED_IN_PROGRESS',
   'INVALID_PUBLIC_PROJECTION',
+  'INVALID_VALIDITY_WINDOW',
+  'INVALID_ROUTING_IMPACT',
+  'INVALID_NOTICE_TRANSITION',
+  'ALREADY_WITHDRAWN',
   'CONFLICT_REVISION',
   'NOT_FOUND',
   'VALIDATION_ERROR',
@@ -388,8 +397,8 @@ export interface AdminIncidentDetail extends AdminIncidentSummary {
 }
 
 export interface AuditFieldChange {
-  before: string | number | null;
-  after: string | number | null;
+  before: string | number | boolean | null;
+  after: string | number | boolean | null;
 }
 
 export interface AuditEventRecord {
