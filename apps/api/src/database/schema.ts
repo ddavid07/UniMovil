@@ -1,4 +1,5 @@
 import {
+  boolean,
   customType,
   index,
   integer,
@@ -257,5 +258,82 @@ export const publicIncidents = appSchema
     updatedAt: timestamp('updated_at', { withTimezone: true }),
     latitude: text('latitude'),
     longitude: text('longitude'),
+  })
+  .existing();
+
+export const notices = appSchema.table(
+  'notices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    publicId: text('public_id').notNull().unique(),
+    title: text('title').notNull(),
+    summary: text('summary').notNull(),
+    body: text('body').notNull(),
+    category: text('category').notNull(),
+    priority: text('priority').notNull(),
+    status: text('status').notNull().default('draft'),
+    affectedZone: text('affected_zone').notNull(),
+    placeId: text('place_id'),
+    transitLine: text('transit_line'),
+    location: geographyPoint('location'),
+    sourceName: text('source_name').notNull(),
+    sourceReference: text('source_reference'),
+    isRestriction: boolean('is_restriction').notNull().default(false),
+    affectsRouting: boolean('affects_routing').notNull().default(false),
+    routeImpactNote: text('route_impact_note'),
+    startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    createdBy: uuid('created_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    updatedBy: uuid('updated_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    publishedBy: uuid('published_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    withdrawnBy: uuid('withdrawn_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    withdrawalReason: text('withdrawal_reason'),
+    revision: integer('revision').notNull().default(1),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('notices_public_active_idx').on(
+      table.status,
+      table.startsAt,
+      table.expiresAt,
+      table.priority,
+      table.updatedAt,
+    ),
+    index('notices_admin_queue_idx').on(table.status, table.priority, table.updatedAt),
+    index('notices_location_idx').using('gist', table.location),
+  ],
+);
+
+export const publicNotices = appSchema
+  .view('public_notices', {
+    publicId: text('public_id'),
+    title: text('title'),
+    summary: text('summary'),
+    body: text('body'),
+    category: text('category'),
+    priority: text('priority'),
+    affectedZone: text('affected_zone'),
+    placeId: text('place_id'),
+    transitLine: text('transit_line'),
+    latitude: text('latitude'),
+    longitude: text('longitude'),
+    startsAt: timestamp('starts_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }),
+    updatedAt: timestamp('updated_at', { withTimezone: true }),
+    sourceName: text('source_name'),
+    isRestriction: boolean('is_restriction'),
+    affectsRouting: boolean('affects_routing'),
+    routeImpactNote: text('route_impact_note'),
   })
   .existing();

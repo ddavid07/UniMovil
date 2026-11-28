@@ -290,3 +290,25 @@ body {
   color: var(--muted);
   font-size: 0.875rem;
 }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.notice-preview-card {
+  border: 1px dashed var(--ucm-red);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  background-color: #fcf9f7;
+}

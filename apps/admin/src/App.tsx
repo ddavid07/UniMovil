@@ -11,6 +11,7 @@ import {
   IncidentQueueView,
   type QueueFiltersState,
 } from './components/IncidentQueueView';
+import { NoticesManagementView } from './components/NoticesManagementView';
 import { SignInView } from './components/SignInView';
 import {
   ROLE_LABELS,
@@ -18,7 +19,7 @@ import {
   canOperateManagementQueue,
 } from './domain/incident-admin';
 
-type ActiveSection = 'queue' | 'audit';
+type ActiveSection = 'queue' | 'notices' | 'audit';
 
 const INITIAL_FILTERS: QueueFiltersState = {
   status: '',
@@ -155,8 +156,8 @@ export function App() {
         <div className="admin-brand">
           <h1>UniMovil · Administración</h1>
           <p>
-            Gestión de incidencias y auditoría (entorno local separado del cliente
-            público)
+            Gestión de incidencias, avisos y auditoría (entorno local separado del
+            cliente público)
           </p>
         </div>
 
@@ -164,14 +165,24 @@ export function App() {
           <nav className="admin-nav" aria-label="Navegación administrativa">
             <span className="badge">{ROLE_LABELS[sessionUser.role]}</span>
             {canOperateManagementQueue(sessionUser.role) ? (
-              <button
-                type="button"
-                className="button button-secondary"
-                aria-pressed={section === 'queue'}
-                onClick={() => setSection('queue')}
-              >
-                Cola de incidencias
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'queue'}
+                  onClick={() => setSection('queue')}
+                >
+                  Cola de incidencias
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'notices'}
+                  onClick={() => setSection('notices')}
+                >
+                  Avisos y restricciones
+                </button>
+              </>
             ) : null}
             {canAccessAuditLog(sessionUser.role) ? (
               <button
@@ -226,6 +237,11 @@ export function App() {
 
             {section === 'audit' && canAccessAuditLog(sessionUser.role) ? (
               <AuditLogView />
+            ) : section === 'notices' ? (
+              <NoticesManagementView
+                onStatusNotice={setNotice}
+                onSessionExpired={() => setSessionUser(null)}
+              />
             ) : (
               <div className="queue-layout">
                 <IncidentQueueView

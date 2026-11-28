@@ -177,13 +177,13 @@ El Product Backlog utiliza un guion en la columna de puntos cuando no existe un 
 
 El repositorio utiliza npm Workspaces y mantiene estos componentes:
 
-| Ruta                | Responsabilidad y estado                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| apps/mobile/        | Aplicación Expo para Android e iOS y cliente público exportable a web.                                               |
-| apps/api/           | API NestJS para salud, identidad, cuentas e incidencias.                                                             |
-| packages/contracts/ | Esquemas Zod, tipos compartidos y validación de cobertura aproximada del campus.                                     |
-| supabase/           | Configuración reproducible del stack local de Supabase.                                                              |
-| apps/admin/         | Aplicación administrativa React/Vite (cola de incidencias y auditoría integradas en Sprint 8; sin catálogo todavía). |
+| Ruta                | Responsabilidad y estado                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| apps/mobile/        | Aplicación Expo para Android e iOS y cliente público exportable a web.                                                          |
+| apps/api/           | API NestJS para salud, identidad, cuentas e incidencias.                                                                        |
+| packages/contracts/ | Esquemas Zod, tipos compartidos y validación de cobertura aproximada del campus.                                                |
+| supabase/           | Configuración reproducible del stack local de Supabase.                                                                         |
+| apps/admin/         | Aplicación administrativa React/Vite (cola de incidencias, auditoría y gestión de avisos en Sprints 8–9; sin catálogo todavía). |
 
 Las migraciones de PostgreSQL se mantienen con Drizzle en apps/api/drizzle/. El cliente y el API comparten los contratos disponibles desde packages/contracts/.
 
@@ -236,7 +236,7 @@ Las decisiones de arquitectura y configuración aceptadas se encuentran en los [
 | [6 — cuentas y favoritos](../iterations/sprint-06/README.md)                      | API, Auth, perfil, favoritos privados y sesiones web seguras, comprobados con Supabase local y cuentas sintéticas. No se habilitó servicio alojado ni SMTP gestionado.                                                                                                                                                       |
 | [7 — incidencias](../iterations/sprint-07/README.md)                              | Envío privado, evidencias protegidas e historial propio; la consulta pública se comprobó con datos sintéticos. No se implementaron el panel de moderación ni la publicación de incidencias reales.                                                                                                                           |
 | [8 — gestión de incidencias y auditoría](../iterations/sprint-08/README.md)       | Integrado en `main` (`#65`–`#73`): roles, máquina de estados, auditoría, protección de evidencias, `apps/admin`, historial propio y confirmaciones en móvil/web (`api:test` `26/26`, `admin:test` `5/5`, `test:ci` `69/69`, `test:web` y CI Supabase en verde); pendientes validación nativa Android y aceptación formal PO. |
-| [9 — avisos y restricciones](../iterations/sprint-09/README.md)                   | Plan propuesto; incluye vigencia, zonas afectadas y ciclo de publicación.                                                                                                                                                                                                                                                    |
+| [9 — avisos y restricciones](../iterations/sprint-09/README.md)                   | Corte parcial en rama local (`ADR-0019`, contratos, migración `0005`, `NoticesService`, vista administrativa en `apps/admin`, auditoría, `api:test` `34/34` y `admin:test` `9/9`); pendientes cliente público móvil/web `T6`, integración de rutas `T7`, CI Supabase y revisión PO.                                          |
 | [10 — administración de catálogo](../iterations/sprint-10/README.md)              | Plan propuesto; incluye gestión de lugares, categorías, accesibilidad y permisos.                                                                                                                                                                                                                                            |
 | [11 — importación y salud de fuentes](../iterations/sprint-11/README.md)          | Plan propuesto; incluye importación validada, reconciliación y detección de datos caducados.                                                                                                                                                                                                                                 |
 | [12 — preferencias y notificaciones](../iterations/sprint-12/README.md)           | Plan propuesto; requiere refinar historias y aceptar decisiones sobre notificaciones y proveedor.                                                                                                                                                                                                                            |
@@ -264,7 +264,7 @@ Las comprobaciones con autenticación, cuentas, favoritos e incidencias usan Sup
 - Los horarios EMT son programados; la aplicación no ofrece información ETA ni incidencias sincronizadas.
 - No existe red ciclista verificada para calcular rutas en bicicleta.
 - La instancia gestionada Supabase, SMTP, políticas institucionales de privacidad/retención y proceso de moderación no están configurados.
-- La aplicación administrativa (`apps/admin`) cubre en Sprint 8 la gestión y auditoría de incidencias con cuentas y datos sintéticos locales, pero el resto de dominios administrativos (catálogo, horarios GTFS y accesibilidad) corresponde a los Sprints 10–11 y no existe aún una operación institucional real ni un servicio alojado.
+- La aplicación administrativa (`apps/admin`) cubre en los Sprints 8–9 la gestión/auditoría de incidencias y el ciclo de vida de avisos oficiales con cuentas y datos sintéticos locales, pero el resto de dominios administrativos (catálogo, horarios GTFS y accesibilidad) corresponde a los Sprints 10–11 y no existe aún una operación institucional real ni un servicio alojado.
 
 ### 7.3. Conclusiones y siguientes incrementos
 

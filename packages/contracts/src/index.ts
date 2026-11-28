@@ -8,6 +8,7 @@ import {
 } from './incident-management';
 export { isWithinCampusCoverage };
 export * from './incident-management';
+export * from './notices';
 
 export const relationshipSchema = z.enum([
   'student',
