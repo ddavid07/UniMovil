@@ -16,12 +16,12 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 | 6      | Cuentas, privacidad y favoritos                            | [Plan, verificación y cierre](sprint-06/README.md) |
 | 7      | Comunicación y consulta de incidencias                     | [Plan, verificación y cierre](sprint-07/README.md) |
 | 8      | Gestión de incidencias, auditoría y seguimiento propio     | [Plan, verificación y cierre](sprint-08/README.md) |
+| 9      | Avisos oficiales, restricciones y afección a rutas         | [Plan, verificación y cierre](sprint-09/README.md) |
 
 ## Planes propuestos
 
-El Sprint 9 es el sprint activo en curso, centrado en el ciclo de vida de avisos oficiales y restricciones del campus. Los Sprints 10–13 son propuestas sujetas a refinamiento y selección antes de iniciar cada uno.
+El Sprint 10 es el siguiente sprint candidato, centrado en la administración del catálogo de lugares y sus permisos. Los Sprints 10–13 son propuestas sujetas a refinamiento y selección antes de iniciar cada uno.
 
-- [Sprint 9 — avisos y restricciones del campus](sprint-09/README.md)
 - [Sprint 10 — administración del catálogo y sus permisos](sprint-10/README.md)
 - [Sprint 11 — transporte, importación y salud de fuentes](sprint-11/README.md)
 - [Sprint 12 — preferencias, rutas guardadas y notificaciones](sprint-12/README.md)
