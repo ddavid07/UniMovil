@@ -15,7 +15,7 @@ import { divIcon, latLngBounds } from 'leaflet';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { PlaceCoordinates } from '../domain/places';
 import { CATEGORY_LABELS, CATEGORY_SYMBOLS, type Place } from '../domain/places';
-import { CAMPUS_BOUNDARY, CAMPUS_VIEW_BOUNDS } from '../data/campus-boundary';
+import { CAMPUS_BOUNDARY } from '../data/campus-boundary';
 import { colors } from '../../../shared/theme';
 import { OSM_TILE_URL } from './map-style';
 import type { WalkingRoute } from '../domain/routing';
@@ -26,12 +26,21 @@ import {
   INCIDENT_STATUS_LABELS,
 } from '../../incidents/labels';
 
+const CAMPUS_CENTER: [number, number] = [40.4445, -3.726];
+const INITIAL_LAT_SPAN = 0.014;
+const INITIAL_LNG_SPAN = 0.018;
+const LOCK_LAT_SPAN = 0.06;
+const LOCK_LNG_SPAN = 0.075;
+
 const CAMPUS_BOUNDS = latLngBounds(
-  [CAMPUS_VIEW_BOUNDS[1], CAMPUS_VIEW_BOUNDS[0]],
-  [CAMPUS_VIEW_BOUNDS[3], CAMPUS_VIEW_BOUNDS[2]],
+  [CAMPUS_CENTER[0] - INITIAL_LAT_SPAN, CAMPUS_CENTER[1] - INITIAL_LNG_SPAN],
+  [CAMPUS_CENTER[0] + INITIAL_LAT_SPAN, CAMPUS_CENTER[1] + INITIAL_LNG_SPAN],
 );
 
-const PADDED_CAMPUS_BOUNDS = CAMPUS_BOUNDS.pad(1.2);
+const PADDED_CAMPUS_BOUNDS = latLngBounds(
+  [CAMPUS_CENTER[0] - LOCK_LAT_SPAN, CAMPUS_CENTER[1] - LOCK_LNG_SPAN],
+  [CAMPUS_CENTER[0] + LOCK_LAT_SPAN, CAMPUS_CENTER[1] + LOCK_LNG_SPAN],
+);
 
 interface CampusMapProps {
   places: readonly Place[];

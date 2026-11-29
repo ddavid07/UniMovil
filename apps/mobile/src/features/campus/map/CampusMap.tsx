@@ -12,7 +12,7 @@ import {
 import type { Feature, LineString, MultiLineString } from 'geojson';
 import type { PlaceCoordinates } from '../domain/places';
 import { CATEGORY_LABELS, CATEGORY_SYMBOLS, type Place } from '../domain/places';
-import { CAMPUS_BOUNDARY, CAMPUS_VIEW_BOUNDS } from '../data/campus-boundary';
+import { CAMPUS_BOUNDARY } from '../data/campus-boundary';
 import { colors } from '../../../shared/theme';
 import {
   CAMPUS_MAP_STYLE,
@@ -30,13 +30,24 @@ import {
 
 const MAP_LOAD_TIMEOUT_MS = 18_000;
 
-const lngPadding = (CAMPUS_VIEW_BOUNDS[2] - CAMPUS_VIEW_BOUNDS[0]) * 1.2;
-const latPadding = (CAMPUS_VIEW_BOUNDS[3] - CAMPUS_VIEW_BOUNDS[1]) * 1.2;
+const CAMPUS_CENTER: [number, number] = [40.4445, -3.726];
+const INITIAL_LAT_SPAN = 0.014;
+const INITIAL_LNG_SPAN = 0.018;
+const LOCK_LAT_SPAN = 0.06;
+const LOCK_LNG_SPAN = 0.075;
+
+const CAMPUS_INITIAL_BOUNDS: [number, number, number, number] = [
+  CAMPUS_CENTER[1] - INITIAL_LNG_SPAN,
+  CAMPUS_CENTER[0] - INITIAL_LAT_SPAN,
+  CAMPUS_CENTER[1] + INITIAL_LNG_SPAN,
+  CAMPUS_CENTER[0] + INITIAL_LAT_SPAN,
+];
+
 const PADDED_CAMPUS_BOUNDS: [number, number, number, number] = [
-  CAMPUS_VIEW_BOUNDS[0] - lngPadding,
-  CAMPUS_VIEW_BOUNDS[1] - latPadding,
-  CAMPUS_VIEW_BOUNDS[2] + lngPadding,
-  CAMPUS_VIEW_BOUNDS[3] + latPadding,
+  CAMPUS_CENTER[1] - LOCK_LNG_SPAN,
+  CAMPUS_CENTER[0] - LOCK_LAT_SPAN,
+  CAMPUS_CENTER[1] + LOCK_LNG_SPAN,
+  CAMPUS_CENTER[0] + LOCK_LAT_SPAN,
 ];
 
 interface CampusMapProps {
@@ -182,7 +193,7 @@ export function CampusMap({
 
   function centerCampus(): void {
     zoom.current = 13.8;
-    camera.current?.fitBounds(CAMPUS_VIEW_BOUNDS, {
+    camera.current?.fitBounds(CAMPUS_INITIAL_BOUNDS, {
       padding: { top: 24, right: 24, bottom: 24, left: 24 },
       duration: 500,
     });
@@ -206,7 +217,7 @@ export function CampusMap({
           <Camera
             ref={camera}
             initialViewState={{
-              bounds: CAMPUS_VIEW_BOUNDS,
+              bounds: CAMPUS_INITIAL_BOUNDS,
               padding: { top: 24, right: 24, bottom: 24, left: 24 },
             }}
             maxBounds={PADDED_CAMPUS_BOUNDS}
