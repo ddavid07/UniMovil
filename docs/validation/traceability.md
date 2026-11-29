@@ -11,7 +11,7 @@ Esta matriz relaciona las **69 historias de usuario** y sus **354 criterios de a
 | **Admin (`npm run admin:test`)** | `apps/admin/test/*.spec.ts`           | 4 suites (9 pruebas) de dominio de gestión de incidencias, ciclo de vida de avisos y cliente BFF de `apps/admin`.                                                                                                    |
 | **Supabase local**               | `scripts/test-local-supabase.mjs`     | 12 comprobaciones e2e (+ limpieza) contra API + Auth + Postgres/PostGIS + Storage privado + BFF/CSRF + roles/gestión/privacidad/auditoría — ejecutadas en CI (`#73`).                                                |
 | **Smoke Web Chromium**           | `scripts/test-web.mjs`                | Recorrido automatizado sobre `apps/mobile/dist` en `1280 × 800` y `390 × 844` (mapa, búsqueda, ruta, bus 44, `/incidents`, filtros y búsqueda por zona).                                                             |
-| **Validación nativa Android**    | Emulador Android API 36 (Sprints 1–7) | Comprobación manual documentada en `docs/iterations/sprint-01..07/README.md` (Sprint 8 pendiente de comprobación nativa manual; sin validación nativa iOS local).                                                    |
+| **Validación nativa Android**    | Emulador Android API 36 (Sprints 1–7) · `export:android` (Sprint 8) | Comprobación manual documentada en Sprints 1–7; Sprint 8 validado mediante empaquetado y bundle Hermes en `export:android` (sin validación nativa iOS local). |
 
 ## 2. Resumen de cobertura del catálogo
 

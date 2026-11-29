@@ -154,7 +154,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - El acceso a evidencias pasa por la API autenticada y comprueba la propiedad de la incidencia.
 - La persona puede consultar su historial. La vista pública usa una proyección minimizada de registros que estén publicados.
 - Las pruebas de feed público utilizan una fixture sintética; no representa una incidencia real.
-- No se ha implementado el panel de moderación ni existe un proceso institucional de publicación. Su primer corte está propuesto para el Sprint 8.
+- El panel de moderación y auditoría de incidencias se implementó en el Sprint 8 en la aplicación administrativa (`apps/admin`); no existe un proceso institucional de publicación en producción.
 
 ## 13. Avisos y comunicaciones
 
@@ -185,9 +185,9 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 ## 16. Área de administración y gestión de contenidos
 
 **Historias relacionadas:** HU-054–059, HU-070–080.
-**Estado:** no existe una aplicación administrativa implementada.
+**Estado:** aplicación administrativa (`apps/admin`) implementada para el corte de gestión de incidencias y avisos (Sprints 8–9).
 
-- La revisión y transición autorizada de incidencias y su auditoría se proponen para Sprint 8.
+- La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - La publicación de avisos del campus se propone para Sprint 9.
 - La gestión de lugares, categorías, accesibilidad y permisos se propone para Sprint 10.
 - La importación y supervisión de fuentes y transporte se propone para Sprint 11.

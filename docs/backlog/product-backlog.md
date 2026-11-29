@@ -120,4 +120,4 @@ La publicación del código no amplía los criterios satisfechos: HU-024 permane
 
 ## Criterios de ordenación
 
-El Product Owner mantiene el orden global y puede adaptarlo al refinar el producto. La prioridad de cada ficha no sustituye a ese orden. Las propuestas de Sprint 8–13 son candidatas y no comprometen su selección; cada Sprint seleccionará historias refinadas que contribuyan a su objetivo. Las fichas conservan los criterios de aceptación y las reglas de cada historia.
+El Product Owner mantiene el orden global y puede adaptarlo al refinar el producto. La prioridad de cada ficha no sustituye a ese orden. Las propuestas de Sprint 9–13 son candidatas y no comprometen su selección; cada Sprint seleccionará historias refinadas que contribuyan a su objetivo. Las fichas conservan los criterios de aceptación y las reglas de cada historia.
