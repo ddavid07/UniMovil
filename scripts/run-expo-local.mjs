@@ -29,6 +29,7 @@ const child = spawn('npm', ['run', command, '--workspace=@unimovil/mobile'], {
   cwd: process.cwd(),
   env: { ...process.env, ...localEnvironment },
   stdio: 'inherit',
+  shell: true,
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
