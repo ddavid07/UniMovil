@@ -30,11 +30,11 @@ import {
 
 const MAP_LOAD_TIMEOUT_MS = 18_000;
 
-const CAMPUS_CENTER: [number, number] = [40.4445, -3.726];
-const INITIAL_LAT_SPAN = 0.014;
-const INITIAL_LNG_SPAN = 0.018;
-const LOCK_LAT_SPAN = 0.06;
-const LOCK_LNG_SPAN = 0.075;
+const CAMPUS_CENTER: [number, number] = [40.443, -3.726];
+const INITIAL_LAT_SPAN = 0.013;
+const INITIAL_LNG_SPAN = 0.016;
+const LOCK_LAT_SPAN = 0.12;
+const LOCK_LNG_SPAN = 0.18;
 
 const CAMPUS_INITIAL_BOUNDS: [number, number, number, number] = [
   CAMPUS_CENTER[1] - INITIAL_LNG_SPAN,
