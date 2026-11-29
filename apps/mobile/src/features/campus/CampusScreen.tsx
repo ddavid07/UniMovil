@@ -52,7 +52,7 @@ import {
   type TransitStop,
 } from './domain/transit';
 import type { RouteResult } from './domain/routing';
-import type { PublicIncident } from '@unimovil/contracts';
+import type { PublicIncident, PublicNotice } from '@unimovil/contracts';
 import { API_BASE_URL } from '../account/api-config';
 
 const TRANSIT_PLACES = CAMPUS_TRANSIT.stops.map(transitStopAsPlace);
@@ -84,6 +84,7 @@ export function CampusScreen({
 }: CampusScreenProps) {
   const [places, setPlaces] = useState<readonly Place[]>([]);
   const [publicIncidents, setPublicIncidents] = useState<readonly PublicIncident[]>([]);
+  const [publicNotices, setPublicNotices] = useState<readonly PublicNotice[]>([]);
   const [catalogState, setCatalogState] = useState<'loading' | 'ready' | 'error'>(
     'loading',
   );
@@ -180,6 +181,28 @@ export function CampusScreen({
       })
       .catch(() => {
         if (isCurrent) setPublicIncidents([]);
+      });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isCurrent = true;
+    void fetch(`${API_BASE_URL}/notices`)
+      .then((response) =>
+        response.ok
+          ? response.json()
+          : Promise.reject(new Error('Public notices feed unavailable')),
+      )
+      .then((result: { items?: PublicNotice[] } | PublicNotice[]) => {
+        if (isCurrent) {
+          const items = Array.isArray(result) ? result : (result.items ?? []);
+          setPublicNotices(items);
+        }
+      })
+      .catch(() => {
+        if (isCurrent) setPublicNotices([]);
       });
     return () => {
       isCurrent = false;
@@ -394,6 +417,11 @@ export function CampusScreen({
                 <Text style={styles.headerActionText}>Incidencias</Text>
               </Pressable>
             </Link>
+            <Link href="/notices" asChild>
+              <Pressable accessibilityRole="button" style={styles.headerAction}>
+                <Text style={styles.headerActionText}>Avisos</Text>
+              </Pressable>
+            </Link>
           </View>
         </View>
 
@@ -466,6 +494,7 @@ export function CampusScreen({
           destinationId={routeDestinationId}
           expandRequest={routeExpandRequest}
           mapSelectionTarget={mapSelectionTarget}
+          notices={publicNotices}
           onDestinationChange={(placeId) => {
             setRouteDestinationId(placeId);
             const transitStop = transitStopForPlaceId(placeId);

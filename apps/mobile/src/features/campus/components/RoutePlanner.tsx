@@ -16,6 +16,7 @@ import {
 } from '../domain/routing';
 import { assessAccessibleRoute } from '../domain/mobility';
 import { calculateTransitRoute, type TransitRoute } from '../domain/transit';
+import { isNoticeActive, type PublicNotice } from '@unimovil/contracts';
 
 type Endpoint = 'origin' | 'destination';
 type Preference = 'shortest' | 'fewest-transfers';
@@ -23,6 +24,7 @@ type RouteMode = 'walking' | 'transit' | 'bicycle';
 
 interface RoutePlannerProps {
   places: readonly Place[];
+  notices?: readonly PublicNotice[];
   originId: string | null;
   destinationId: string | null;
   originUsesCurrentLocation: boolean;
@@ -44,6 +46,7 @@ const WALK_SPEED_METERS_PER_SECOND = 1.2;
 
 export function RoutePlanner({
   places,
+  notices,
   originId,
   destinationId,
   originUsesCurrentLocation,
@@ -98,6 +101,13 @@ export function RoutePlanner({
       now ?? clock,
     );
   }, [clock, destination, now, originCoordinates]);
+
+  const routeAffectingNotices = useMemo(() => {
+    if (!notices || notices.length === 0) return [];
+    return notices.filter(
+      (notice) => notice.affectsRouting && isNoticeActive(notice, now ?? clock),
+    );
+  }, [clock, notices, now]);
 
   useEffect(() => {
     if (now || !expanded) return undefined;
@@ -355,6 +365,26 @@ export function RoutePlanner({
               ? 'La red contiene evidencia verificada para los tramos de esta ruta.'
               : 'No hay datos verificados suficientes para ofrecer una ruta en silla de ruedas. La ruta a pie no implica que sea accesible.'}
           </Text>
+          {routeAffectingNotices.length > 0 && (
+            <View accessibilityRole="alert" style={styles.noticeAlertCard}>
+              <Text accessibilityRole="header" style={styles.noticeAlertTitle}>
+                Aviso de afección a rutas en la zona
+              </Text>
+              {routeAffectingNotices.map((notice) => (
+                <View key={notice.publicId} style={styles.noticeItem}>
+                  <Text style={styles.noticeTitle}>{notice.title}</Text>
+                  {notice.routeImpactNote ? (
+                    <Text style={styles.noticeImpactNote}>
+                      {notice.routeImpactNote}
+                    </Text>
+                  ) : null}
+                  <Text style={styles.noticeSource}>
+                    Fuente oficial: {notice.sourceName}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
           {selectedMode === 'transit' && transitRoute && (
             <TransitRouteDetails route={transitRoute} />
           )}
@@ -608,4 +638,34 @@ const styles = StyleSheet.create({
   stepDistance: { color: colors.muted, fontSize: 10 },
   resultMessage: { color: colors.error, fontSize: 12, lineHeight: 17 },
   pressed: { opacity: 0.72 },
+  noticeAlertCard: {
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1,
+    borderColor: '#F59E0B',
+    borderRadius: 8,
+    padding: 10,
+    gap: 4,
+  },
+  noticeAlertTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#92400E',
+  },
+  noticeItem: {
+    gap: 2,
+    marginTop: 2,
+  },
+  noticeTitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#78350F',
+  },
+  noticeImpactNote: {
+    fontSize: 11,
+    color: '#92400E',
+  },
+  noticeSource: {
+    fontSize: 10,
+    color: '#B45309',
+  },
 });

@@ -68,6 +68,23 @@ const publicIncident = {
   longitude: -3.72,
 };
 
+const publicNotice = {
+  publicId: 'smoke-notice',
+  title: 'Obras en acceso norte de Informática',
+  summary: 'Paso peatonal cerrado temporalmente.',
+  body: 'Utiliza el acceso sur mientras duren las obras.',
+  category: 'closure',
+  priority: 'high',
+  affectedZone: 'Facultad de Informática',
+  startsAt: '2026-11-28T08:00:00Z',
+  expiresAt: '2026-12-01T20:00:00Z',
+  updatedAt: '2026-11-28T12:00:00Z',
+  sourceName: 'Obras Campus',
+  isRestriction: true,
+  affectsRouting: true,
+  routeImpactNote: 'Evitar acceso norte hasta nuevo aviso.',
+};
+
 async function checkPageWidth(page, viewport) {
   if (viewport.width < 500) {
     const overflow = await page.evaluate(
@@ -101,6 +118,23 @@ async function verifyIncidents(page) {
   await page.getByText(publicIncident.description, { exact: true }).waitFor();
 }
 
+async function verifyNotices(page) {
+  await page.getByRole('link', { name: 'Avisos', exact: true }).click();
+  await page.waitForURL(`${baseUrl}/notices`);
+  await page
+    .getByRole('heading', { name: 'Avisos y restricciones del campus' })
+    .waitFor();
+  await page.getByText(publicNotice.title, { exact: true }).waitFor();
+  await page.getByRole('tab', { name: 'Cierre o restricción', exact: true }).waitFor();
+  await page.getByRole('button', { name: new RegExp(publicNotice.title) }).click();
+  await page
+    .getByText(`Zona afectada: ${publicNotice.affectedZone}`, { exact: true })
+    .waitFor();
+  await page.getByText(`Fuente: ${publicNotice.sourceName}`, { exact: true }).waitFor();
+  await page.getByText(publicNotice.routeImpactNote, { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Volver al listado' }).click();
+}
+
 async function verifyViewport(browser, viewport) {
   const page = await browser.newPage({ viewport });
   const pageErrors = [];
@@ -117,6 +151,12 @@ async function verifyViewport(browser, viewport) {
       const incidents =
         status && status !== publicIncident.status ? [] : [publicIncident];
       return route.fulfill({ json: { incidents } });
+    },
+  );
+  await page.route(
+    (url) => url.pathname === '/api/notices',
+    (route) => {
+      return route.fulfill({ json: { items: [publicNotice] } });
     },
   );
 
@@ -173,10 +213,13 @@ async function verifyViewport(browser, viewport) {
     await checkPageWidth(page, viewport);
     await verifyIncidents(page);
     await checkPageWidth(page, viewport);
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await verifyNotices(page);
+    await checkPageWidth(page, viewport);
 
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
     stdout.write(
-      `Web smoke passed for / and /incidents at ${viewport.width} × ${viewport.height}\n`,
+      `Web smoke passed for /, /incidents and /notices at ${viewport.width} × ${viewport.height}\n`,
     );
   } finally {
     await page.close();
