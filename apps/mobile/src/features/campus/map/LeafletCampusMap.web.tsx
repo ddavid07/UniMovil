@@ -30,7 +30,15 @@ const CAMPUS_BOUNDS = latLngBounds(
   [CAMPUS_VIEW_BOUNDS[3], CAMPUS_VIEW_BOUNDS[2]],
 );
 
-const PADDED_CAMPUS_BOUNDS = CAMPUS_BOUNDS.pad(0.25);
+const CAMPUS_CENTER_LAT = (CAMPUS_VIEW_BOUNDS[1] + CAMPUS_VIEW_BOUNDS[3]) / 2;
+const CAMPUS_CENTER_LNG = (CAMPUS_VIEW_BOUNDS[0] + CAMPUS_VIEW_BOUNDS[2]) / 2;
+const LOCK_LAT_SPAN = 0.035;
+const LOCK_LNG_SPAN = 0.045;
+
+const PADDED_CAMPUS_BOUNDS = latLngBounds(
+  [CAMPUS_CENTER_LAT - LOCK_LAT_SPAN, CAMPUS_CENTER_LNG - LOCK_LNG_SPAN],
+  [CAMPUS_CENTER_LAT + LOCK_LAT_SPAN, CAMPUS_CENTER_LNG + LOCK_LNG_SPAN],
+);
 
 interface CampusMapProps {
   places: readonly Place[];
@@ -84,6 +92,7 @@ function MapReady({ onReady }: { onReady: () => void }) {
   const map = useMap();
   useEffect(() => {
     map.invalidateSize();
+    map.fitBounds(CAMPUS_BOUNDS, { padding: [24, 24] });
     onReady();
   }, [map, onReady]);
   return null;
