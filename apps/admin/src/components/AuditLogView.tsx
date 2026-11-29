@@ -74,7 +74,7 @@ export function AuditLogView() {
     <section className="card section-stack" aria-labelledby="audit-heading">
       <div>
         <h2 id="audit-heading" style={{ margin: 0 }}>
-          Auditoría de gestión de incidencias ({total})
+          Auditoría administrativa de incidencias y avisos ({total})
         </h2>
         <p className="muted-text" style={{ margin: '0.25rem 0 0' }}>
           Consulta de solo lectura ordenada del evento más reciente al más antiguo. No

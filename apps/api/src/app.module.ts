@@ -14,6 +14,11 @@ import {
   OwnIncidentsController,
 } from './incidents/incidents.controller';
 import { IncidentsService } from './incidents/incidents.service';
+import {
+  AdminNoticesController,
+  NoticesController,
+} from './notices/notices.controller';
+import { NoticesService } from './notices/notices.service';
 
 @Module({
   controllers: [
@@ -23,6 +28,8 @@ import { IncidentsService } from './incidents/incidents.service';
     IncidentsController,
     OwnIncidentsController,
     IncidentManagementController,
+    NoticesController,
+    AdminNoticesController,
   ],
   providers: [
     DatabaseService,
@@ -32,6 +39,7 @@ import { IncidentsService } from './incidents/incidents.service';
     IncidentsService,
     IncidentAuditService,
     IncidentManagementService,
+    NoticesService,
   ],
 })
 export class AppModule {}

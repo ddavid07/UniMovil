@@ -52,9 +52,9 @@ El panel de recursos deriva categorías de los puntos del catálogo OSM y conser
 
 La implementación permite completar la experiencia con estados de incertidumbre y datos locales. La ausencia de una fuente institucional confirmada se acepta como riesgo del Sprint 5; no se rellenan huecos mediante inferencias.
 
-## Incidencias locales
+## Incidencias y avisos locales
 
-La fixture añadida por `scripts/seed-local-incidents.mjs` es un registro sintético, no derivado de una fuente geográfica ni de un reporte real. Se inserta solo en Supabase local para comprobar la proyección pública y los filtros. Los reportes creados desde la aplicación se guardan en Supabase local, comienzan privados y no aparecen en el feed.
+Las fixtures añadidas por `scripts/seed-local-incidents.mjs` son registros sintéticos, no derivados de una fuente institucional real ni de un reporte real. Se insertan solo en Supabase local para comprobar la proyección pública (`public_incidents` y `public_notices`) y los filtros. Los reportes creados desde la aplicación se guardan en Supabase local, comienzan privados y no aparecen en el feed; del mismo modo, los avisos nacen como borradores y conservan fuente y vigencia trazables según [ADR-0019](../adr/0019-official-notices-lifecycle-and-routing-bounds.md).
 
 ## Identidad visual
 

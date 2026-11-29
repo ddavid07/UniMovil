@@ -592,6 +592,148 @@ async function run() {
     '✓ Sprint 8 roles, incident management transitions, publication, evidence audit and admin audit log',
   );
 
+  const userNoticeDenied = await api('/admin/notices', {
+    method: 'POST',
+    headers: { ...authHeaders(first.accessToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      title: 'Intento sin permisos',
+      summary: 'No debe crearse',
+      body: 'Detalle',
+      category: 'general',
+      priority: 'low',
+      affectedZone: 'Moncloa',
+      sourceName: 'Usuario ordinario',
+      startsAt: new Date().toISOString(),
+    }),
+  });
+  assert.equal(userNoticeDenied.status, 403, 'ordinary user cannot create notices');
+
+  const futureStart = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+  const futureEnd = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
+  const draftNoticeResponse = await api('/admin/notices', {
+    method: 'POST',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      title: 'Cierre sintético para prueba e2e',
+      summary: 'Paso restringido durante prueba automatizada.',
+      body: 'Aviso sintético temporal para comprobar publicación y retirada.',
+      category: 'closure',
+      priority: 'high',
+      affectedZone: 'Facultad de Informática (sintético)',
+      coordinates: { latitude: 40.4486, longitude: -3.7262 },
+      sourceName: 'Prueba local sintética',
+      startsAt: futureStart,
+      expiresAt: futureEnd,
+      isRestriction: true,
+      affectsRouting: true,
+      routeImpactNote: 'Tramo acotado en entorno de prueba sintética.',
+    }),
+  });
+  assert.equal(draftNoticeResponse.status, 201);
+  const createdNotice = (await json(draftNoticeResponse)).notice;
+  assert.equal(createdNotice.status, 'draft');
+
+  const publicWhileDraft = await json(await api('/notices'));
+  assert.ok(
+    !publicWhileDraft.items.some((item) => item.publicId === createdNotice.publicId),
+    'draft notices never appear publicly',
+  );
+
+  const scheduledNoticeResponse = await api(
+    `/admin/notices/${createdNotice.id}/publish`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expectedRevision: 1 }),
+    },
+  );
+  assert.equal(scheduledNoticeResponse.status, 200);
+  const scheduledNotice = (await json(scheduledNoticeResponse)).notice;
+  assert.equal(scheduledNotice.effectiveState, 'scheduled');
+
+  const publicWhileScheduled = await json(await api('/notices'));
+  assert.ok(
+    !publicWhileScheduled.items.some(
+      (item) => item.publicId === createdNotice.publicId,
+    ),
+    'scheduled future notices are hidden before startsAt',
+  );
+
+  const activeNoticeResponse = await api(`/admin/notices/${createdNotice.id}/publish`, {
+    method: 'POST',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      expectedRevision: 2,
+      startsAt: new Date(Date.now() - 60 * 1000).toISOString(),
+      expiresAt: futureEnd,
+    }),
+  });
+  assert.equal(activeNoticeResponse.status, 200);
+  const activeNotice = (await json(activeNoticeResponse)).notice;
+  assert.equal(activeNotice.effectiveState, 'active');
+
+  const publicWhileActive = await json(await api('/notices?category=closure'));
+  assert.ok(
+    publicWhileActive.items.some((item) => item.publicId === createdNotice.publicId),
+    'published active notice appears in public feed',
+  );
+  const publicDetail = await api(`/notices/${createdNotice.publicId}`);
+  assert.equal(publicDetail.status, 200);
+
+  const staleNoticeConflict = await api(`/admin/notices/${createdNotice.id}`, {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ expectedRevision: 1, title: 'Conflicto' }),
+  });
+  assert.equal(staleNoticeConflict.status, 409, 'stale notice revision returns 409');
+
+  const withdrawnNoticeResponse = await api(
+    `/admin/notices/${createdNotice.id}/withdraw`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedRevision: 3,
+        reason: 'Fin de prueba automatizada de Sprint 9.',
+      }),
+    },
+  );
+  assert.equal(withdrawnNoticeResponse.status, 200);
+
+  const publicAfterWithdraw = await api(`/notices/${createdNotice.publicId}`);
+  assert.equal(publicAfterWithdraw.status, 404, 'withdrawn notice disappears publicly');
+
+  const noticeAudit = await json(
+    await api(`/admin/audit-events?entityType=notice&entityId=${createdNotice.id}`, {
+      headers: authHeaders(administrator.accessToken),
+    }),
+  );
+  assert.ok(
+    noticeAudit.events.some((event) => event.action === 'withdraw_notice'),
+    'withdrawn notice keeps administrative audit trail',
+  );
+  await database.query('DELETE FROM unimovil.notices WHERE id = $1', [
+    createdNotice.id,
+  ]);
+  console.log(
+    '✓ Sprint 9 notice draft, scheduling, active public projection, withdrawal and audit',
+  );
+
   const deleted = await api('/me', {
     method: 'DELETE',
     headers: authHeaders(first.accessToken),

@@ -1,6 +1,6 @@
 # Sprint 9 — avisos y restricciones del campus
 
-- **Estado:** Plan futuro propuesto, pendiente de refinamiento y selección.
+- **Estado:** En curso (corte parcial de ciclo de vida, permisos, contratos, migración `0005`, endpoints públicos/admin, auditoría y gestión en `apps/admin` implementado en rama local `feat/HU-016-057-058-059-notices-management` y verificado con `lint`, `typecheck`, `admin:build`, `api:test` `34/34`, `admin:test` `9/9` y `test:ci` `69/69`; pendientes la interfaz pública en móvil/web `T6`, integración con motor de rutas `T7`, ejecución de `test:local-supabase` con Docker/CI y aceptación formal del Product Owner).
 
 ## Sprint Goal y valor
 
@@ -47,21 +47,21 @@ HU-016 y HU-058 deben mostrar avisos, vigencia y zonas afectadas también en el 
 
 ### Plan de trabajo y dependencias
 
-| ID  | Actividad y entregable                                                                                                                               | Depende de            | Área funcional        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------- |
-| T1  | Refinar estados de aviso, prioridad, zona, calendario, fuentes, condiciones de publicación y retirada.                                               | HU-057–059; Sprint 8  | PO + Developers       |
-| T2  | Definir contrato y modelo persistente de aviso y restricción; revisar zona geométrica, huso horario, autoría, vigencia e historial.                  | T1                    | API/datos             |
-| T3  | Confirmar rol, atribución y fuente de cada aviso; actualizar ADR de datos/cartografía si afecta decisiones vigentes.                                 | T1, ADR-0004/0008     | Producto + datos      |
-| T4  | Implementar endpoints de borrador, validación, publicación, actualización, retirada y consulta filtrada; autorizar todas las mutaciones en servidor. | T2, T3                | API/seguridad         |
-| T5  | Implementar vistas administrativas para redactar, previsualizar, programar, editar y retirar avisos.                                                 | T4                    | Admin                 |
-| T6  | Implementar listado/detalle público y capa de mapa en móvil/web con vigencia, zona, fecha y texto accesible.                                         | T4                    | Clientes públicos     |
-| T7  | Integrar restricciones activas con cálculo solo en los casos verificados y cubiertos; explicar si no afectan el cálculo.                             | T2, servicio de rutas | Rutas/API             |
-| T8  | Probar caducidad, zona, fecha límite, rol, retirada, cambio de contenido, fuente, cliente web/móvil y no duplicación.                                | T4–T7                 | Calidad               |
-| T9  | Actualizar historias, riesgos, OpenAPI, manual de publicación y guía de datos; validar CI, build web y builds nativos.                               | T8                    | Documentación/calidad |
+| ID  | Actividad y entregable                                                                                                                               | Depende de            | Área funcional        | Estado en rama actual                                                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| T1  | Refinar estados de aviso, prioridad, zona, calendario, fuentes, condiciones de publicación y retirada.                                               | HU-057–059; Sprint 8  | PO + Developers       | Supuestos técnicos acotados y decisión documentada en [ADR-0019](../../adr/0019-official-notices-lifecycle-and-routing-bounds.md); pend. validación PO |
+| T2  | Definir contrato y modelo persistente de aviso y restricción; revisar zona geométrica, huso horario, autoría, vigencia e historial.                  | T1                    | API/datos             | Implementado (`packages/contracts/src/notices.ts`, tabla `unimovil.notices`, vista `public_notices`, migración `0005`)                                 |
+| T3  | Confirmar rol, atribución y fuente de cada aviso; actualizar ADR de datos/cartografía si afecta decisiones vigentes.                                 | T1, ADR-0004/0008     | Producto + datos      | Implementado campo `source_name`/`source_reference` obligatorio y límites documentados en `ADR-0019` y `data-sources.md`                               |
+| T4  | Implementar endpoints de borrador, validación, publicación, actualización, retirada y consulta filtrada; autorizar todas las mutaciones en servidor. | T2, T3                | API/seguridad         | Implementado (`NoticesController`, `AdminNoticesController`, `NoticesService`, `RolesGuard`, concurrencia `expectedRevision` y auditoría)              |
+| T5  | Implementar vistas administrativas para redactar, previsualizar, programar, editar y retirar avisos.                                                 | T4                    | Admin                 | Implementado (`apps/admin`: `NoticesManagementView`, previsualización pública, cola filtrable, programación UTC/local y retirada con motivo)           |
+| T6  | Implementar listado/detalle público y capa de mapa en móvil/web con vigencia, zona, fecha y texto accesible.                                         | T4                    | Clientes públicos     | Pendiente de integrar en esta rama (avance de vista pública iniciado por compañeros en rama separada)                                                  |
+| T7  | Integrar restricciones activas con cálculo solo en los casos verificados y cubiertos; explicar si no afectan el cálculo.                             | T2, servicio de rutas | Rutas/API             | Precondición de servidor implementada (`affects_routing` + ubicación + `route_impact_note`); integración con cálculo de rutas móvil/web pendiente      |
+| T8  | Probar caducidad, zona, fecha límite, rol, retirada, cambio de contenido, fuente, cliente web/móvil y no duplicación.                                | T4–T7                 | Calidad               | `api:test` (`34/34`), `admin:test` (`9/9`), `test:ci` (`69/69`), `lint`, `typecheck` y `admin:build` en verde; `test:local-supabase` ampliado y pend.  |
+| T9  | Actualizar historias, riesgos, OpenAPI, manual de publicación y guía de datos; validar CI, build web y builds nativos.                               | T8                    | Documentación/calidad | Backlog, trazabilidad, memoria, guía de desarrollo, `ADR-0019`, OpenAPI y Wiki sincronizados para este corte; CI, web y builds nativos pendientes      |
 
 ### Archivos previstos
 
-`apps/api/src/`, `apps/admin/src/`, `apps/mobile/src/features/campus/` y/o `features/notices/`, cliente público web definido en el Sprint 3, `packages/contracts/`, migraciones y pruebas. Actualizar historias 02/05, Product Backlog, ADR que cambien, `data-sources.md`, OpenAPI y guía de administración.
+`apps/api/src/` (`notices/` y `incidents/incident-audit.service.ts`), `apps/admin/src/` (`NoticesManagementView.tsx`, `domain/notices-admin.ts`), `packages/contracts/src/notices.ts`, `apps/api/drizzle/0005_notices_and_audit_extension.sql`, `scripts/test-local-supabase.mjs`, `apps/mobile/src/features/campus/` y/o `features/notices/`, Product Backlog, `ADR-0019`, trazabilidad y documentación operativa.
 
 ## Riesgos y respuestas
 

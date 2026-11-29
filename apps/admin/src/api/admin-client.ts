@@ -6,9 +6,15 @@ import type {
   AdminIncidentSummary,
   AdminIncidentTransitionInput,
   AdminIncidentUpdateInput,
+  AdminNoticeQueueQuery,
+  AdminNoticeSummary,
   AuditEventRecord,
   AuditQueryInput,
+  CreateAdminNoticeInput,
   ManagerSummary,
+  PublishAdminNoticeInput,
+  UpdateAdminNoticeInput,
+  WithdrawAdminNoticeInput,
 } from '@unimovil/contracts';
 
 export interface SessionUser {
@@ -214,5 +220,87 @@ export const adminApiClient = {
       limit: number;
       total: number;
     }>(`/admin/audit-events${suffix}`, {}, fetchImpl);
+  },
+
+  listNotices(query: Partial<AdminNoticeQueueQuery>, fetchImpl?: typeof fetch) {
+    const suffix = buildSearchParams({
+      status: query.status,
+      effectiveState: query.effectiveState,
+      category: query.category,
+      priority: query.priority,
+      isRestriction: query.isRestriction,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      notices: AdminNoticeSummary[];
+      page: number;
+      limit: number;
+      total: number;
+    }>(`/admin/notices${suffix}`, {}, fetchImpl);
+  },
+
+  getNoticeDetail(noticeId: string, fetchImpl?: typeof fetch) {
+    return apiJson<{ notice: AdminNoticeSummary }>(
+      `/admin/notices/${encodeURIComponent(noticeId)}`,
+      {},
+      fetchImpl,
+    );
+  },
+
+  createNotice(payload: CreateAdminNoticeInput, fetchImpl?: typeof fetch) {
+    return apiJson<{ notice: AdminNoticeSummary }>(
+      '/admin/notices',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      fetchImpl,
+    );
+  },
+
+  updateNotice(
+    noticeId: string,
+    payload: UpdateAdminNoticeInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ notice: AdminNoticeSummary }>(
+      `/admin/notices/${encodeURIComponent(noticeId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      },
+      fetchImpl,
+    );
+  },
+
+  publishNotice(
+    noticeId: string,
+    payload: PublishAdminNoticeInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ notice: AdminNoticeSummary }>(
+      `/admin/notices/${encodeURIComponent(noticeId)}/publish`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      fetchImpl,
+    );
+  },
+
+  withdrawNotice(
+    noticeId: string,
+    payload: WithdrawAdminNoticeInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ notice: AdminNoticeSummary }>(
+      `/admin/notices/${encodeURIComponent(noticeId)}/withdraw`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      fetchImpl,
+    );
   },
 };
