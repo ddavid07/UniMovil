@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import type { PublicNotice } from '@unimovil/contracts';
 import { NoticesScreen } from './NoticesScreen';
 
@@ -77,7 +77,9 @@ describe('NoticesScreen', () => {
   it('opens notice detail showing zone, validity, source, and routing note', async () => {
     const view = await render(<NoticesScreen initialNotices={sampleNotices} />);
 
-    await fireEvent.press(view.getByRole('button', { name: /Obras en acceso norte de Informática/ }));
+    await fireEvent.press(
+      view.getByRole('button', { name: /Obras en acceso norte de Informática/ }),
+    );
     expect(view.getByText('Zona afectada: Facultad de Informática')).toBeTruthy();
     expect(view.getByText('Fuente: Obras Campus')).toBeTruthy();
     expect(view.getByText('Evitar acceso norte hasta nuevo aviso.')).toBeTruthy();

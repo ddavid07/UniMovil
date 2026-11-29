@@ -33,7 +33,10 @@ export function prepareActiveNotices(
 /**
  * Formats the validity window of a notice in Spanish without hiding missing end dates.
  */
-export function formatNoticeValidity(startsAt: string, expiresAt: string | null): string {
+export function formatNoticeValidity(
+  startsAt: string,
+  expiresAt: string | null,
+): string {
   const startLabel = new Date(startsAt).toLocaleString('es-ES', {
     dateStyle: 'short',
     timeStyle: 'short',
@@ -70,7 +73,8 @@ export async function fetchPublicNotices(
     throw new Error(`HTTP ${response.status}`);
   }
 
-  const payload = (await response.json()) as { items?: PublicNotice[] } | PublicNotice[];
+  const payload = (await response.json()) as
+    { items?: PublicNotice[] } | PublicNotice[];
   const rawItems = Array.isArray(payload) ? payload : (payload.items ?? []);
   return {
     notices: prepareActiveNotices(rawItems),

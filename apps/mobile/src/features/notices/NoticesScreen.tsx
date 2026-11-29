@@ -18,26 +18,21 @@ import {
   formatNoticeValidity,
   prepareActiveNotices,
 } from './domain/notices-client';
-import {
-  noticesCopy,
-  noticeCategoryLabels,
-  noticePriorityLabels,
-} from './labels';
+import { noticesCopy, noticeCategoryLabels, noticePriorityLabels } from './labels';
 
 export interface NoticesScreenProps {
   initialNotices?: readonly PublicNotice[];
   apiBaseUrl?: string;
 }
 
-export function NoticesScreen({
-  initialNotices,
-  apiBaseUrl,
-}: NoticesScreenProps) {
+export function NoticesScreen({ initialNotices, apiBaseUrl }: NoticesScreenProps) {
   const router = useRouter();
   const [notices, setNotices] = useState<PublicNotice[]>(() =>
     initialNotices ? prepareActiveNotices(initialNotices) : [],
   );
-  const [selectedCategory, setSelectedCategory] = useState<NoticeCategory | 'all'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<NoticeCategory | 'all'>(
+    'all',
+  );
   const [selectedNotice, setSelectedNotice] = useState<PublicNotice | null>(null);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(() =>
     initialNotices ? new Date().toISOString() : null,
@@ -216,10 +211,7 @@ export function NoticesScreen({
               accessibilityRole="button"
               accessibilityLabel={`${notice.title}, ${noticePriorityLabels[notice.priority]}, zona ${notice.affectedZone}`}
               onPress={() => setSelectedNotice(notice)}
-              style={[
-                styles.card,
-                notice.isRestriction && styles.restrictionCard,
-              ]}
+              style={[styles.card, notice.isRestriction && styles.restrictionCard]}
             >
               <View style={styles.cardHeader}>
                 <Text style={styles.badge}>
