@@ -30,6 +30,15 @@ import {
 
 const MAP_LOAD_TIMEOUT_MS = 18_000;
 
+const lngPadding = (CAMPUS_VIEW_BOUNDS[2] - CAMPUS_VIEW_BOUNDS[0]) * 0.25;
+const latPadding = (CAMPUS_VIEW_BOUNDS[3] - CAMPUS_VIEW_BOUNDS[1]) * 0.25;
+const PADDED_CAMPUS_BOUNDS: [number, number, number, number] = [
+  CAMPUS_VIEW_BOUNDS[0] - lngPadding,
+  CAMPUS_VIEW_BOUNDS[1] - latPadding,
+  CAMPUS_VIEW_BOUNDS[2] + lngPadding,
+  CAMPUS_VIEW_BOUNDS[3] + latPadding,
+];
+
 interface CampusMapProps {
   places: readonly Place[];
   selectedId: string | null;
@@ -200,7 +209,7 @@ export function CampusMap({
               bounds: CAMPUS_VIEW_BOUNDS,
               padding: { top: 24, right: 24, bottom: 24, left: 24 },
             }}
-            maxBounds={CAMPUS_VIEW_BOUNDS}
+            maxBounds={PADDED_CAMPUS_BOUNDS}
             maxZoom={18.5}
             minZoom={12}
           />
