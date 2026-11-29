@@ -30,8 +30,8 @@ import {
 
 const MAP_LOAD_TIMEOUT_MS = 18_000;
 
-const lngPadding = (CAMPUS_VIEW_BOUNDS[2] - CAMPUS_VIEW_BOUNDS[0]) * 0.25;
-const latPadding = (CAMPUS_VIEW_BOUNDS[3] - CAMPUS_VIEW_BOUNDS[1]) * 0.25;
+const lngPadding = (CAMPUS_VIEW_BOUNDS[2] - CAMPUS_VIEW_BOUNDS[0]) * 1.2;
+const latPadding = (CAMPUS_VIEW_BOUNDS[3] - CAMPUS_VIEW_BOUNDS[1]) * 1.2;
 const PADDED_CAMPUS_BOUNDS: [number, number, number, number] = [
   CAMPUS_VIEW_BOUNDS[0] - lngPadding,
   CAMPUS_VIEW_BOUNDS[1] - latPadding,

@@ -31,7 +31,7 @@ const CAMPUS_BOUNDS = latLngBounds(
   [CAMPUS_VIEW_BOUNDS[3], CAMPUS_VIEW_BOUNDS[2]],
 );
 
-const PADDED_CAMPUS_BOUNDS = CAMPUS_BOUNDS.pad(0.25);
+const PADDED_CAMPUS_BOUNDS = CAMPUS_BOUNDS.pad(1.2);
 
 interface CampusMapProps {
   places: readonly Place[];
@@ -161,7 +161,7 @@ export function LeafletCampusMap({
         boundsOptions={{ padding: [24, 24] }}
         className="campus-leaflet-map"
         maxBounds={PADDED_CAMPUS_BOUNDS}
-        maxBoundsViscosity={0.7}
+        maxBoundsViscosity={0.3}
         maxZoom={18.5}
         minZoom={12}
         scrollWheelZoom
