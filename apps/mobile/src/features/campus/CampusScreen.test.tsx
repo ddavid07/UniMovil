@@ -367,4 +367,13 @@ describe('campus screen', () => {
     await fireEvent.press(screen.getByTestId('retry-location'));
     await waitFor(() => expect(locationGateway.openSettings).toHaveBeenCalledTimes(1));
   });
+
+  it('renders header actions with links to account, incidents, and notices', async () => {
+    const repository: PlacesRepository = { list: async () => places };
+    const screen = await render(<CampusScreen repository={repository} />);
+
+    expect(screen.getByText('Cuenta')).toBeTruthy();
+    expect(screen.getByText('Incidencias')).toBeTruthy();
+    expect(screen.getByText('Avisos')).toBeTruthy();
+  });
 });

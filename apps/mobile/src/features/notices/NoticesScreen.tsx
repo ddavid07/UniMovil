@@ -19,13 +19,17 @@ import {
   prepareActiveNotices,
 } from './domain/notices-client';
 import { noticesCopy, noticeCategoryLabels, noticePriorityLabels } from './labels';
+import { API_BASE_URL } from '../account/api-config';
 
 export interface NoticesScreenProps {
   initialNotices?: readonly PublicNotice[];
   apiBaseUrl?: string;
 }
 
-export function NoticesScreen({ initialNotices, apiBaseUrl }: NoticesScreenProps) {
+export function NoticesScreen({
+  initialNotices,
+  apiBaseUrl = API_BASE_URL,
+}: NoticesScreenProps) {
   const router = useRouter();
   const [notices, setNotices] = useState<PublicNotice[]>(() =>
     initialNotices ? prepareActiveNotices(initialNotices) : [],
@@ -160,7 +164,7 @@ export function NoticesScreen({ initialNotices, apiBaseUrl }: NoticesScreenProps
           </Pressable>
         </View>
       ) : selectedNotice ? (
-        <View style={styles.detailCard}>
+        <View style={styles.detailCard} accessibilityRole="region">
           <Pressable
             accessibilityRole="button"
             onPress={() => setSelectedNotice(null)}
@@ -168,13 +172,12 @@ export function NoticesScreen({ initialNotices, apiBaseUrl }: NoticesScreenProps
           >
             <Text style={styles.secondaryButtonText}>{noticesCopy.backToList}</Text>
           </Pressable>
-
-          <Text accessibilityRole="header" style={styles.detailTitle}>
-            {selectedNotice.title}
-          </Text>
-          <Text style={styles.metaText}>
+          <Text style={styles.badge}>
             {noticeCategoryLabels[selectedNotice.category]} ·{' '}
             {noticePriorityLabels[selectedNotice.priority]}
+          </Text>
+          <Text accessibilityRole="header" style={styles.detailTitle}>
+            {selectedNotice.title}
           </Text>
           <Text style={styles.metaText}>
             Zona afectada: {selectedNotice.affectedZone}

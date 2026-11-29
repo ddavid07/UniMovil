@@ -47,7 +47,7 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 ## 4. Mapa del Campus de Moncloa
 
 **Historias relacionadas:** HU-010–012, HU-016.
-**Estado:** mapa base, delimitación aproximada, marcadores, atribución, controles y filtros implementados; los avisos y cierres del campus son futuros.
+**Estado:** mapa base, delimitación aproximada, marcadores, atribución, controles, filtros y avisos/restricciones con afección a rutas implementados.
 
 - Mostrar un mapa interactivo con movimiento, zoom y recuadre del campus.
 - Dibujar el polígono de cobertura y los lugares del catálogo.
@@ -56,7 +56,7 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 - Solicitar ubicación puntual solo después de una acción y conservar el mapa manual si se deniega el permiso.
 - No presentar la cobertura OSM como linde oficial.
 - No precargar ni descargar teselas; el mapa base no ofrece uso offline.
-- HU-016 —cierres y restricciones— está propuesta para el Sprint 9.
+- HU-016 —cierres y restricciones— está cerrada en el Sprint 9 con vista pública y banner en cálculo de rutas.
 
 ## 5. Búsqueda y consulta de lugares
 
@@ -154,16 +154,16 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - El acceso a evidencias pasa por la API autenticada y comprueba la propiedad de la incidencia.
 - La persona puede consultar su historial. La vista pública usa una proyección minimizada de registros que estén publicados.
 - Las pruebas de feed público utilizan una fixture sintética; no representa una incidencia real.
-- No se ha implementado el panel de moderación ni existe un proceso institucional de publicación. Su primer corte está propuesto para el Sprint 8.
+- El panel de moderación y auditoría de incidencias se implementó en el Sprint 8 en la aplicación administrativa (`apps/admin`); no existe un proceso institucional de publicación en producción.
 
 ## 13. Avisos y comunicaciones
 
 **Historias relacionadas:** HU-016, HU-057–059.
-**Estado:** gestión de avisos del campus no implementada; propuesta para el Sprint 9.
+**Estado:** ciclo de vida de avisos, vigencia, publicación programada, vista pública y gestión administrativa implementados en el Sprint 9.
 
-- La aplicación no mantiene actualmente un ciclo de creación, programación y publicación de avisos propios del campus.
+- La aplicación mantiene un ciclo completo de creación (borrador), programación, publicación y retirada trazable con motivo obligatorio.
 - Las incidencias operativas de EMT se consultan desde el enlace oficial, no mediante una copia local.
-- La propuesta de Sprint 9 contempla avisos con fuente, zona, vigencia, publicación autorizada y retirada trazable.
+- La vista pública móvil y web filtra automáticamente avisos no iniciados o caducados, muestra la atribución a la fuente institucional y advierte en el planificador de rutas cuando una restricción activa afecta al tránsito.
 
 ## 14. Notificaciones
 
@@ -185,9 +185,9 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 ## 16. Área de administración y gestión de contenidos
 
 **Historias relacionadas:** HU-054–059, HU-070–080.
-**Estado:** no existe una aplicación administrativa implementada.
+**Estado:** aplicación administrativa (`apps/admin`) implementada para el corte de gestión de incidencias y avisos (Sprints 8–9).
 
-- La revisión y transición autorizada de incidencias y su auditoría se proponen para Sprint 8.
+- La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - La publicación de avisos del campus se propone para Sprint 9.
 - La gestión de lugares, categorías, accesibilidad y permisos se propone para Sprint 10.
 - La importación y supervisión de fuentes y transporte se propone para Sprint 11.
