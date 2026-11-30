@@ -22,7 +22,7 @@ jest.mock('expo-router', () => {
   };
 });
 jest.mock('../campus/data/repository', () => ({
-  localPlacesRepository: { list: async () => [] },
+  catalogRepository: { list: async () => [] },
 }));
 
 const ownIncident = {

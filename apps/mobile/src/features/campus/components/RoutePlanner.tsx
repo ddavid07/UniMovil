@@ -14,9 +14,13 @@ import {
   formatRouteDuration,
   type RouteResult,
 } from '../domain/routing';
-import { assessAccessibleRoute } from '../domain/mobility';
+import { assessAccessibleRoute, effectiveCertaintyStatus } from '../domain/mobility';
 import { calculateTransitRoute, type TransitRoute } from '../domain/transit';
-import { isNoticeActive, type PublicNotice } from '@unimovil/contracts';
+import {
+  isNoticeActive,
+  type PublicNotice,
+  type PublicAccessibilityResource,
+} from '@unimovil/contracts';
 
 type Endpoint = 'origin' | 'destination';
 type Preference = 'shortest' | 'fewest-transfers';
@@ -24,6 +28,7 @@ type RouteMode = 'walking' | 'transit' | 'bicycle';
 
 interface RoutePlannerProps {
   places: readonly Place[];
+  accessibility?: readonly PublicAccessibilityResource[];
   notices?: readonly PublicNotice[];
   originId: string | null;
   destinationId: string | null;
@@ -47,6 +52,7 @@ const WALK_SPEED_METERS_PER_SECOND = 1.2;
 export function RoutePlanner({
   places,
   notices,
+  accessibility = [],
   originId,
   destinationId,
   originUsesCurrentLocation,
@@ -91,7 +97,15 @@ export function RoutePlanner({
   }, [avoidStairs, destination, originCoordinates]);
   const accessibleRouteAssessment = assessAccessibleRoute(
     result?.status === 'found' ? result.route : null,
-    [],
+    [], // The public catalog does not identify pedestrian network way IDs.
+    [origin?.id, destination?.id].flatMap((id) => {
+      const resources = accessibility.filter(
+        (resource) => id && resource.placePublicId === id,
+      );
+      return resources.length
+        ? resources.map(effectiveCertaintyStatus)
+        : ['unknown' as const];
+    }),
   );
   const transitRoute = useMemo(() => {
     if (!originCoordinates || !destination) return null;
@@ -363,7 +377,9 @@ export function RoutePlanner({
           <Text style={styles.explanation}>
             {accessibleRouteAssessment.status === 'available'
               ? 'La red contiene evidencia verificada para los tramos de esta ruta.'
-              : 'No hay datos verificados suficientes para ofrecer una ruta en silla de ruedas. La ruta a pie no implica que sea accesible.'}
+              : accessibleRouteAssessment.reason === 'affected-route'
+                ? 'Un acceso de esta ruta tiene una restricción publicada.'
+                : 'No hay datos verificados suficientes para ofrecer una ruta en silla de ruedas. La ruta a pie no implica que sea accesible.'}
           </Text>
           {routeAffectingNotices.length > 0 && (
             <View accessibilityRole="alert" style={styles.noticeAlertCard}>

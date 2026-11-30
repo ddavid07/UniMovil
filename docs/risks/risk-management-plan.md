@@ -87,7 +87,7 @@ Las fichas de nivel **IN** y **H** reciben tratamiento prioritario porque afecta
 ### RG-06 — Operación de cuentas e incidencias con datos reales
 
 - **Valoración:** Probable (4) × Crítica (4) = **IN (16)**.
-- **Evidencia:** la implementación de Sprints 6–7 usa Supabase local e identidades o reportes sintéticos. La documentación no declara una instancia remota configurada, SMTP gestionado ni proceso institucional de moderación y retención. Los ADR-0014, ADR-0015, ADR-0016 y ADR-0018 describen los límites.
+- **Evidencia:** la implementación de Sprints 6–10 usa Supabase local e identidades, incidencias, avisos y registros de catálogo sintéticos (`scripts/seed-local-incidents.mjs`). La documentación no declara una instancia remota gestionada, cuenta de servicio de producción, SMTP ni política institucional de moderación y retención. Los [ADR-0014](../adr/0014-supabase-managed-platform.md), [ADR-0015](../adr/0015-supabase-auth-and-sessions.md), [ADR-0016](../adr/0016-private-incident-evidence-storage.md), [ADR-0018](../adr/0018-incident-visibility-and-moderation.md), [ADR-0019](../adr/0019-official-notices-lifecycle-and-routing-bounds.md) y [ADR-0020](../adr/0020-catalog-accessibility-health-and-account-governance.md) describen los límites.
 - **Reducción:** mantener las pruebas con datos sintéticos y la infraestructura local; antes de operar con datos reales, definir y verificar titularidad, configuración gestionada, correo, autorización, retención, eliminación, copias de seguridad, respuesta ante incidentes y moderación.
 - **Supervisión:** comprobar la configuración de cada entorno y las políticas de acceso/retención antes de habilitar su uso; revisar que las evidencias continúan en almacenamiento privado y que la autorización se aplica en servidor.
 - **Gestión:** no habilitar el flujo para reportes reales ni presentar el servicio como producción mientras falten esos controles; limitar el incremento al entorno local y a datos sintéticos.
@@ -159,7 +159,7 @@ Las fichas de nivel **IN** y **H** reciben tratamiento prioritario porque afecta
 ### RG-11 — Pérdida de ritmo semanal y acumulación de trabajo en Sprints 8–13
 
 - **Valoración:** Probable (4) × Seria (3) = **H (12)**.
-- **Evidencia:** tras los Sprints 1–7 permanecen propuestos los Sprints 8–13 (panel administrativo, avisos, gestión del catálogo, importadores y accesibilidad/resiliencia transversal) dentro de un calendario académico con exámenes y entregas paralelas entre cinco integrantes.
+- **Evidencia:** tras completar los Sprints 1–9, continúa en curso el Sprint 10 y permanecen propuestos los Sprints 11–13 (transporte/importación, personalización/notificaciones y resiliencia transversal) dentro de un calendario académico con entregas paralelas.
 - **Reducción:** dividir cada Sprint en cortes verticales independientes (contratos y esquema, API con pruebas, interfaz, cierre documental), asignar responsables por historia al planificar cada iteración y priorizar funcionalidades mínimas demostrables antes que abarcar un Sprint completo en bloque.
 - **Supervisión:** revisar semanalmente el avance real en GitHub (ramas activas, PRs abiertas, estado de CI y tablero de backlog) y hacer visibles los bloqueos en coordinación con el Scrum Master.
 - **Gestión:** si baja la capacidad del equipo por exámenes o bloqueos técnicos, recortar el Sprint Backlog al objetivo esencial acordado con el Product Owner y documentar honestamente el trabajo aplazado en el plan del Sprint y en el backlog.
@@ -175,8 +175,8 @@ Las fichas de nivel **IN** y **H** reciben tratamiento prioritario porque afecta
 ### RG-13 — Integración del monorepo y CI al incorporar `apps/admin`
 
 - **Valoración:** Ocasional (3) × Seria (3) = **M (9)**.
-- **Evidencia:** actualmente `workspaces` en `package.json` cubre `apps/api`, `apps/mobile` y `packages/contracts`, mientras que `apps/admin` (React/Vite según [ADR-0002](../adr/0002-application-architecture-and-stack.md)) aún no existe. El workflow [ci.yml](../../.github/workflows/ci.yml) ejecuta formato, ESLint, `typecheck` de todas las workspaces, pruebas y exportaciones en cada PR.
-- **Reducción:** diseñar la entrada de `apps/admin` en un corte dedicado de Sprint 8 reutilizando `packages/contracts`, `eslint.config.mjs` y `tsconfig.base.json`, sin duplicar tipos DTO ni alterar los scripts requeridos por `apps/mobile` y `apps/api`.
+- **Evidencia:** `apps/admin` (React/Vite según [ADR-0002](../adr/0002-application-architecture-and-stack.md)) quedó integrada en `workspaces` desde el Sprint 8 y ampliada en los Sprints 9–10 reutilizando `packages/contracts`, `eslint.config.mjs` y `tsconfig.base.json`. El workflow [ci.yml](../../.github/workflows/ci.yml) ejecuta formato, ESLint, `typecheck` de los cuatro workspaces, `api:test`, `admin:test`, `admin:build`, `test:local-supabase`, exportaciones y `test:web` en cada PR.
+- **Reducción:** mantener cada ampliación de contratos y clientes (`packages/contracts`, `apps/api`, `apps/admin` y `apps/mobile`) en PRs acotadas con tipado compartido y compatibilidad hacia atrás frente al modo sin conexión (`Modo A`).
 - **Supervisión:** ejecutar en local la cadena completa (`format:check`, `lint`, `typecheck`, `test:ci`, `api:test` y exportaciones) cada vez que cambie la configuración raíz o un contrato compartido.
 - **Gestión:** si un cambio transversal rompe el pipeline CI (como ocurre también ante actualizaciones externas detectadas por `check:expo`), aislar la corrección en una rama `build/` o `fix/` específica antes de reanudar nuevas funcionalidades.
 

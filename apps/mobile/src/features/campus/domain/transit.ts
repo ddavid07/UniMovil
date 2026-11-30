@@ -337,6 +337,7 @@ export function transitStopAsPlace(stop: TransitStop): Place {
     coordinates: stop.coordinates,
     aliases: [stop.reference],
     source: {
+      name: 'EMT Madrid',
       url: stop.url || CAMPUS_TRANSIT.source.datasetUrl,
       license: CAMPUS_TRANSIT.source.license,
       checkedAt: CAMPUS_TRANSIT.source.checkedAt,

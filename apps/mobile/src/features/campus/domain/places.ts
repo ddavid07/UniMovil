@@ -1,3 +1,7 @@
+import { computeReviewHealth, type PublicCatalogCategory } from '@unimovil/contracts';
+
+export type CatalogCategory = Pick<PublicCatalogCategory, 'code' | 'name' | 'iconText'>;
+
 export const PLACE_CATEGORIES = [
   'building',
   'transport',
@@ -7,7 +11,7 @@ export const PLACE_CATEGORIES = [
   'entrance',
 ] as const;
 
-export type PlaceCategory = (typeof PLACE_CATEGORIES)[number];
+export type PlaceCategory = string;
 
 export interface PlaceCoordinates {
   latitude: number;
@@ -16,7 +20,8 @@ export interface PlaceCoordinates {
 
 export interface PlaceSource {
   url: string;
-  license: 'ODbL-1.0' | 'Open Data Commons Attribution License';
+  license: string;
+  name?: string;
   checkedAt: string;
 }
 
@@ -24,6 +29,9 @@ export interface Place {
   id: string;
   name: string;
   category: PlaceCategory;
+  iconText?: string;
+  categoryName?: string;
+  isOutdated?: boolean;
   coordinates: PlaceCoordinates;
   aliases: readonly string[];
   source: PlaceSource;
@@ -46,6 +54,18 @@ export const CATEGORY_SYMBOLS: Readonly<Record<PlaceCategory, string>> = {
   service: 'S',
   entrance: 'A',
 };
+
+export function placeCategoryName(place: Place): string {
+  return place.categoryName ?? CATEGORY_LABELS[place.category] ?? place.category;
+}
+
+export const defaultCategories: readonly CatalogCategory[] = PLACE_CATEGORIES.map(
+  (code) => ({
+    code,
+    name: CATEGORY_LABELS[code]!,
+    iconText: CATEGORY_SYMBOLS[code]!,
+  }),
+);
 
 export function filterPlacesByCategories(
   places: readonly Place[],
@@ -107,7 +127,7 @@ export function parsePlaces(value: unknown): readonly Place[] {
       ids.has(id) ||
       typeof name !== 'string' ||
       name.trim() === '' ||
-      !PLACE_CATEGORIES.includes(category as PlaceCategory) ||
+      !PLACE_CATEGORIES.includes(category as (typeof PLACE_CATEGORIES)[number]) ||
       !Number.isFinite(latitude) ||
       !Number.isFinite(longitude) ||
       Number(latitude) < -90 ||
@@ -136,6 +156,7 @@ export function parsePlaces(value: unknown): readonly Place[] {
         longitude: Number(longitude),
       },
       aliases: [...aliases],
+      isOutdated: computeReviewHealth({ kind: 'place', checkedAt }).isOverdue,
       source: {
         url,
         license,
@@ -168,8 +189,10 @@ export function createSearchIndex(places: readonly Place[]): readonly SearchEntr
       [
         place.name,
         ...place.aliases,
-        CATEGORY_LABELS[place.category],
-        ...CATEGORY_SEARCH_TERMS[place.category],
+        placeCategoryName(place),
+        ...(Object.hasOwn(CATEGORY_SEARCH_TERMS, place.category)
+          ? (CATEGORY_SEARCH_TERMS[place.category] ?? [])
+          : []),
       ].join(' '),
     ),
   }));

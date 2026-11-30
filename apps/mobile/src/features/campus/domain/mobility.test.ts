@@ -1,4 +1,9 @@
-import { assessAccessibleRoute, listMobilityResources } from './mobility';
+import type { PublicAccessibilityResource } from '@unimovil/contracts';
+import {
+  effectiveCertaintyStatus,
+  assessAccessibleRoute,
+  listMobilityResources,
+} from './mobility';
 import type { Place } from './places';
 
 const place: Place = {
@@ -24,6 +29,36 @@ describe('mobility evidence and route confidence', () => {
     expect(resource?.accessibility.license).toBe('ODbL-1.0');
   });
 
+  it.each([
+    ['confirmed', false, true, 'confirmed'],
+    ['affected', false, false, 'affected'],
+    ['unknown', false, false, 'unknown'],
+    ['unavailable', false, false, 'unavailable'],
+    ['confirmed', true, true, 'unknown'],
+    ['confirmed', false, false, 'unknown'],
+  ] as const)(
+    'interprets %s, outdated=%s, verified=%s as %s',
+    (certaintyStatus, isOutdated, isVerifiedAccessible, status) => {
+      const resource = {
+        certaintyStatus,
+        isOutdated,
+        isVerifiedAccessible,
+        reviewDueAt: '2099-01-01',
+      } as PublicAccessibilityResource;
+      expect(effectiveCertaintyStatus(resource)).toBe(status);
+      const route = { wayIds: ['a'] };
+      const facts = [
+        { wayId: 'a', wheelchair: 'confirmed', stepFree: 'confirmed' },
+      ] as const;
+      expect(
+        assessAccessibleRoute(route, facts, [effectiveCertaintyStatus(resource)])
+          .status,
+      ).toBe(status === 'confirmed' ? 'available' : 'unavailable');
+      expect(
+        assessAccessibleRoute(route, [], [effectiveCertaintyStatus(resource)]).status,
+      ).toBe('unavailable');
+    },
+  );
   it('sorts resources by approximate distance from an explicitly chosen origin', () => {
     const farther = {
       ...place,

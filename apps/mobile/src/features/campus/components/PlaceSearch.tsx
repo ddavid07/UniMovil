@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
-  CATEGORY_LABELS,
+  placeCategoryName,
   createSearchIndex,
   MIN_QUERY_LENGTH,
   normalizeSearchText,
@@ -96,7 +96,7 @@ export function PlaceSearch({
           ) : (
             matches.map((place) => (
               <Pressable
-                accessibilityLabel={`${place.name}, ${CATEGORY_LABELS[place.category]}`}
+                accessibilityLabel={`${place.name}, ${placeCategoryName(place)}`}
                 accessibilityRole="button"
                 key={place.id}
                 onPress={() => {
@@ -111,7 +111,7 @@ export function PlaceSearch({
                     {place.name}
                   </Text>
                   <Text style={styles.suggestionCategory}>
-                    {CATEGORY_LABELS[place.category]}
+                    {placeCategoryName(place)}
                   </Text>
                 </View>
                 <Text accessibilityElementsHidden style={styles.arrow}>

@@ -12,8 +12,8 @@ import {
   View,
 } from 'react-native';
 import { useAuth } from './AuthProvider';
-import { localPlacesRepository } from '../campus/data/repository';
-import { CATEGORY_LABELS, type Place } from '../campus/domain/places';
+import { catalogRepository } from '../campus/data/repository';
+import { placeCategoryName, type Place } from '../campus/domain/places';
 import { CAMPUS_TRANSIT } from '../campus/domain/transit';
 import { favoriteTypes } from '@unimovil/contracts';
 import { colors } from '../../shared/theme';
@@ -56,7 +56,7 @@ export function AccountScreen() {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [places, setPlaces] = useState<readonly Place[]>([]);
+  const [places, setPlaces] = useState<readonly Place[] | null>(null);
   const [favorites, setFavorites] = useState<readonly Favorite[]>([]);
   const [profile, setProfile] = useState<Profile>({ relationship: null });
   const [search, setSearch] = useState('');
@@ -64,7 +64,7 @@ export function AccountScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   useEffect(() => {
-    void localPlacesRepository.list().then(setPlaces);
+    void catalogRepository.list().then(setPlaces);
   }, []);
 
   useEffect(() => {
@@ -99,11 +99,11 @@ export function AccountScreen() {
 
   const resources = useMemo<readonly FavoriteResource[]>(
     () => [
-      ...places.map((place) => ({
+      ...(places ?? []).map((place) => ({
         resourceType: 'place' as const,
         resourceId: place.id,
         name: place.name,
-        category: CATEGORY_LABELS[place.category],
+        category: placeCategoryName(place),
       })),
       ...CAMPUS_TRANSIT.stops.map((stop) => ({
         resourceType: 'transit-stop' as const,
@@ -510,7 +510,12 @@ export function AccountScreen() {
                 );
                 return (
                   <Text key={favorite.id} style={styles.favoriteName}>
-                    {resource?.name ?? `Recurso retirado (${favorite.resourceId})`}
+                    {resource?.name ??
+                      (favorite.resourceType === 'place'
+                        ? places === null
+                          ? 'Consultando lugar…'
+                          : `Lugar no disponible / desactivado (${favorite.resourceId})`
+                        : `Recurso retirado (${favorite.resourceId})`)}
                   </Text>
                 );
               })
