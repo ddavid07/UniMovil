@@ -1,9 +1,19 @@
 import { Module } from '@nestjs/common';
 import { AccountController } from './account/account.controller';
+import { AccountsGovernanceController } from './accounts/accounts-governance.controller';
+import { AccountsGovernanceService } from './accounts/accounts-governance.service';
 import { AuthController } from './auth/auth.controller';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthService } from './auth/auth.service';
 import { RolesGuard } from './auth/roles.guard';
+import { CatalogAccessibilityService } from './catalog/catalog-accessibility.service';
+import { CatalogCategoriesService } from './catalog/catalog-categories.service';
+import { CatalogDataHealthService } from './catalog/catalog-data-health.service';
+import { CatalogPlacesService } from './catalog/catalog-places.service';
+import {
+  AdminCatalogController,
+  CatalogPublicController,
+} from './catalog/catalog.controller';
 import { DatabaseService } from './database/database.service';
 import { HealthController } from './health.controller';
 import { IncidentAuditService } from './incidents/incident-audit.service';
@@ -25,21 +35,29 @@ import { NoticesService } from './notices/notices.service';
     HealthController,
     AuthController,
     AccountController,
+    AccountsGovernanceController,
     IncidentsController,
     OwnIncidentsController,
     IncidentManagementController,
     NoticesController,
     AdminNoticesController,
+    CatalogPublicController,
+    AdminCatalogController,
   ],
   providers: [
     DatabaseService,
     AuthService,
     AuthGuard,
     RolesGuard,
+    AccountsGovernanceService,
     IncidentsService,
     IncidentAuditService,
     IncidentManagementService,
     NoticesService,
+    CatalogCategoriesService,
+    CatalogPlacesService,
+    CatalogAccessibilityService,
+    CatalogDataHealthService,
   ],
 })
 export class AppModule {}

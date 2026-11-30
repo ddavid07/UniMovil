@@ -312,3 +312,30 @@ body {
   padding: 0.85rem 1rem;
   background-color: #fcf9f7;
 }
+
+.button-danger {
+  background-color: var(--error);
+  color: #ffffff;
+}
+
+.button-danger:hover:not(:disabled) {
+  background-color: #6b1526;
+}
+
+.badge-success {
+  border-color: var(--success);
+  color: var(--success);
+  background-color: #eef7f1;
+}
+
+.badge-warning {
+  border-color: #8a5a00;
+  color: #6b4500;
+  background-color: #fdf6e7;
+}
+
+.badge-danger {
+  border-color: var(--error);
+  color: var(--error);
+  background-color: #fdf2f4;
+}

@@ -1,4 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import type { PublicNotice } from '@unimovil/contracts';
 import {
   CAMPUS_TRANSIT,
   calculateTransitRoute,
@@ -65,5 +66,105 @@ describe('RoutePlanner', () => {
       view.getByText(new RegExp(`Baja en ${expectedRoute!.destinationStop.name}`)),
     ).toBeTruthy();
     expect(view.getByText(/horario estático comprobado/i)).toBeTruthy();
+  });
+
+  it('displays an advisory banner when active notices affect routing', async () => {
+    const origin = transitStopAsPlace(CAMPUS_TRANSIT.stops[0]!);
+    const destination = transitStopAsPlace(CAMPUS_TRANSIT.stops[1]!);
+    const routingNotice: PublicNotice = {
+      publicId: 'notice-route-impact',
+      title: 'Corte peatonal por obras en acceso norte',
+      summary: 'Acceso cerrado temporalmente.',
+      body: 'Utiliza el acceso sur para acceder al edificio.',
+      category: 'closure',
+      priority: 'high',
+      affectedZone: 'Facultad de Informática',
+      placeId: destination.id,
+      startsAt: '2026-11-29T08:00:00.000Z',
+      expiresAt: '2026-11-29T20:00:00.000Z',
+      updatedAt: '2026-11-29T09:00:00.000Z',
+      sourceName: 'Obras Campus',
+      isRestriction: true,
+      affectsRouting: true,
+      routeImpactNote: 'Paso cortado: desvío señalizado por la puerta sur.',
+    };
+
+    const view = await render(
+      <RoutePlanner
+        currentLocation={null}
+        destinationId={destination.id}
+        expandRequest={1}
+        mapSelectionTarget={null}
+        notices={[routingNotice]}
+        now={new Date('2026-11-29T12:00:00.000Z')}
+        onDestinationChange={jest.fn()}
+        onOriginChange={jest.fn()}
+        onPickOnMap={jest.fn()}
+        onRouteChange={jest.fn()}
+        onSelectStep={jest.fn()}
+        onSelectTransitLine={jest.fn()}
+        onUseCurrentLocation={jest.fn()}
+        originId={origin.id}
+        originUsesCurrentLocation={false}
+        places={[origin, destination]}
+        selectedStepIndex={null}
+      />,
+    );
+
+    expect(view.getByText('Avisos del campus que pueden afectar a rutas')).toBeTruthy();
+    expect(
+      view.getByText(
+        'No se ha comprobado si la ruta atraviesa estas zonas; el trazado no se modifica automáticamente.',
+      ),
+    ).toBeTruthy();
+    expect(view.getByText('Corte peatonal por obras en acceso norte')).toBeTruthy();
+    expect(
+      view.getByText('Paso cortado: desvío señalizado por la puerta sur.'),
+    ).toBeTruthy();
+    expect(view.getByText('Fuente oficial: Obras Campus')).toBeTruthy();
+  });
+
+  it('does not display an advisory banner when notices do not affect routing', async () => {
+    const origin = transitStopAsPlace(CAMPUS_TRANSIT.stops[0]!);
+    const destination = transitStopAsPlace(CAMPUS_TRANSIT.stops[1]!);
+    const nonRoutingNotice: PublicNotice = {
+      publicId: 'notice-info',
+      title: 'Aviso meramente informativo',
+      summary: 'No afecta al tránsito.',
+      body: 'Todo transcurre con normalidad.',
+      category: 'general',
+      priority: 'low',
+      affectedZone: 'Campus Central',
+      startsAt: '2026-11-29T08:00:00.000Z',
+      expiresAt: '2026-11-29T20:00:00.000Z',
+      updatedAt: '2026-11-29T09:00:00.000Z',
+      sourceName: 'Conserjería UCM',
+      isRestriction: false,
+      affectsRouting: false,
+    };
+
+    const view = await render(
+      <RoutePlanner
+        currentLocation={null}
+        destinationId={destination.id}
+        expandRequest={1}
+        mapSelectionTarget={null}
+        notices={[nonRoutingNotice]}
+        now={new Date('2026-11-29T12:00:00.000Z')}
+        onDestinationChange={jest.fn()}
+        onOriginChange={jest.fn()}
+        onPickOnMap={jest.fn()}
+        onRouteChange={jest.fn()}
+        onSelectStep={jest.fn()}
+        onSelectTransitLine={jest.fn()}
+        onUseCurrentLocation={jest.fn()}
+        originId={origin.id}
+        originUsesCurrentLocation={false}
+        places={[origin, destination]}
+        selectedStepIndex={null}
+      />,
+    );
+
+    expect(view.queryByText('Avisos del campus que pueden afectar a rutas')).toBeNull();
   });
 });

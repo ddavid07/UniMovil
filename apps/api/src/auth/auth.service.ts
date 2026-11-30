@@ -7,7 +7,7 @@ import {
 import { createClient, type Session, type User } from '@supabase/supabase-js';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { parse, serialize } from 'cookie';
-import type { AccountRole } from '@unimovil/contracts';
+import type { AccountRole, AccountStatus } from '@unimovil/contracts';
 import { DatabaseService } from '../database/database.service';
 
 const WEB_SESSION_COOKIE = 'unimovil_session';
@@ -18,6 +18,7 @@ export interface AuthenticatedUser {
   email: string | null;
   source: 'bearer' | 'cookie';
   role: AccountRole;
+  accountStatus?: AccountStatus;
 }
 
 interface StoredTokens {
@@ -91,8 +92,8 @@ export class AuthService {
   async authenticateBearer(token: string): Promise<AuthenticatedUser> {
     const { data, error } = await this.client().auth.getUser(token);
     if (error || !data.user) throw new UnauthorizedException('La sesión no es válida.');
-    const role = await this.resolveRole(data.user.id);
-    return this.toIdentity(data.user, 'bearer', role);
+    const access = await this.resolveAccountAccess(data.user.id);
+    return this.toIdentity(data.user, 'bearer', access.role, access.accountStatus);
   }
 
   async signUp(
@@ -121,7 +122,10 @@ export class AuthService {
     email: string,
     password: string,
   ): Promise<{
-    user: Pick<User, 'id' | 'email'> & { role: AccountRole };
+    user: Pick<User, 'id' | 'email'> & {
+      role: AccountRole;
+      accountStatus: AccountStatus;
+    };
     cookie: string;
   }> {
     const { data, error } = await this.client().auth.signInWithPassword({
@@ -133,9 +137,14 @@ export class AuthService {
         'No se pudo iniciar sesión. Comprueba el correo y la contraseña.',
       );
     }
-    const role = await this.resolveRole(data.user.id);
+    const access = await this.resolveAccountAccess(data.user.id);
     return {
-      user: { id: data.user.id, email: data.user.email, role },
+      user: {
+        id: data.user.id,
+        email: data.user.email,
+        role: access.role,
+        accountStatus: access.accountStatus,
+      },
       cookie: await this.createWebSession(data.session),
     };
   }
@@ -203,8 +212,14 @@ export class AuthService {
         [sessionHash, this.encrypt(tokens), new Date(data.session.expires_at! * 1000)],
       );
     }
-    const role = await this.resolveRole(row.user_id);
-    return { id: row.user_id, email: null, source: 'cookie', role };
+    const access = await this.resolveAccountAccess(row.user_id);
+    return {
+      id: row.user_id,
+      email: null,
+      source: 'cookie',
+      role: access.role,
+      accountStatus: access.accountStatus,
+    };
   }
 
   async createMobileWebSession(
@@ -351,20 +366,58 @@ export class AuthService {
     });
   }
 
-  private async resolveRole(userId: string): Promise<AccountRole> {
-    const result = await this.database.runtimeQuery<{ role: string }>(
-      'SELECT role FROM unimovil.account_roles WHERE user_id = $1',
+  async listAuthDirectoryUsers(): Promise<Array<{ id: string; email: string | null }>> {
+    const users: Array<{ id: string; email: string | null }> = [];
+    for (let page = 1; page <= 10; page += 1) {
+      const { data, error } = await this.adminClient.auth.admin.listUsers({
+        page,
+        perPage: 200,
+      });
+      if (error || !data?.users) break;
+      for (const user of data.users) {
+        users.push({ id: user.id, email: user.email ?? null });
+      }
+      if (data.users.length < 200) break;
+    }
+    return users;
+  }
+
+  async getAuthUserById(
+    userId: string,
+  ): Promise<{ id: string; email: string | null } | null> {
+    const { data, error } = await this.adminClient.auth.admin.getUserById(userId);
+    if (error || !data.user) return null;
+    return { id: data.user.id, email: data.user.email ?? null };
+  }
+
+  private async resolveAccountAccess(
+    userId: string,
+  ): Promise<{ role: AccountRole; accountStatus: AccountStatus }> {
+    const result = await this.database.runtimeQuery<{
+      role: string;
+      accountStatus?: string | null;
+    }>(
+      `SELECT role, account_status AS "accountStatus"
+       FROM unimovil.account_roles
+       WHERE user_id = $1`,
       [userId],
     );
-    const role = result.rows[0]?.role;
-    return role === 'manager' || role === 'admin' ? role : 'user';
+    const row = result.rows[0];
+    const role: AccountRole =
+      row?.role === 'manager' || row?.role === 'admin' ? row.role : 'user';
+    const accountStatus: AccountStatus =
+      row?.accountStatus === 'blocked' || row?.accountStatus === 'deactivated'
+        ? row.accountStatus
+        : 'active';
+    return { role, accountStatus };
   }
 
   private toIdentity(
     user: User,
     source: AuthenticatedUser['source'],
     role: AccountRole,
+    accountStatus: AccountStatus,
   ): AuthenticatedUser {
-    return { id: user.id, email: user.email ?? null, source, role };
+    return { id: user.id, email: user.email ?? null, source, role, accountStatus };
   }
 }

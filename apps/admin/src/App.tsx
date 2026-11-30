@@ -5,7 +5,11 @@ import type {
   ManagerSummary,
 } from '@unimovil/contracts';
 import { adminApiClient, AdminApiError, type SessionUser } from './api/admin-client';
+import { AccessibilityManagementView } from './components/AccessibilityManagementView';
+import { AccountGovernanceView } from './components/AccountGovernanceView';
 import { AuditLogView } from './components/AuditLogView';
+import { CatalogManagementView } from './components/CatalogManagementView';
+import { DataHealthView } from './components/DataHealthView';
 import { IncidentDetailPanel } from './components/IncidentDetailPanel';
 import {
   IncidentQueueView,
@@ -13,13 +17,15 @@ import {
 } from './components/IncidentQueueView';
 import { NoticesManagementView } from './components/NoticesManagementView';
 import { SignInView } from './components/SignInView';
+import { ACCOUNT_STATUS_LABELS } from './domain/catalog-admin';
 import {
   ROLE_LABELS,
   canAccessAuditLog,
   canOperateManagementQueue,
 } from './domain/incident-admin';
 
-type ActiveSection = 'queue' | 'notices' | 'audit';
+type ActiveSection =
+  'queue' | 'notices' | 'catalog' | 'accessibility' | 'health' | 'accounts' | 'audit';
 
 const INITIAL_FILTERS: QueueFiltersState = {
   status: '',
@@ -164,7 +170,8 @@ export function App() {
         {sessionUser ? (
           <nav className="admin-nav" aria-label="Navegación administrativa">
             <span className="badge">{ROLE_LABELS[sessionUser.role]}</span>
-            {canOperateManagementQueue(sessionUser.role) ? (
+            {canOperateManagementQueue(sessionUser.role) &&
+            (sessionUser.accountStatus ?? 'active') === 'active' ? (
               <>
                 <button
                   type="button"
@@ -182,17 +189,52 @@ export function App() {
                 >
                   Avisos y restricciones
                 </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'catalog'}
+                  onClick={() => setSection('catalog')}
+                >
+                  Catálogo
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'accessibility'}
+                  onClick={() => setSection('accessibility')}
+                >
+                  Accesibilidad
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'health'}
+                  onClick={() => setSection('health')}
+                >
+                  Estado de datos
+                </button>
               </>
             ) : null}
-            {canAccessAuditLog(sessionUser.role) ? (
-              <button
-                type="button"
-                className="button button-secondary"
-                aria-pressed={section === 'audit'}
-                onClick={() => setSection('audit')}
-              >
-                Auditoría administrativa
-              </button>
+            {canAccessAuditLog(sessionUser.role) &&
+            (sessionUser.accountStatus ?? 'active') === 'active' ? (
+              <>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'accounts'}
+                  onClick={() => setSection('accounts')}
+                >
+                  Cuentas y roles
+                </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'audit'}
+                  onClick={() => setSection('audit')}
+                >
+                  Auditoría administrativa
+                </button>
+              </>
             ) : null}
             <button
               type="button"
@@ -218,13 +260,22 @@ export function App() {
               setNotice('');
             }}
           />
+        ) : (sessionUser.accountStatus ?? 'active') !== 'active' ? (
+          <section className="card" role="alert">
+            <h2 style={{ marginTop: 0 }}>Cuenta sin acceso operativo</h2>
+            <p>
+              Tu cuenta se encuentra en estado «
+              {ACCOUNT_STATUS_LABELS[sessionUser.accountStatus ?? 'blocked']}» y no
+              puede realizar operaciones administrativas.
+            </p>
+          </section>
         ) : !canOperateManagementQueue(sessionUser.role) ? (
           <section className="card" role="alert">
             <h2 style={{ marginTop: 0 }}>Acceso restringido</h2>
             <p>
               Tu cuenta tiene el rol «{ROLE_LABELS[sessionUser.role]}». Solo las cuentas
               con rol de gestor o administrador asignado desde servidor pueden acceder a
-              la gestión de incidencias.
+              la gestión administrativa.
             </p>
           </section>
         ) : (
@@ -237,6 +288,27 @@ export function App() {
 
             {section === 'audit' && canAccessAuditLog(sessionUser.role) ? (
               <AuditLogView />
+            ) : section === 'accounts' && canAccessAuditLog(sessionUser.role) ? (
+              <AccountGovernanceView
+                currentUserId={sessionUser.id}
+                onStatusNotice={setNotice}
+                onSessionExpired={() => setSessionUser(null)}
+              />
+            ) : section === 'catalog' ? (
+              <CatalogManagementView
+                onStatusNotice={setNotice}
+                onSessionExpired={() => setSessionUser(null)}
+              />
+            ) : section === 'accessibility' ? (
+              <AccessibilityManagementView
+                onStatusNotice={setNotice}
+                onSessionExpired={() => setSessionUser(null)}
+              />
+            ) : section === 'health' ? (
+              <DataHealthView
+                onStatusNotice={setNotice}
+                onSessionExpired={() => setSessionUser(null)}
+              />
             ) : section === 'notices' ? (
               <NoticesManagementView
                 onStatusNotice={setNotice}

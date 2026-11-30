@@ -90,7 +90,7 @@ export class IncidentManagementService {
     }>(
       `SELECT user_id AS "userId", display_label AS "displayLabel"
        FROM unimovil.account_roles
-       WHERE role = 'manager'
+       WHERE role = 'manager' AND account_status = 'active'
        ORDER BY created_at ASC, user_id ASC`,
     );
     return result.rows.map((row) => ({

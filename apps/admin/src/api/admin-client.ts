@@ -1,5 +1,16 @@
 import type {
   AccountRole,
+  AccountStatus,
+  AdminAccessibilityQuery,
+  AdminAccessibilityResource,
+  AdminAccountQuery,
+  AdminAccountSummary,
+  AdminCatalogCategory,
+  AdminCatalogPlace,
+  AdminCategoryQuery,
+  AdminDataHealthQuery,
+  AdminDataHealthRecord,
+  AdminDataSourceSummary,
   AdminIncidentDetail,
   AdminIncidentPublicationInput,
   AdminIncidentQueueQuery,
@@ -8,12 +19,22 @@ import type {
   AdminIncidentUpdateInput,
   AdminNoticeQueueQuery,
   AdminNoticeSummary,
+  AdminPlaceQuery,
   AuditEventRecord,
   AuditQueryInput,
+  CreateAccessibilityResourceInput,
   CreateAdminNoticeInput,
+  CreateCatalogCategoryInput,
+  CreateCatalogPlaceInput,
   ManagerSummary,
   PublishAdminNoticeInput,
+  UpdateAccessibilityResourceInput,
+  UpdateAccountRoleInput,
+  UpdateAccountStatusInput,
   UpdateAdminNoticeInput,
+  UpdateCatalogCategoryInput,
+  UpdateCatalogPlaceInput,
+  UpdateDataSourceStatusInput,
   WithdrawAdminNoticeInput,
 } from '@unimovil/contracts';
 
@@ -21,6 +42,7 @@ export interface SessionUser {
   id: string;
   email: string | null;
   role: AccountRole;
+  accountStatus?: AccountStatus;
 }
 
 export class AdminApiError extends Error {
@@ -240,10 +262,10 @@ export const adminApiClient = {
     }>(`/admin/notices${suffix}`, {}, fetchImpl);
   },
 
-  getNoticeDetail(noticeId: string, fetchImpl?: typeof fetch) {
+  getNoticeDetail(noticeId: string, fetchImpl?: typeof fetch, signal?: AbortSignal) {
     return apiJson<{ notice: AdminNoticeSummary }>(
       `/admin/notices/${encodeURIComponent(noticeId)}`,
-      {},
+      signal ? { signal } : {},
       fetchImpl,
     );
   },
@@ -300,6 +322,298 @@ export const adminApiClient = {
         method: 'POST',
         body: JSON.stringify(payload),
       },
+      fetchImpl,
+    );
+  },
+
+  listCatalogCategories(
+    query: Partial<AdminCategoryQuery> = {},
+    fetchImpl?: typeof fetch,
+  ) {
+    const suffix = buildSearchParams({
+      status: query.status,
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      categories: AdminCatalogCategory[];
+      page: number;
+      limit: number;
+      total: number;
+    }>(`/admin/catalog/categories${suffix}`, {}, fetchImpl);
+  },
+
+  createCatalogCategory(payload: CreateCatalogCategoryInput, fetchImpl?: typeof fetch) {
+    return apiJson<{ category: AdminCatalogCategory }>(
+      '/admin/catalog/categories',
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  updateCatalogCategory(
+    categoryId: string,
+    payload: UpdateCatalogCategoryInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ category: AdminCatalogCategory }>(
+      `/admin/catalog/categories/${encodeURIComponent(categoryId)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  publishCatalogCategory(
+    categoryId: string,
+    expectedRevision: number,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ category: AdminCatalogCategory }>(
+      `/admin/catalog/categories/${encodeURIComponent(categoryId)}/publish`,
+      { method: 'POST', body: JSON.stringify({ expectedRevision }) },
+      fetchImpl,
+    );
+  },
+
+  deactivateCatalogCategory(
+    categoryId: string,
+    expectedRevision: number,
+    reason: string,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ category: AdminCatalogCategory }>(
+      `/admin/catalog/categories/${encodeURIComponent(categoryId)}/deactivate`,
+      { method: 'POST', body: JSON.stringify({ expectedRevision, reason }) },
+      fetchImpl,
+    );
+  },
+
+  listCatalogPlaces(query: Partial<AdminPlaceQuery> = {}, fetchImpl?: typeof fetch) {
+    const suffix = buildSearchParams({
+      status: query.status,
+      categoryId: query.categoryId,
+      overdueOnly: query.overdueOnly,
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      places: AdminCatalogPlace[];
+      page: number;
+      limit: number;
+      total: number;
+    }>(`/admin/catalog/places${suffix}`, {}, fetchImpl);
+  },
+
+  getCatalogPlaceDetail(
+    placeId: string,
+    fetchImpl?: typeof fetch,
+    signal?: AbortSignal,
+  ) {
+    return apiJson<{ place: AdminCatalogPlace }>(
+      `/admin/catalog/places/${encodeURIComponent(placeId)}`,
+      signal ? { signal } : {},
+      fetchImpl,
+    );
+  },
+
+  createCatalogPlace(payload: CreateCatalogPlaceInput, fetchImpl?: typeof fetch) {
+    return apiJson<{ place: AdminCatalogPlace }>(
+      '/admin/catalog/places',
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  updateCatalogPlace(
+    placeId: string,
+    payload: UpdateCatalogPlaceInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ place: AdminCatalogPlace }>(
+      `/admin/catalog/places/${encodeURIComponent(placeId)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  publishCatalogPlace(
+    placeId: string,
+    expectedRevision: number,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ place: AdminCatalogPlace }>(
+      `/admin/catalog/places/${encodeURIComponent(placeId)}/publish`,
+      { method: 'POST', body: JSON.stringify({ expectedRevision }) },
+      fetchImpl,
+    );
+  },
+
+  deactivateCatalogPlace(
+    placeId: string,
+    expectedRevision: number,
+    reason: string,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ place: AdminCatalogPlace }>(
+      `/admin/catalog/places/${encodeURIComponent(placeId)}/deactivate`,
+      { method: 'POST', body: JSON.stringify({ expectedRevision, reason }) },
+      fetchImpl,
+    );
+  },
+
+  listAccessibilityResources(
+    query: Partial<AdminAccessibilityQuery> = {},
+    fetchImpl?: typeof fetch,
+  ) {
+    const suffix = buildSearchParams({
+      status: query.status,
+      certaintyStatus: query.certaintyStatus,
+      placeId: query.placeId,
+      overdueOnly: query.overdueOnly,
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      resources: AdminAccessibilityResource[];
+      page: number;
+      limit: number;
+      total: number;
+    }>(`/admin/catalog/accessibility${suffix}`, {}, fetchImpl);
+  },
+
+  getAccessibilityResourceDetail(
+    resourceId: string,
+    fetchImpl?: typeof fetch,
+    signal?: AbortSignal,
+  ) {
+    return apiJson<{ resource: AdminAccessibilityResource }>(
+      `/admin/catalog/accessibility/${encodeURIComponent(resourceId)}`,
+      signal ? { signal } : {},
+      fetchImpl,
+    );
+  },
+
+  createAccessibilityResource(
+    payload: CreateAccessibilityResourceInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ resource: AdminAccessibilityResource }>(
+      '/admin/catalog/accessibility',
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  updateAccessibilityResource(
+    resourceId: string,
+    payload: UpdateAccessibilityResourceInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ resource: AdminAccessibilityResource }>(
+      `/admin/catalog/accessibility/${encodeURIComponent(resourceId)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  publishAccessibilityResource(
+    resourceId: string,
+    expectedRevision: number,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ resource: AdminAccessibilityResource }>(
+      `/admin/catalog/accessibility/${encodeURIComponent(resourceId)}/publish`,
+      { method: 'POST', body: JSON.stringify({ expectedRevision }) },
+      fetchImpl,
+    );
+  },
+
+  deactivateAccessibilityResource(
+    resourceId: string,
+    expectedRevision: number,
+    reason: string,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ resource: AdminAccessibilityResource }>(
+      `/admin/catalog/accessibility/${encodeURIComponent(resourceId)}/deactivate`,
+      { method: 'POST', body: JSON.stringify({ expectedRevision, reason }) },
+      fetchImpl,
+    );
+  },
+
+  getCatalogDataHealth(
+    query: Partial<AdminDataHealthQuery> = {},
+    fetchImpl?: typeof fetch,
+  ) {
+    const suffix = buildSearchParams({
+      domain: query.domain,
+      overdueOnly: query.overdueOnly,
+      certaintyStatus: query.certaintyStatus,
+      hasError: query.hasError,
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      datasets: AdminDataSourceSummary[];
+      records: AdminDataHealthRecord[];
+      page: number;
+      limit: number;
+      total: number;
+    }>(`/admin/catalog/data-health${suffix}`, {}, fetchImpl);
+  },
+
+  updateDataSourceHealth(
+    datasetKey: string,
+    payload: UpdateDataSourceStatusInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ dataset: AdminDataSourceSummary }>(
+      `/admin/catalog/data-sources/${encodeURIComponent(datasetKey)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  listAdminAccounts(query: Partial<AdminAccountQuery> = {}, fetchImpl?: typeof fetch) {
+    const suffix = buildSearchParams({
+      query: query.query,
+      role: query.role,
+      accountStatus: query.accountStatus,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      accounts: AdminAccountSummary[];
+      page: number;
+      limit: number;
+      total: number;
+    }>(`/admin/accounts${suffix}`, {}, fetchImpl);
+  },
+
+  updateAdminAccountRole(
+    userId: string,
+    payload: UpdateAccountRoleInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ account: AdminAccountSummary }>(
+      `/admin/accounts/${encodeURIComponent(userId)}/role`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  updateAdminAccountStatus(
+    userId: string,
+    payload: UpdateAccountStatusInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ account: AdminAccountSummary }>(
+      `/admin/accounts/${encodeURIComponent(userId)}/status`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
       fetchImpl,
     );
   },

@@ -4,7 +4,7 @@
 
 UniMovil ofrece una experiencia pública para orientarse por el Campus de Moncloa y consultar lugares, rutas y transporte. El catálogo registra las capacidades del producto junto con su estado actual: implementado y publicado, parcialmente disponible, propuesto o no disponible por falta de fuente o verificación.
 
-Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Las funcionalidades futuras no se consideran implementadas por aparecer en una historia o plan de Sprint.
+Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los Sprints 8–9 también están integrados y sus resultados constan en sus planes. Las funcionalidades futuras no se consideran implementadas por aparecer en una historia o plan de Sprint.
 
 ## 2. Tipos de usuario
 
@@ -25,12 +25,12 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 ### 2.3. Gestor de movilidad
 
 - Revisar incidencias y mantener datos o avisos cuando exista autorización.
-- **Estado:** rol previsto. La aplicación administrativa y la moderación se proponen en Sprints 8–11.
+- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad y permisos está decidida y planificada para Sprint 10, con refinamiento del Product Owner completado; la administración de fuentes se aborda en Sprint 11. Aún no está implementada.
 
 ### 2.4. Administrador
 
 - Administrar roles, fuentes y configuración global.
-- **Estado:** rol previsto; el panel y sus operaciones aún no están implementados.
+- **Estado:** el panel y las operaciones de gestión de incidencias/avisos están implementados. La administración de cuentas/roles y el catálogo están decididos y planificados para Sprint 10; la configuración e integración de fuentes se propone para Sprint 11. Aún no están implementados.
 
 ## 3. Registro, acceso y cuenta
 
@@ -47,7 +47,7 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 ## 4. Mapa del Campus de Moncloa
 
 **Historias relacionadas:** HU-010–012, HU-016.
-**Estado:** mapa base, delimitación aproximada, marcadores, atribución, controles y filtros implementados; los avisos y cierres del campus son futuros.
+**Estado:** mapa base, delimitación aproximada, marcadores, atribución, controles, filtros y avisos/restricciones con afección a rutas implementados.
 
 - Mostrar un mapa interactivo con movimiento, zoom y recuadre del campus.
 - Dibujar el polígono de cobertura y los lugares del catálogo.
@@ -56,7 +56,7 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 - Solicitar ubicación puntual solo después de una acción y conservar el mapa manual si se deniega el permiso.
 - No presentar la cobertura OSM como linde oficial.
 - No precargar ni descargar teselas; el mapa base no ofrece uso offline.
-- HU-016 —cierres y restricciones— está propuesta para el Sprint 9.
+- HU-016 —cierres y restricciones— está cerrada en el Sprint 9 con vista pública y banner en cálculo de rutas.
 
 ## 5. Búsqueda y consulta de lugares
 
@@ -81,7 +81,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Filtrar categorías y abrir un punto como referencia o destino.
 - Consultar recursos cercanos desde una ubicación elegida; la distancia geográfica aproximada se distingue de la distancia de una ruta.
 - No se infieren operación, disponibilidad, horario, entrada o accesibilidad a partir de una geometría o etiqueta OSM.
-- La gestión del catálogo, las categorías y sus fuentes se propone para los Sprints 10–11.
+- La gestión de lugares, categorías, accesibilidad y permisos está planificada para Sprint 10, con refinamiento del Product Owner completado; la integración de fuentes se propone para Sprint 11.
 
 ## 7. Planificación de rutas
 
@@ -119,7 +119,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Consultar puntos de aparcamiento incluidos en el catálogo.
 - Mostrar su ubicación y procedencia.
 - No afirmar disponibilidad de plazas, horario, autorización de acceso, plazas adaptadas ni condiciones de uso sin una fuente confirmada.
-- La administración y actualización de estos datos se propone para el Sprint 10.
+- La administración y actualización de estos datos está planificada para el Sprint 10 y aún no está implementada.
 
 ## 10. Bicicletas, patinetes y movilidad personal
 
@@ -129,7 +129,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Consultar recursos para bicicletas o movilidad personal incluidos en el catálogo.
 - Mostrar estados desconocidos cuando no haya confirmación de operación o disponibilidad.
 - No calcular rutas en bicicleta: no existe una red y unos criterios de circulación verificados para ofrecerlas.
-- La incorporación de fuentes confirmadas depende del refinamiento de los datos y del Sprint 10.
+- La administración de accesibilidad y su refinamiento de certeza/vigencia están planificados para el Sprint 10; la integración de fuentes externas se trata en Sprint 11.
 
 ## 11. Accesibilidad y movilidad adaptada
 
@@ -159,11 +159,11 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 ## 13. Avisos y comunicaciones
 
 **Historias relacionadas:** HU-016, HU-057–059.
-**Estado:** gestión de avisos del campus no implementada; propuesta para el Sprint 9.
+**Estado:** ciclo de vida de avisos, vigencia, publicación programada, vista pública y gestión administrativa implementados en el Sprint 9.
 
-- La aplicación no mantiene actualmente un ciclo de creación, programación y publicación de avisos propios del campus.
+- La aplicación mantiene un ciclo completo de creación (borrador), programación, publicación y retirada trazable con motivo obligatorio.
 - Las incidencias operativas de EMT se consultan desde el enlace oficial, no mediante una copia local.
-- La propuesta de Sprint 9 contempla avisos con fuente, zona, vigencia, publicación autorizada y retirada trazable.
+- La vista pública móvil y web filtra automáticamente avisos no iniciados o caducados, muestra la atribución a la fuente institucional y advierte en el planificador de rutas cuando una restricción activa afecta al tránsito.
 
 ## 14. Notificaciones
 
@@ -188,8 +188,8 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 **Estado:** aplicación administrativa (`apps/admin`) implementada para el corte de gestión de incidencias y avisos (Sprints 8–9).
 
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
-- La publicación de avisos del campus se propone para Sprint 9.
-- La gestión de lugares, categorías, accesibilidad y permisos se propone para Sprint 10.
+- El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
+- La gestión de lugares, categorías, accesibilidad y permisos está planificada para Sprint 10, pero aún no está implementada.
 - La importación y supervisión de fuentes y transporte se propone para Sprint 11.
 - Ningún cliente público recibe borradores ni debe poder conceder roles de gestión.
 

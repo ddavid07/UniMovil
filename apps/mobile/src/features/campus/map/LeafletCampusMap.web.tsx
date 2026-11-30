@@ -9,7 +9,6 @@ import {
   TileLayer,
   Tooltip,
   useMap,
-  useMapEvents,
 } from 'react-leaflet';
 import { divIcon, latLngBounds } from 'leaflet';
 import type { FeatureCollection, Polygon } from 'geojson';
@@ -21,6 +20,7 @@ import { OSM_TILE_URL } from './map-style';
 import type { WalkingRoute } from '../domain/routing';
 import type { TransitLine, TransitStop } from '../domain/transit';
 import type { PublicIncident } from '@unimovil/contracts';
+import type { LocatedNotice } from '../../notices/domain/notice-location';
 import {
   INCIDENT_CATEGORY_LABELS,
   INCIDENT_STATUS_LABELS,
@@ -29,6 +29,16 @@ import {
 const CAMPUS_BOUNDS = latLngBounds(
   [CAMPUS_VIEW_BOUNDS[1], CAMPUS_VIEW_BOUNDS[0]],
   [CAMPUS_VIEW_BOUNDS[3], CAMPUS_VIEW_BOUNDS[2]],
+);
+
+const CAMPUS_CENTER_LAT = (CAMPUS_VIEW_BOUNDS[1] + CAMPUS_VIEW_BOUNDS[3]) / 2;
+const CAMPUS_CENTER_LNG = (CAMPUS_VIEW_BOUNDS[0] + CAMPUS_VIEW_BOUNDS[2]) / 2;
+const LOCK_LAT_SPAN = 0.035;
+const LOCK_LNG_SPAN = 0.045;
+
+const PADDED_CAMPUS_BOUNDS = latLngBounds(
+  [CAMPUS_CENTER_LAT - LOCK_LAT_SPAN, CAMPUS_CENTER_LNG - LOCK_LNG_SPAN],
+  [CAMPUS_CENTER_LAT + LOCK_LAT_SPAN, CAMPUS_CENTER_LNG + LOCK_LNG_SPAN],
 );
 
 interface CampusMapProps {
@@ -46,6 +56,9 @@ interface CampusMapProps {
   onSelectTransitStop?: (stop: TransitStop) => void;
   incidents?: readonly PublicIncident[];
   onSelectIncident?: (publicId: string) => void;
+  notices?: readonly LocatedNotice[];
+  selectedNoticeId?: string | null;
+  onSelectNotice?: (publicId: string) => void;
 }
 
 interface MapCameraProps {
@@ -80,7 +93,12 @@ function MapCamera({
 }
 
 function MapReady({ onReady }: { onReady: () => void }) {
-  useMapEvents({ load: onReady });
+  const map = useMap();
+  useEffect(() => {
+    map.invalidateSize();
+    map.fitBounds(CAMPUS_BOUNDS, { padding: [24, 24] });
+    onReady();
+  }, [map, onReady]);
   return null;
 }
 
@@ -104,6 +122,15 @@ function incidentIcon() {
   });
 }
 
+function noticeIcon(isSelected: boolean) {
+  return divIcon({
+    className: 'notice-marker-icon',
+    html: `<span class="notice-marker${isSelected ? ' notice-marker-selected' : ''}" aria-hidden="true">!</span>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+  });
+}
+
 export function LeafletCampusMap({
   places,
   selectedId,
@@ -119,6 +146,9 @@ export function LeafletCampusMap({
   onSelectTransitStop = () => undefined,
   incidents = [],
   onSelectIncident = () => undefined,
+  notices = [],
+  selectedNoticeId = null,
+  onSelectNotice = () => undefined,
 }: CampusMapProps) {
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [tileAttempt, setTileAttempt] = useState(0);
@@ -126,8 +156,13 @@ export function LeafletCampusMap({
   const selectedTransitStop = transitStops.find(
     (stop) => selectedId === `emt-stop-${stop.id}`,
   );
+  const selectedNotice = notices.find(
+    ({ notice }) => notice.publicId === selectedNoticeId,
+  );
   const selectedCoordinates =
-    selectedPlace?.coordinates ?? selectedTransitStop?.coordinates;
+    selectedNotice?.coordinates ??
+    selectedPlace?.coordinates ??
+    selectedTransitStop?.coordinates;
   const step =
     highlightedStepIndex === null ? undefined : route?.steps[highlightedStepIndex];
   const outlineStyle = useMemo(
@@ -158,7 +193,8 @@ export function LeafletCampusMap({
         bounds={CAMPUS_BOUNDS}
         boundsOptions={{ padding: [24, 24] }}
         className="campus-leaflet-map"
-        maxBounds={CAMPUS_BOUNDS}
+        maxBounds={PADDED_CAMPUS_BOUNDS}
+        maxBoundsViscosity={0.7}
         maxZoom={18.5}
         minZoom={12}
         scrollWheelZoom
@@ -246,6 +282,24 @@ export function LeafletCampusMap({
             </Tooltip>
           </Marker>
         ))}
+        {notices.map(({ notice, coordinates }) => {
+          const isSelected = notice.publicId === selectedNoticeId;
+          const label = `Aviso: ${notice.title}, zona ${notice.affectedZone}`;
+          return (
+            <Marker
+              alt={`${label}${isSelected ? ', seleccionado' : ''}`}
+              eventHandlers={{ click: () => onSelectNotice(notice.publicId) }}
+              icon={noticeIcon(isSelected)}
+              key={notice.publicId}
+              keyboard
+              position={[coordinates.latitude, coordinates.longitude]}
+              title={label}
+              zIndexOffset={isSelected ? 1200 : 1000}
+            >
+              <Tooltip permanent={isSelected}>{notice.title}</Tooltip>
+            </Marker>
+          );
+        })}
         {currentLocation && (
           <CircleMarker
             center={[currentLocation.latitude, currentLocation.longitude]}

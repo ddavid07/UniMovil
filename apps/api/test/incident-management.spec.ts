@@ -154,6 +154,8 @@ describe('audit sanitization (HU-077 / HU-097)', () => {
     const sanitized = sanitizeAuditChanges({
       category: { before: 'other', after: 'lift_or_elevator' },
       visibility: { before: 'private', after: 'published' },
+      contentChanged: { before: false, after: true },
+      locationChanged: { before: false, after: true },
       description: { before: 'raw text', after: 'raw text' },
       email: { before: 'user@ucm.es', after: 'user@ucm.es' },
       token: { before: 'secret', after: 'secret' },
@@ -163,6 +165,8 @@ describe('audit sanitization (HU-077 / HU-097)', () => {
     assert.deepEqual(sanitized, {
       category: { before: 'other', after: 'lift_or_elevator' },
       visibility: { before: 'private', after: 'published' },
+      contentChanged: { before: false, after: true },
+      locationChanged: { before: false, after: true },
     });
   });
 });

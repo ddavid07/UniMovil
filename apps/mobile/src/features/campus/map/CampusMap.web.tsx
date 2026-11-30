@@ -4,6 +4,7 @@ import type { Place, PlaceCoordinates } from '../domain/places';
 import type { WalkingRoute } from '../domain/routing';
 import type { TransitLine, TransitStop } from '../domain/transit';
 import type { PublicIncident } from '@unimovil/contracts';
+import type { LocatedNotice } from '../../notices/domain/notice-location';
 import { colors } from '../../../shared/theme';
 
 type EndpointSelection = (placeId: string) => void;
@@ -23,6 +24,9 @@ interface CampusMapProps {
   onSelectTransitStop?: (stop: TransitStop) => void;
   incidents?: readonly PublicIncident[];
   onSelectIncident?: (publicId: string) => void;
+  notices?: readonly LocatedNotice[];
+  selectedNoticeId?: string | null;
+  onSelectNotice?: (publicId: string) => void;
 }
 
 type CampusMapComponent = ComponentType<CampusMapProps>;

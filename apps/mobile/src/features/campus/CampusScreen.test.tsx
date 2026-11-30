@@ -7,6 +7,8 @@ import type { PlacesRepository } from './data/repository';
 import type { LocationGateway } from './domain/location';
 import { CAMPUS_TRANSIT, type TransitLine, type TransitStop } from './domain/transit';
 
+const mockSearchParams: { noticeId?: string | string[] } = {};
+
 jest.mock('expo-router', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
   const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
@@ -15,6 +17,7 @@ jest.mock('expo-router', () => {
     Link: ({ children }: { children: ReactNode }) =>
       createElement(Text, null, children),
     router: { push: jest.fn(), replace: jest.fn() },
+    useLocalSearchParams: () => mockSearchParams,
   };
 });
 
@@ -46,6 +49,9 @@ jest.mock('./map/CampusMap', () => {
       selectedTransitLine,
       transitStops,
       onSelectTransitStop,
+      notices,
+      selectedNoticeId,
+      onSelectNotice,
     }: {
       onSelect: (placeId: string) => void;
       places: readonly Place[];
@@ -54,6 +60,12 @@ jest.mock('./map/CampusMap', () => {
       selectedTransitLine?: TransitLine | null;
       transitStops?: readonly TransitStop[];
       onSelectTransitStop?: (stop: TransitStop) => void;
+      notices?: readonly {
+        notice: { publicId: string; title: string };
+        coordinates: { latitude: number; longitude: number };
+      }[];
+      selectedNoticeId?: string | null;
+      onSelectNotice?: (publicId: string) => void;
     }) =>
       createElement(
         View,
@@ -72,6 +84,11 @@ jest.mock('./map/CampusMap', () => {
           currentLocation
             ? `${currentLocation.latitude},${currentLocation.longitude}`
             : '',
+        ),
+        createElement(
+          Text,
+          { testID: 'selected-notice-marker' },
+          selectedNoticeId ?? '',
         ),
         ...places.map((place) =>
           createElement(
@@ -95,6 +112,18 @@ jest.mock('./map/CampusMap', () => {
               testID: `mock-transit-stop-${stop.id}`,
             },
             createElement(Text, null, stop.name),
+          ),
+        ),
+        ...(notices ?? []).map(({ notice }) =>
+          createElement(
+            Pressable,
+            {
+              accessibilityRole: 'button',
+              key: notice.publicId,
+              onPress: () => onSelectNotice?.(notice.publicId),
+              testID: `mock-map-notice-${notice.publicId}`,
+            },
+            createElement(Text, null, notice.title),
           ),
         ),
       ),
@@ -132,6 +161,7 @@ function confirmLocationDisclosure(): jest.SpyInstance {
 
 describe('campus screen', () => {
   beforeEach(() => {
+    delete mockSearchParams.noticeId;
     jest
       .spyOn(globalThis, 'fetch')
       .mockImplementation(() => new Promise<Response>(() => undefined));
@@ -366,5 +396,56 @@ describe('campus screen', () => {
 
     await fireEvent.press(screen.getByTestId('retry-location'));
     await waitFor(() => expect(locationGateway.openSettings).toHaveBeenCalledTimes(1));
+  });
+
+  it('renders header actions with links to account, incidents, and notices', async () => {
+    const repository: PlacesRepository = { list: async () => places };
+    const screen = await render(<CampusScreen repository={repository} />);
+
+    expect(screen.getByText('Cuenta')).toBeTruthy();
+    expect(screen.getByText('Incidencias')).toBeTruthy();
+    expect(screen.getByText('Avisos')).toBeTruthy();
+  });
+
+  it('resolves a notice deep link to a selected map marker', async () => {
+    mockSearchParams.noticeId = 'notice-campus';
+    jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      return {
+        ok: true,
+        json: async () =>
+          url.endsWith('/notices')
+            ? {
+                items: [
+                  {
+                    publicId: 'notice-campus',
+                    title: 'Acceso cerrado',
+                    summary: 'Cierre temporal.',
+                    body: 'Usa el acceso alternativo.',
+                    category: 'closure',
+                    priority: 'high',
+                    affectedZone: 'Campus',
+                    coordinates: { latitude: 40.445, longitude: -3.726 },
+                    startsAt: '2026-11-30T08:00:00.000Z',
+                    expiresAt: null,
+                    updatedAt: '2026-11-30T09:00:00.000Z',
+                    sourceName: 'UCM',
+                    isRestriction: true,
+                    affectsRouting: true,
+                  },
+                ],
+              }
+            : { incidents: [] },
+      } as Response;
+    });
+    const repository: PlacesRepository = { list: async () => places };
+    const screen = await render(<CampusScreen repository={repository} />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('selected-notice-marker').props.children).toBe(
+        'notice-campus',
+      ),
+    );
+    expect(screen.getByTestId('mock-map-notice-notice-campus')).toBeTruthy();
   });
 });
