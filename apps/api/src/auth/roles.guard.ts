@@ -59,7 +59,8 @@ export class RolesGuard implements CanActivate {
       );
     }
 
-    if (requiredRoles.includes(user.role as StaffRole)) {
+    const accountStatus = user.accountStatus ?? 'active';
+    if (accountStatus === 'active' && requiredRoles.includes(user.role as StaffRole)) {
       return true;
     }
 
@@ -75,13 +76,15 @@ export class RolesGuard implements CanActivate {
       actorId: user.id,
       actorRole: user.role,
       action: 'access_denied',
-      reasonCode: 'FORBIDDEN_ROLE',
+      reasonCode: accountStatus !== 'active' ? 'ACCOUNT_INACTIVE' : 'FORBIDDEN_ROLE',
       entityType: target?.entityType ?? 'incident',
       entityId,
     });
 
     throw new ForbiddenException(
-      'No tienes permisos suficientes para realizar esta operación.',
+      accountStatus !== 'active'
+        ? 'Tu cuenta está bloqueada o desactivada y no puede realizar operaciones administrativas.'
+        : 'No tienes permisos suficientes para realizar esta operación.',
     );
   }
 }

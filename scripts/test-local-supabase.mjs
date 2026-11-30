@@ -734,6 +734,331 @@ async function run() {
     '✓ Sprint 9 notice draft, scheduling, active public projection, withdrawal and audit',
   );
 
+  // Sprint 10: Catalog categories, places, accessibility certainty, data health & account governance
+  const tempCatCode = `cat_qa_${Date.now().toString(36).slice(-6)}`;
+  const createCatRes = await api('/admin/catalog/categories', {
+    method: 'POST',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      code: tempCatCode,
+      name: `Zonas QA ${tempCatCode}`,
+      description: 'Categoría sintética temporal para e2e de Sprint 10.',
+      iconKey: 'service',
+      iconText: 'Q',
+      displayOrder: 95,
+    }),
+  });
+  assert.equal(createCatRes.status, 201, 'manager can create draft catalog category');
+  const createdCategory = (await json(createCatRes)).category;
+
+  const duplicateCatRes = await api('/admin/catalog/categories', {
+    method: 'POST',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      code: `${tempCatCode}_b`,
+      name: `  zonas qa ${tempCatCode} `,
+      iconText: 'Q',
+      displayOrder: 96,
+    }),
+  });
+  assert.equal(
+    duplicateCatRes.status,
+    409,
+    'duplicate case-insensitive category rejected',
+  );
+
+  const createPlaceRes = await api('/admin/catalog/places', {
+    method: 'POST',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      categoryId: createdCategory.id,
+      name: `Aulario Sintético ${tempCatCode}`,
+      description: 'Lugar temporal sintético para prueba automatizada.',
+      aliases: ['Aulario QA'],
+      accessNotes: 'Acceso peatonal sur.',
+      coordinates: { latitude: 40.4486, longitude: -3.7262 },
+      sourceName: 'Prueba automatizada UniMovil',
+      checkedAt: new Date(Date.now() - 60_000).toISOString(),
+    }),
+  });
+  assert.equal(createPlaceRes.status, 201, 'manager can create draft catalog place');
+  const createdPlace = (await json(createPlaceRes)).place;
+
+  const publicPlacesBeforePublish = await json(await api('/catalog/places'));
+  assert.ok(
+    !publicPlacesBeforePublish.items.some((p) => p.publicId === createdPlace.publicId),
+    'draft place does not appear publicly',
+  );
+
+  const publishPlaceEarly = await api(
+    `/admin/catalog/places/${createdPlace.id}/publish`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expectedRevision: 1 }),
+    },
+  );
+  assert.equal(
+    publishPlaceEarly.status,
+    409,
+    'place cannot publish while category is draft',
+  );
+
+  const publishCatRes = await api(
+    `/admin/catalog/categories/${createdCategory.id}/publish`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expectedRevision: 1 }),
+    },
+  );
+  assert.equal(publishCatRes.status, 200, 'manager publishes catalog category');
+  const publishedCategory = (await json(publishCatRes)).category;
+
+  const publishPlaceRes = await api(
+    `/admin/catalog/places/${createdPlace.id}/publish`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expectedRevision: 1 }),
+    },
+  );
+  assert.equal(
+    publishPlaceRes.status,
+    200,
+    'manager publishes place once category is published',
+  );
+
+  const editPublishedPlaceRes = await api(`/admin/catalog/places/${createdPlace.id}`, {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      expectedRevision: 2,
+      name: `Aulario Editado Borrador ${tempCatCode}`,
+    }),
+  });
+  assert.equal(editPublishedPlaceRes.status, 200);
+  const publicWhileDraftRevision = await json(
+    await api(`/catalog/places/${createdPlace.publicId}`),
+  );
+  assert.equal(
+    publicWhileDraftRevision.place.name,
+    `Aulario Sintético ${tempCatCode}`,
+    'editing a published place preserves public projection until published explicitly',
+  );
+
+  const deactivateInUseCat = await api(
+    `/admin/catalog/categories/${publishedCategory.id}/deactivate`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedRevision: publishedCategory.revision,
+        reason: 'Intento con lugar activo',
+      }),
+    },
+  );
+  assert.equal(
+    deactivateInUseCat.status,
+    409,
+    'cannot deactivate category with active places',
+  );
+
+  const deactivatePlaceRes = await api(
+    `/admin/catalog/places/${createdPlace.id}/deactivate`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expectedRevision: 3, reason: 'Fin de prueba Sprint 10' }),
+    },
+  );
+  assert.equal(deactivatePlaceRes.status, 200);
+  const publicPlaceAfterDeactivate = await api(
+    `/catalog/places/${createdPlace.publicId}`,
+  );
+  assert.equal(publicPlaceAfterDeactivate.status, 404);
+
+  const deactivateCatOk = await api(
+    `/admin/catalog/categories/${publishedCategory.id}/deactivate`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedRevision: publishedCategory.revision,
+        reason: 'Fin de prueba Sprint 10',
+      }),
+    },
+  );
+  assert.equal(deactivateCatOk.status, 200);
+
+  const createAccRes = await api('/admin/catalog/accessibility', {
+    method: 'POST',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      resourceType: 'ramp',
+      title: 'Rampa QA temporal',
+      affectedScope: 'Acceso sur de prueba',
+      sourceName: 'Revisión interna UniMovil',
+      sourceKind: 'community_osm',
+      checkedAt: new Date(Date.now() - 60_000).toISOString(),
+    }),
+  });
+  assert.equal(createAccRes.status, 201);
+  const createdAcc = (await json(createAccRes)).resource;
+  assert.equal(createdAcc.certaintyStatus, 'unknown');
+
+  const osmConfirmedAttempt = await api(
+    `/admin/catalog/accessibility/${createdAcc.id}`,
+    {
+      method: 'PATCH',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedRevision: 1,
+        certaintyStatus: 'confirmed',
+        evidenceReference: 'osm-only',
+      }),
+    },
+  );
+  assert.equal(
+    osmConfirmedAttempt.status,
+    400,
+    'OSM alone cannot confirm accessibility',
+  );
+
+  const confirmAccRes = await api(`/admin/catalog/accessibility/${createdAcc.id}`, {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(manager.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      expectedRevision: 1,
+      sourceKind: 'internal_review',
+      certaintyStatus: 'confirmed',
+      evidenceReference: 'ACTA-QA-S10',
+    }),
+  });
+  assert.equal(confirmAccRes.status, 200);
+  const publishAccRes = await api(
+    `/admin/catalog/accessibility/${createdAcc.id}/publish`,
+    {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ expectedRevision: 2 }),
+    },
+  );
+  assert.equal(publishAccRes.status, 200);
+
+  const healthRes = await json(
+    await api('/admin/catalog/data-health', {
+      headers: authHeaders(manager.accessToken),
+    }),
+  );
+  assert.ok(Array.isArray(healthRes.datasets) && healthRes.datasets.length >= 3);
+
+  const managerAccountsDenied = await api('/admin/accounts', {
+    headers: authHeaders(manager.accessToken),
+  });
+  assert.equal(managerAccountsDenied.status, 403, 'manager cannot administer accounts');
+
+  const adminAccountsRes = await json(
+    await api('/admin/accounts', { headers: authHeaders(administrator.accessToken) }),
+  );
+  const adminAccountRow = adminAccountsRes.accounts.find(
+    (item) => item.userId === administrator.id,
+  );
+  assert.ok(adminAccountRow, 'admin appears in accounts directory');
+
+  const demoteLastAdmin = await api(`/admin/accounts/${administrator.id}/role`, {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(administrator.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      expectedRevision: adminAccountRow.revision,
+      role: 'manager',
+    }),
+  });
+  assert.equal(demoteLastAdmin.status, 409, 'cannot demote the last active admin');
+
+  const managerAccountRow = adminAccountsRes.accounts.find(
+    (item) => item.userId === manager.id,
+  );
+  const blockManagerRes = await api(`/admin/accounts/${manager.id}/status`, {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(administrator.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      expectedRevision: managerAccountRow.revision,
+      accountStatus: 'blocked',
+      reason: 'Bloqueo temporal de prueba HU-076.',
+    }),
+  });
+  assert.equal(blockManagerRes.status, 200);
+  const blockedManagerRetry = await api('/admin/catalog/places', {
+    headers: authHeaders(manager.accessToken),
+  });
+  assert.equal(
+    blockedManagerRetry.status,
+    403,
+    'blocking manager denies admin endpoints immediately',
+  );
+
+  await database.query('DELETE FROM unimovil.accessibility_resources WHERE id = $1', [
+    createdAcc.id,
+  ]);
+  await database.query('DELETE FROM unimovil.catalog_places WHERE id = $1', [
+    createdPlace.id,
+  ]);
+  await database.query('DELETE FROM unimovil.catalog_categories WHERE id = $1', [
+    createdCategory.id,
+  ]);
+  console.log(
+    '✓ Sprint 10 catalog lifecycle, accessibility certainty, data health, and last-admin protection',
+  );
+
   const deleted = await api('/me', {
     method: 'DELETE',
     headers: authHeaders(first.accessToken),

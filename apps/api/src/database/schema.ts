@@ -50,6 +50,13 @@ export const accountRoles = appSchema.table('account_roles', {
   grantedBy: uuid('granted_by').references(() => authUsers.id, {
     onDelete: 'set null',
   }),
+  accountStatus: text('account_status').notNull().default('active'),
+  statusReason: text('status_reason'),
+  statusChangedBy: uuid('status_changed_by').references(() => authUsers.id, {
+    onDelete: 'set null',
+  }),
+  statusChangedAt: timestamp('status_changed_at', { withTimezone: true }),
+  revision: integer('revision').notNull().default(1),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -337,3 +344,168 @@ export const publicNotices = appSchema
     routeImpactNote: text('route_impact_note'),
   })
   .existing();
+
+export const catalogCategories = appSchema.table(
+  'catalog_categories',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    code: text('code').notNull().unique(),
+    name: text('name').notNull(),
+    description: text('description'),
+    iconKey: text('icon_key'),
+    iconText: text('icon_text').notNull().default('P'),
+    displayOrder: integer('display_order').notNull().default(100),
+    status: text('status').notNull().default('draft'),
+    hasPendingChanges: boolean('has_pending_changes').notNull().default(false),
+    publishedSnapshot: jsonb('published_snapshot'),
+    reviewedBy: uuid('reviewed_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    publishedBy: uuid('published_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    deactivatedBy: uuid('deactivated_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
+    deactivationReason: text('deactivation_reason'),
+    revision: integer('revision').notNull().default(1),
+    publishedRevision: integer('published_revision'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('catalog_categories_order_idx').on(table.status, table.displayOrder),
+  ],
+);
+
+export const catalogPlaces = appSchema.table(
+  'catalog_places',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    publicId: text('public_id').notNull().unique(),
+    categoryId: uuid('category_id')
+      .notNull()
+      .references(() => catalogCategories.id, { onDelete: 'restrict' }),
+    name: text('name').notNull(),
+    description: text('description'),
+    aliases: jsonb('aliases').notNull().default([]),
+    accessNotes: text('access_notes'),
+    location: geographyPoint('location').notNull(),
+    sourceName: text('source_name').notNull(),
+    sourceReference: text('source_reference'),
+    sourceLicense: text('source_license'),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull(),
+    sourceExpiresAt: timestamp('source_expires_at', { withTimezone: true }),
+    status: text('status').notNull().default('draft'),
+    hasPendingChanges: boolean('has_pending_changes').notNull().default(false),
+    publishedSnapshot: jsonb('published_snapshot'),
+    syncErrorMessage: text('sync_error_message'),
+    lastSyncErrorAt: timestamp('last_sync_error_at', { withTimezone: true }),
+    publishedBy: uuid('published_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    deactivatedBy: uuid('deactivated_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
+    deactivationReason: text('deactivation_reason'),
+    revision: integer('revision').notNull().default(1),
+    publishedRevision: integer('published_revision'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('catalog_places_status_category_idx').on(
+      table.status,
+      table.categoryId,
+      table.updatedAt,
+    ),
+    index('catalog_places_checked_at_idx').on(table.checkedAt),
+    index('catalog_places_location_idx').using('gist', table.location),
+  ],
+);
+
+export const accessibilityResources = appSchema.table(
+  'accessibility_resources',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    publicId: text('public_id').notNull().unique(),
+    placeId: uuid('place_id').references(() => catalogPlaces.id, {
+      onDelete: 'set null',
+    }),
+    resourceType: text('resource_type').notNull(),
+    title: text('title').notNull(),
+    affectedScope: text('affected_scope').notNull(),
+    operationalNote: text('operational_note'),
+    location: geographyPoint('location'),
+    certaintyStatus: text('certainty_status').notNull().default('unknown'),
+    sourceName: text('source_name').notNull(),
+    sourceKind: text('source_kind').notNull(),
+    evidenceReference: text('evidence_reference'),
+    sourceReference: text('source_reference'),
+    sourceLicense: text('source_license'),
+    checkedAt: timestamp('checked_at', { withTimezone: true }).notNull(),
+    sourceExpiresAt: timestamp('source_expires_at', { withTimezone: true }),
+    restrictionSummary: text('restriction_summary'),
+    restrictionStartsAt: timestamp('restriction_starts_at', { withTimezone: true }),
+    restrictionExpiresAt: timestamp('restriction_expires_at', { withTimezone: true }),
+    status: text('status').notNull().default('draft'),
+    hasPendingChanges: boolean('has_pending_changes').notNull().default(false),
+    publishedSnapshot: jsonb('published_snapshot'),
+    syncErrorMessage: text('sync_error_message'),
+    lastSyncErrorAt: timestamp('last_sync_error_at', { withTimezone: true }),
+    reviewedBy: uuid('reviewed_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    publishedBy: uuid('published_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    deactivatedBy: uuid('deactivated_by').references(() => authUsers.id, {
+      onDelete: 'set null',
+    }),
+    deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
+    deactivationReason: text('deactivation_reason'),
+    revision: integer('revision').notNull().default(1),
+    publishedRevision: integer('published_revision'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('accessibility_resources_status_certainty_idx').on(
+      table.status,
+      table.certaintyStatus,
+      table.checkedAt,
+    ),
+    index('accessibility_resources_place_idx').on(table.placeId),
+    index('accessibility_resources_location_idx').using('gist', table.location),
+  ],
+);
+
+export const catalogDataSources = appSchema.table('catalog_data_sources', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  datasetKey: text('dataset_key').notNull().unique(),
+  displayName: text('display_name').notNull(),
+  domain: text('domain').notNull(),
+  sourceName: text('source_name').notNull(),
+  acquisitionMethod: text('acquisition_method').notNull(),
+  license: text('license'),
+  validityDays: integer('validity_days'),
+  lastUpdatedAt: timestamp('last_updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }),
+  syncStatus: text('sync_status').notNull().default('ok'),
+  lastErrorSummary: text('last_error_summary'),
+  lastErrorAt: timestamp('last_error_at', { withTimezone: true }),
+  revision: integer('revision').notNull().default(1),
+  updatedBy: uuid('updated_by').references(() => authUsers.id, {
+    onDelete: 'set null',
+  }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
