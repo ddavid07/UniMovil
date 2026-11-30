@@ -10,5 +10,5 @@ Este directorio reúne la trazabilidad entre requisitos (`HU-XXX` y criterios `H
 
 - [Product Backlog](../backlog/product-backlog.md): orden, prioridad y estado funcional de cada historia.
 - [Historias de usuario](../requirements/user-stories/README.md): fichas completas con identificadores `HU-XXX.n` y análisis INVEST.
-- [Planes y resultados de Sprint](../iterations/README.md): evidencia registrada en los Sprints 1–7 y propuestas para Sprints 8–13.
+- [Planes y resultados de Sprint](../iterations/README.md): índice general de los Sprints cerrados (actualmente 1–9), el Sprint en planificación/curso y los planes propuestos.
 - [Definición de Terminado](../methodology/definition-of-done.md): criterios transversales aplicables antes de declarar una entrega terminada.

@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
 import type { PublicNotice } from '@unimovil/contracts';
 import { NoticesScreen } from './NoticesScreen';
 
@@ -155,5 +155,46 @@ describe('NoticesScreen', () => {
     await fireEvent.press(view.getByRole('button', { name: 'Reintentar' }));
 
     expect(await view.findByText('Obras en acceso norte de Informática')).toBeTruthy();
+  });
+
+  it('removes an expiring notice from active list and detail at its exact end timestamp without reload', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+    try {
+      jest.setSystemTime(new Date('2026-11-30T09:59:58.000Z'));
+      const expiringNotice: PublicNotice = {
+        publicId: 'notice-expiring',
+        title: 'Cierre que expira a las 10:00',
+        summary: 'Corte temporal hasta las 10:00 UTC.',
+        body: 'Detalle del corte temporal.',
+        category: 'closure',
+        priority: 'high',
+        affectedZone: 'Facultad de Farmacia',
+        startsAt: '2026-11-30T09:00:00.000Z',
+        expiresAt: '2026-11-30T10:00:00.000Z',
+        updatedAt: '2026-11-30T09:05:00.000Z',
+        sourceName: 'Gerencia UCM',
+        isRestriction: true,
+        affectsRouting: false,
+      };
+
+      const view = await render(<NoticesScreen initialNotices={[expiringNotice]} />);
+      expect(view.getByText('Cierre que expira a las 10:00')).toBeTruthy();
+
+      await fireEvent.press(
+        view.getByRole('button', { name: /Cierre que expira a las 10:00/ }),
+      );
+      expect(view.getByText('Detalle del corte temporal.')).toBeTruthy();
+
+      await act(async () => {
+        jest.advanceTimersByTime(2500);
+      });
+
+      expect(view.queryByText('Cierre que expira a las 10:00')).toBeNull();
+      expect(
+        view.getByText('No hay avisos ni restricciones vigentes para este filtro.'),
+      ).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

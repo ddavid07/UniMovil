@@ -95,3 +95,11 @@ La documentación describe cómo verificar una fuente, publicar/retirar y resolv
 - **Límites documentados y excepciones:**
   - La validación nativa iOS es la excepción específica de Sprint 9 por falta de macOS/Xcode; export:ios verifica únicamente el bundle JavaScript.
   - Los avisos y cuentas utilizados en desarrollo local continúan siendo sintéticos sobre Supabase local; la publicación de avisos reales requiere convenio y autorización operativa previa de las fuentes institucionales del campus UCM.
+
+### Sprint Review
+
+El incremento integrado en `main` (`PR #75`, `#77`, `#78`) fue inspeccionado y aceptado por el Product Owner el 30 de noviembre de 2026 con las evidencias de pruebas, exportación web/Android y excepciones documentadas en este registro. Posteriormente se celebró la sesión de Revisión Técnica Formal con el Grupo 6 el 30 de noviembre de 2026 ([acta RTF](../../meetings/2026-11-30-rtf-unimovil-grupo-6.md)).
+
+### Sprint Retrospective
+
+**Estado: sin registro.** No consta un acta de retrospectiva contemporánea en [`docs/meetings/`](../../meetings/) atribuible al cierre del Sprint 9. Como medida de mejora rastreable acordada en la Revisión Técnica Formal del 30 de noviembre de 2026 (`M-02`), en la retrospectiva de cierre del **Sprint 10** (`Developers`: Pedro Cespón y David Candales, junto al `Scrum Master`) se aplicará y evaluará una lista de comprobación obligatoria de cierre antes de aceptar la iteración: actualizar `docs/validation/README.md`, revisar `RG-11`/`RG-13` en `docs/risks/risk-management-plan.md`, asociar cada recuento de pruebas a su fecha/SHA y registrar el resultado de retrospectiva en `docs/meetings/`.

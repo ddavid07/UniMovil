@@ -137,4 +137,28 @@ describe('campus transit data', () => {
     );
     expect(listAfter.some((item) => item.scheduledTime.startsWith('05:35'))).toBe(true);
   });
+
+  it('constructs walkingFromStop geometry in forward order from alighting stop to destination', () => {
+    const farmacia = { latitude: 40.4453085, longitude: -3.7263362 };
+    const medicina = { latitude: 40.4439831, longitude: -3.7241701 };
+    const morning = new Date('2026-11-30T08:00:00.000Z');
+    const route = calculateTransitRoute(farmacia, medicina, morning);
+    expect(route).not.toBeNull();
+    if (!route) return;
+
+    const coords = route.walkingFromStop.coordinates;
+    const first = coords[0]!;
+    const last = coords[coords.length - 1]!;
+    const sqDist = (
+      a: { latitude: number; longitude: number },
+      b: { latitude: number; longitude: number },
+    ) => (a.latitude - b.latitude) ** 2 + (a.longitude - b.longitude) ** 2;
+
+    expect(sqDist(first, route.destinationStop.coordinates)).toBeLessThan(
+      sqDist(first, medicina),
+    );
+    expect(sqDist(last, medicina)).toBeLessThan(
+      sqDist(last, route.destinationStop.coordinates),
+    );
+  });
 });

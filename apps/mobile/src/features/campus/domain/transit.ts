@@ -489,6 +489,7 @@ interface WalkingStopCandidate {
 function walkingStopCandidates(
   coordinate: PlaceCoordinates,
   dataset: TransitDataset,
+  direction: 'to-stop' | 'from-stop',
 ): readonly WalkingStopCandidate[] {
   const nearby = dataset.stops
     .map((stop) => ({
@@ -500,11 +501,10 @@ function walkingStopCandidates(
     .slice(0, 8);
 
   return nearby.flatMap(({ stop }) => {
-    const result = calculateWalkingRoute(
-      coordinate,
-      stop.coordinates,
-      CAMPUS_ROUTING_NETWORK,
-    );
+    const result =
+      direction === 'to-stop'
+        ? calculateWalkingRoute(coordinate, stop.coordinates, CAMPUS_ROUTING_NETWORK)
+        : calculateWalkingRoute(stop.coordinates, coordinate, CAMPUS_ROUTING_NETWORK);
     if (result.status !== 'found') return [];
     const route = result.route;
     const snapDistance =
@@ -533,8 +533,8 @@ export function calculateTransitRoute(
   now: Date = new Date(),
   dataset: TransitDataset = CAMPUS_TRANSIT,
 ): TransitRoute | null {
-  const origins = walkingStopCandidates(origin, dataset);
-  const destinations = walkingStopCandidates(destination, dataset);
+  const origins = walkingStopCandidates(origin, dataset, 'to-stop');
+  const destinations = walkingStopCandidates(destination, dataset, 'from-stop');
   if (origins.length === 0 || destinations.length === 0) return null;
 
   const originById = new Map(

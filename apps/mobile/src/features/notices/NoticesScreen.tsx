@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
+  isNoticeActive,
   noticeCategories,
   type NoticeCategory,
   type PublicNotice,
@@ -19,6 +20,7 @@ import {
   formatNoticeValidity,
   prepareActiveNotices,
 } from './domain/notices-client';
+import { useActiveReferenceClock } from './useActiveReferenceClock';
 import { noticesCopy, noticeCategoryLabels, noticePriorityLabels } from './labels';
 import { API_BASE_URL } from '../account/api-config';
 import { catalogRepository } from '../campus/data/repository';
@@ -86,19 +88,30 @@ export function NoticesScreen({
     };
   }, []);
 
+  const noticeClock = useActiveReferenceClock(notices);
+
   useEffect(() => {
     if (!noticeId) return;
-    const requestedNotice = notices.find((notice) => notice.publicId === noticeId);
+    const requestedNotice = notices.find(
+      (notice) => notice.publicId === noticeId && isNoticeActive(notice, noticeClock),
+    );
     if (requestedNotice) setSelectedNotice(requestedNotice);
-  }, [noticeId, notices]);
+  }, [noticeClock, noticeId, notices]);
+
+  useEffect(() => {
+    if (selectedNotice && !isNoticeActive(selectedNotice, noticeClock)) {
+      setSelectedNotice(null);
+    }
+  }, [noticeClock, selectedNotice]);
 
   const visibleNotices = useMemo(
     () =>
       prepareActiveNotices(
         notices,
         selectedCategory === 'all' ? undefined : selectedCategory,
+        noticeClock,
       ),
-    [notices, selectedCategory],
+    [noticeClock, notices, selectedCategory],
   );
 
   const openNoticeInMap = (notice: PublicNotice) => {

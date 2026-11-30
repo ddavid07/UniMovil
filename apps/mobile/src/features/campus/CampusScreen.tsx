@@ -61,6 +61,7 @@ import type {
 } from '@unimovil/contracts';
 import { API_BASE_URL } from '../account/api-config';
 import { locateActiveNotices } from '../notices/domain/notice-location';
+import { useActiveReferenceClock } from '../notices/useActiveReferenceClock';
 
 const TRANSIT_PLACES = CAMPUS_TRANSIT.stops.map(transitStopAsPlace);
 
@@ -140,10 +141,15 @@ export function CampusScreen({
     const placeIds = new Set(places.map((place) => place.id));
     return [...places, ...TRANSIT_PLACES.filter((place) => !placeIds.has(place.id))];
   }, [places]);
+  const noticeClock = useActiveReferenceClock(publicNotices);
   const locatedNotices = useMemo(
-    () => locateActiveNotices(publicNotices, routeablePlaces),
-    [publicNotices, routeablePlaces],
+    () => locateActiveNotices(publicNotices, routeablePlaces, noticeClock),
+    [noticeClock, publicNotices, routeablePlaces],
   );
+  const activeSelectedNoticeId =
+    noticeId && locatedNotices.some((item) => item.notice.publicId === noticeId)
+      ? noticeId
+      : null;
   const index = useMemo(() => createSearchIndex(routeablePlaces), [routeablePlaces]);
   const normalizedQuery = normalizeSearchText(query);
   const matchingPlaces = useMemo(() => {
@@ -784,7 +790,7 @@ export function CampusScreen({
                   router.push(`/incidents?incidentId=${encodeURIComponent(publicId)}`)
                 }
                 notices={locatedNotices}
-                selectedNoticeId={noticeId ?? null}
+                selectedNoticeId={activeSelectedNoticeId}
                 onSelectNotice={(publicId) =>
                   router.push(
                     `/notices?noticeId=${encodeURIComponent(publicId)}` as Href,
