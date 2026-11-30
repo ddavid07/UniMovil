@@ -4,7 +4,7 @@ Los planes y resultados de los Sprints se versionan en esta carpeta. Todos sigue
 
 ## Sprints completados
 
-Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Cada plan conserva las comprobaciones realizadas y sus límites, incluidos los entornos y las excepciones de validación que correspondan.
+Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los incrementos de los Sprints 8–9 y sus cierres se enlazan en sus registros. Cada plan conserva las comprobaciones realizadas y sus límites, incluidos los entornos y las excepciones de validación que correspondan.
 
 | Sprint | Objetivo                                                   | Registro                                           |
 | ------ | ---------------------------------------------------------- | -------------------------------------------------- |

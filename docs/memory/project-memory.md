@@ -69,7 +69,7 @@ El proyecto busca:
 
 El producto público tiene como plataformas objetivo Android, iOS y navegador web. El incremento publicado de los Sprints 1–7 incluye mapa y búsqueda, consulta puntual de ubicación, filtros, cliente web, servicios cercanos, rutas peatonales, información estática de EMT, recursos de movilidad, cuentas, favoritos e incidencias.
 
-La administración es una aplicación separada (`apps/admin/`). El corte de gestión de incidencias y auditoría del Sprint 8 está integrado en `main` (`#65`–`#73`: API, roles, transiciones, auditoría y `apps/admin`); la gestión de catálogo está propuesta para el Sprint 10.
+La administración es una aplicación separada (`apps/admin/`). El corte de gestión de incidencias y auditoría del Sprint 8 está integrado en `main` (`#65`–`#74`: API, roles, transiciones, auditoría, seguimiento móvil/web y cierre documental); la gestión de catálogo está propuesta para el Sprint 10.
 
 Quedan fuera de las capacidades actuales la llegada de autobuses en tiempo real, una red ciclista verificada, una ruta que pueda afirmarse accesible sin atributos confirmados, la publicación de incidencias reales desde el entorno de desarrollo, un servicio Supabase de producción y la navegación en interiores. El Product Backlog y los planes de Sprint registran el trabajo futuro y sus dependencias.
 
@@ -147,7 +147,7 @@ La relación de una persona con la UCM es un dato opcional de perfil y no conced
 
 El catálogo vigente contiene **69 historias de usuario y 354 criterios de aceptación**, organizados en nueve áreas: cuentas; mapa, búsqueda y lugares; rutas y transporte; accesibilidad y recursos; incidencias y avisos; personalización y notificaciones; administración y datos; seguridad, privacidad y calidad; y cliente público web.
 
-Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Las historias pendientes se ordenan por prioridad y por el orden del Product Owner. El Sprint 8 está cerrado con su incremento integrado en `main` (`#65`–`#74`: roles, gestión de incidencias, auditoría y seguimiento en móvil/web). Los Sprints 9–13 continúan como propuestas sujetas a refinamiento y selección; su inclusión en un plan futuro no equivale a un compromiso de Sprint.
+Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). El Sprint 8 está cerrado e integrado en `main` (`#65`–`#74`: roles, gestión de incidencias, auditoría y seguimiento en móvil/web). El Sprint 9 también está cerrado e integrado (`#75`–`#78`: ciclo de vida administrativo y consulta pública de avisos). El Product Backlog conserva HU-097 abierta para ampliar la cobertura de auditoría a otros dominios; los Sprints 10–13 siguen sujetos a refinamiento y selección.
 
 El backlog mantiene HU-024 abierta porque todavía no se puede demostrar una ruta accesible respaldada por atributos confirmados. HU-099 tiene prioridad por acordar. Los detalles y estados por historia figuran en el [Product Backlog](../backlog/product-backlog.md).
 
