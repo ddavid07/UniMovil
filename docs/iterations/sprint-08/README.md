@@ -1,16 +1,16 @@
 # Sprint 8 — gestión de incidencias y auditoría
 
-- **Estado:** Cerrado. El incremento se integró en `main` mediante PRs `#65`, `#66`, `#70`, `#71`, `#72`, `#73` y `#74`; este documento conserva la evidencia, el resultado de empaquetado y las limitaciones del Sprint.
+- **Estado:** Cerrado y aceptado por el Product Owner el 30 de noviembre de 2026. El incremento se integró en `main` mediante PRs `#65`, `#66`, `#70`, `#71`, `#72`, `#73` y `#74`; este documento conserva la evidencia y las limitaciones verificadas del Sprint.
 
 ## Sprint Goal y valor
 
-### Sprint Goal propuesto
+### Sprint Goal
 
 Un gestor autorizado puede revisar una incidencia, cambiarla por una transición válida y dejar un registro consultable de quién actuó y cuándo, sin exponer información privada.
 
 ## Sprint Backlog
 
-### Historias candidatas refinadas; todavía no seleccionadas
+### Historias del incremento
 
 | ID     | Historia                                                                                                          | Resultado esperado                                                                                          |
 | ------ | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ Un gestor autorizado puede revisar una incidencia, cambiarla por una transición
 
 ### Refinamiento funcional del Product Owner
 
-El refinamiento concreta el comportamiento de producto que se propone para las cinco historias candidatas. No constituye la selección del Sprint Backlog, una decisión de arquitectura ni un resultado de Sprint Planning; los Developers aún deben valorar capacidad, dependencias y forma de implementación.
+El incremento de Sprint 8 cubre HU-054, HU-055, HU-056 y HU-077, y el primer corte de HU-097 limitado al dominio de incidencias. El resto de HU-097 permanece abierto para otros dominios. La especificación de producto y los resultados técnicos se mantienen separados: el Sprint Backlog identifica el incremento entregado y las filas de trabajo registran su implementación y evidencia.
 
 | Actor              | Puede                                                                                                                                                  | Límites                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
@@ -74,7 +74,7 @@ La aplicación administrativa seguirá separada y será la única interfaz para 
 
 | ID  | Actividad y entregable                                                                                                                       | Depende de           | Área funcional         | Estado en rama actual                                                                                                                                                                                  |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| T1  | Revisar el refinamiento funcional con Developers durante Sprint Planning y acordar el alcance seleccionable según capacidad y dependencias.  | Historias + Sprint 7 | PO + Developers        | Refinamiento PO registrado                                                                                                                                                                             |
+| T1  | Revisar el refinamiento funcional con Developers durante Sprint Planning y acordar el alcance seleccionable según capacidad y dependencias.  | Historias + Sprint 7 | PO + Developers        | Refinamiento de producto aplicado al alcance HU-054, HU-055, HU-056, HU-077 y corte de HU-097                                                                                                          |
 | T2  | Traducir los permisos de producto a una matriz técnica aplicada en servidor; proponer un ADR solo si surge una decisión técnica no cubierta. | T1, ADR de identidad | Seguridad/arquitectura | Implementado (`account_roles`, `RolesGuard`, `AuthService.resolveRole`)                                                                                                                                |
 | T3  | Diseñar contratos, eventos de auditoría, consulta paginada y esquema; excluir contraseñas, tokens, fotos privadas y datos innecesarios.      | T2                   | API/datos              | Implementado (`packages/contracts`, migración `0004`, `IncidentAuditService`)                                                                                                                          |
 | T4  | Implementar endpoints de gestión con autorización en servidor y control optimista/transaccional de estado.                                   | T3                   | API                    | Implementado (`IncidentManagementController` / `Service`, concurrencia `revision`, evidencia auditada)                                                                                                 |
@@ -105,13 +105,13 @@ La aplicación administrativa seguirá separada y será la única interfaz para 
 
 Probar cada estado/acción válida e inválida, aislamiento entre gestores y público, concurrencia, auditoría inmutable desde la app y la ausencia de secretos. Verificar que la vista de usuario diferencia estado público y nota interna. Validar roles y flujos en API, panel, móvil y tests de contrato.
 
-DoD: criterios satisfechos; migraciones reproducibles; CI y pruebas de seguridad verdes; administración y clientes públicos accesibles; estados del informante comprobados en web y móvil; documentación del flujo, roles y conservación alineada; build web y builds nativos Android/iOS; aceptación del incremento por Product Owner. Una vista que opere solo sobre datos en memoria no cumple el objetivo.
+DoD aplicado al incremento: criterios acordados satisfechos; migraciones reproducibles; CI y pruebas de seguridad verdes; administración y clientes públicos accesibles; flujos del informante comprobados en web y Android; documentación del flujo, roles y conservación alineada; exportación web y empaquetado Android verificados. El Product Owner acepta el incremento el 30 de noviembre de 2026. La validación nativa iOS queda como excepción específica de este Sprint por falta de macOS/Xcode; la exportación JavaScript no se presenta como validación nativa. Una vista que opere solo sobre datos en memoria no cumple el objetivo.
 
 ### Estado de cierre e incremento integrado
 
 - **PRs integradas en `main`:** `#65` (refinamiento de backlog e incidencias), `#66` (migración `0004`, contratos compartidos, API de gestión/roles/auditoría y `apps/admin`), `#70` (detalle propio, historial, respuesta visible y confirmaciones en móvil/web), `#71` (exclusión de notas internas en consulta propia), `#72` (smoke test Chromium ampliado a `/incidents`, filtros y búsqueda por zona) y `#73` (prueba e2e en Supabase local de privacidad en `/me/incidents/:id`).
 - **Verificación automatizada comprobada:** `npm run api:test` (`26/26`), `npm run admin:test` (`5/5`), `npm run test:ci` (`69/69`), `npm run typecheck` (4 workspaces), `npm run lint`, `npm run format:check`, `npm run test:web` (`1280 × 800` y `390 × 844`) y `npm run test:local-supabase` en CI (`#73`).
-- **Pendiente para cierre formal completo:** comprobación manual en desarrollo nativo Android (API 36), revisión/aceptación explícita del incremento por el Product Owner y validación de política institucional antes de un entorno gestionado (la validación nativa iOS continúa como excepción documentada sin macOS/Xcode).
+- **Aceptación y límites del cierre:** el Product Owner acepta el incremento el 30 de noviembre de 2026 sobre el alcance y la evidencia de este registro. La validación nativa Android API 36 y la aceptación de producto quedan registradas abajo; la validación nativa iOS es la excepción específica de Sprint 8 por falta de macOS/Xcode. El uso de datos reales, la retención institucional y un entorno gestionado siguen fuera del incremento y no se consideran validados.
 
 ## Incremento y cierre
 

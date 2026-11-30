@@ -102,4 +102,39 @@ describe('campus transit data', () => {
       }),
     ).toThrow('paradas duplicadas');
   });
+
+  it('filters by lineId before applying the 3-departure limit at Cristo Rey 4514 (RTF 03)', () => {
+    const mondayMorning = new Date('2026-11-30T06:06:16.000Z'); // 07:06:16 Europe/Madrid
+    const line44 = CAMPUS_TRANSIT.lines.find((item) => item.reference === '44')!;
+    const generalDepartures = upcomingDeparturesForStop('4514', mondayMorning);
+    const line44Departures = upcomingDeparturesForStop(
+      '4514',
+      mondayMorning,
+      CAMPUS_TRANSIT,
+      3,
+      line44.id,
+    );
+
+    expect(generalDepartures.length).toBe(3);
+    expect(generalDepartures.every((item) => item.lineReference !== '44')).toBe(true);
+    expect(line44Departures.length).toBeGreaterThan(0);
+    expect(line44Departures[0]?.lineId).toBe(line44.id);
+    expect(line44Departures[0]?.lineReference).toBe('44');
+    expect(line44Departures[0]?.scheduledTime).toBe('07:10');
+  });
+
+  it('includes next-day morning departures across midnight in the 24h window (RTF 04)', () => {
+    const beforeMidnight = new Date('2026-11-30T22:59:59.000Z'); // 23:59:59 Europe/Madrid
+    const afterMidnight = new Date('2026-11-30T23:00:01.000Z'); // 00:00:01 Dec 1 Europe/Madrid
+
+    const listBefore = upcomingDeparturesForStop('4514', beforeMidnight);
+    const listAfter = upcomingDeparturesForStop('4514', afterMidnight);
+
+    expect(listBefore.length).toBe(3);
+    expect(listAfter.length).toBe(3);
+    expect(listBefore.some((item) => item.scheduledTime.startsWith('05:35'))).toBe(
+      true,
+    );
+    expect(listAfter.some((item) => item.scheduledTime.startsWith('05:35'))).toBe(true);
+  });
 });

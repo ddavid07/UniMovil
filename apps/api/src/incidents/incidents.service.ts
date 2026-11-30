@@ -373,7 +373,7 @@ export class IncidentsService implements OnModuleInit, OnModuleDestroy {
     return Buffer.from(await data.arrayBuffer());
   }
 
-  async removeEvidenceForUser(userId: string): Promise<void> {
+  async listEvidencePathsForUser(userId: string): Promise<string[]> {
     const result = await this.database.withRole('authenticated', userId, (client) =>
       client.query<{ storage_path: string }>(
         `SELECT attachment.storage_path
@@ -383,10 +383,19 @@ export class IncidentsService implements OnModuleInit, OnModuleDestroy {
         [userId],
       ),
     );
-    const paths = result.rows.map((row) => row.storage_path);
+    return result.rows.map((row) => row.storage_path);
+  }
+
+  async cleanupEvidencePaths(paths: readonly string[]): Promise<void> {
     if (paths.length === 0) return;
-    if (!(await this.removeStorageObjects(paths)))
+    if (!(await this.removeStorageObjects(paths))) {
       await this.enqueueStorageCleanup(paths);
+    }
+  }
+
+  async removeEvidenceForUser(userId: string): Promise<void> {
+    const paths = await this.listEvidencePathsForUser(userId);
+    await this.cleanupEvidencePaths(paths);
   }
 
   async seedPublicFixture(): Promise<void> {

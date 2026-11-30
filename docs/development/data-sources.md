@@ -52,9 +52,9 @@ El panel de recursos deriva categorías de los puntos del catálogo OSM y conser
 
 La implementación permite completar la experiencia con estados de incertidumbre y datos locales. La ausencia de una fuente institucional confirmada se acepta como riesgo del Sprint 5; no se rellenan huecos mediante inferencias.
 
-## Incidencias y avisos locales
+## Incidencias, avisos y catálogo local
 
-Las fixtures añadidas por `scripts/seed-local-incidents.mjs` son registros sintéticos, no derivados de una fuente institucional real ni de un reporte real. Se insertan solo en Supabase local para comprobar la proyección pública (`public_incidents` y `public_notices`) y los filtros. Los reportes creados desde la aplicación se guardan en Supabase local, comienzan privados y no aparecen en el feed; del mismo modo, los avisos nacen como borradores y conservan fuente y vigencia trazables según [ADR-0019](../adr/0019-official-notices-lifecycle-and-routing-bounds.md).
+Las fixtures añadidas por `scripts/seed-local-incidents.mjs` son registros sintéticos, no derivados de una fuente institucional real ni de un reporte real. Se insertan solo en Supabase local para comprobar la proyección pública (`public_incidents` y `public_notices`) y los filtros, junto con la carga inicial idempotente en `unimovil.catalog_categories`, `unimovil.catalog_places` (a partir de `campus-places.json` conservando fuente OSM, licencia `ODbL-1.0` y fecha `2026-11-23`) y `unimovil.catalog_data_sources`. Los reportes creados desde la aplicación se guardan en Supabase local, comienzan privados y no aparecen en el feed; del mismo modo, los avisos nacen como borradores según [ADR-0019](../adr/0019-official-notices-lifecycle-and-routing-bounds.md), y los registros del catálogo y accesibilidad siguen el flujo de borrador, publicación explícita, vigencia (365 días lugares / 90 días accesibilidad) y desactivación lógica definido en [ADR-0020](../adr/0020-catalog-accessibility-health-and-account-governance.md).
 
 ## Identidad visual
 

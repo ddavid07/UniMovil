@@ -45,7 +45,7 @@ El comando crea y elimina cuentas de prueba, ejecuta el API temporalmente y comp
 
 ## Panel administrativo (`apps/admin`)
 
-El panel de gestión de incidencias, avisos y auditoría (Sprints 8–9) es una aplicación separada con React, Vite y TypeScript conforme a [ADR-0002](../adr/0002-application-architecture-and-stack.md). Utiliza la sesión web BFF (`credentials: 'include'`) mediante el proxy local `/api` hacia `http://127.0.0.1:3001` y no almacena tokens en el navegador.
+El panel de gestión de incidencias, avisos, catálogo de campus, accesibilidad, salud de datos, cuentas/roles y auditoría (Sprints 8–10) es una aplicación separada con React, Vite y TypeScript conforme a [ADR-0002](../adr/0002-application-architecture-and-stack.md) y [ADR-0020](../adr/0020-catalog-accessibility-health-and-account-governance.md). Utiliza la sesión web BFF (`credentials: 'include'`) mediante el proxy local `/api` hacia `http://127.0.0.1:3001` y no almacena tokens en el navegador.
 
 ```bash
 npm run admin:dev
@@ -53,7 +53,7 @@ npm run admin:test
 npm run admin:build
 ```
 
-En local, el panel se sirve en `http://127.0.0.1:5173`. Para acceder a la cola (`manager` o `admin`) o a la consulta de auditoría (`admin`), el rol debe existir en `unimovil.account_roles` para la cuenta sintética local; la relación UCM del perfil nunca concede permisos.
+En local, el panel se sirve en `http://127.0.0.1:5173`. Para acceder a gestión de catálogo, incidencias, avisos o estado de datos (`manager` o `admin`), o a la consulta de auditoría y administración de cuentas/roles (`admin`), el rol activo debe existir en `unimovil.account_roles` con `account_status = 'active'`; la relación UCM del perfil nunca concede permisos. `npm run db:seed-local` inicializa además las categorías y lugares base de `campus-places.json` junto con los metadatos iniciales en `unimovil.catalog_data_sources`.
 
 ## Cliente público web
 

@@ -3,10 +3,12 @@ import type { PublicNotice } from '@unimovil/contracts';
 import { NoticesScreen } from './NoticesScreen';
 
 const mockPush = jest.fn();
+const mockSearchParams: { noticeId?: string | string[] } = {};
 jest.mock('expo-router', () => ({
   useRouter: () => ({
     push: mockPush,
   }),
+  useLocalSearchParams: () => mockSearchParams,
 }));
 
 jest.mock('../account/api-config', () => ({
@@ -63,12 +65,14 @@ const sampleNotices: PublicNotice[] = [
     isRestriction: true,
     affectsRouting: true,
     routeImpactNote: 'Evitar acceso norte hasta nuevo aviso.',
+    coordinates: { latitude: 40.445, longitude: -3.726 },
   },
 ];
 
 describe('NoticesScreen', () => {
   beforeEach(() => {
     mockPush.mockClear();
+    delete mockSearchParams.noticeId;
   });
 
   it('excludes expired notices, orders active ones by priority, and filters by category', async () => {
@@ -77,7 +81,7 @@ describe('NoticesScreen', () => {
     expect(view.queryByText('Corte antiguo caducado')).toBeNull();
     expect(view.getByText('Obras en acceso norte de Informática')).toBeTruthy();
     expect(view.getByText('Evento cultural en Paraninfo')).toBeTruthy();
-    expect(view.getByText(/Última actualización:/)).toBeTruthy();
+    expect(view.getByText(/Consulta del servidor:/)).toBeTruthy();
 
     await fireEvent.press(view.getByRole('tab', { name: 'Evento' }));
     expect(view.getByText('Evento cultural en Paraninfo')).toBeTruthy();
@@ -91,6 +95,7 @@ describe('NoticesScreen', () => {
       view.getByRole('button', { name: /Obras en acceso norte de Informática/ }),
     );
     expect(view.getByText('Zona afectada: Facultad de Informática')).toBeTruthy();
+    expect(view.getByText(/Actualizado:/)).toBeTruthy();
     expect(view.getByText('Fuente: Obras Campus')).toBeTruthy();
     expect(view.getByText('Evitar acceso norte hasta nuevo aviso.')).toBeTruthy();
     expect(view.getByText('Ver zona en el mapa')).toBeTruthy();
@@ -98,8 +103,24 @@ describe('NoticesScreen', () => {
     await fireEvent.press(view.getByRole('button', { name: 'Ver zona en el mapa' }));
     expect(mockPush).toHaveBeenCalledWith({
       pathname: '/',
-      params: { placeId: 'facultad-informatica' },
+      params: { noticeId: 'notice-high' },
     });
+  });
+
+  it('opens a notice from a map deep link and explains when no point is available', async () => {
+    mockSearchParams.noticeId = 'notice-high';
+    const view = await render(<NoticesScreen initialNotices={sampleNotices} />);
+    expect(view.getByText('Obras en acceso norte de Informática')).toBeTruthy();
+
+    delete mockSearchParams.noticeId;
+    await fireEvent.press(view.getByRole('button', { name: 'Volver al listado' }));
+    await fireEvent.press(
+      view.getByRole('button', { name: /Evento cultural en Paraninfo/ }),
+    );
+    expect(view.queryByText('Ver zona en el mapa')).toBeNull();
+    expect(
+      view.getByText('La ubicación de este aviso no está disponible en el mapa.'),
+    ).toBeTruthy();
   });
 
   it('shows empty state when category filter has no active notices', async () => {

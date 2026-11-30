@@ -43,6 +43,13 @@
       "when": 1795628000000,
       "tag": "0005_notices_and_audit_extension",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795629000000,
+      "tag": "0006_catalog_accessibility_health_and_roles",
+      "breakpoints": true
     }
   ]
 }

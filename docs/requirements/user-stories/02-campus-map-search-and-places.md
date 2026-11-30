@@ -136,12 +136,13 @@
 - **Prioridad:** Alta
 - **Historia:** Como usuario, quiero ver cierres, obras y restricciones temporales, para evitar obstáculos durante mi desplazamiento.
 - **Criterios de aceptación:**
-  - **HU-016.1** Las zonas afectadas aparecen diferenciadas visualmente.
-  - **HU-016.2** Al seleccionar una zona se muestra el motivo y el periodo de vigencia.
+  - **HU-016.1** Los avisos vigentes con coordenadas o un lugar del catálogo resuelto aparecen en el mapa con un marcador accesible distinto de los lugares e incidencias.
+  - **HU-016.2** Al seleccionar un marcador se abre el detalle del aviso con su motivo, zona y periodo de vigencia. El marcador identifica un punto y no implica que se conozca el perímetro completo de la zona.
   - **HU-016.3** Los cierres caducados dejan de mostrarse como activos.
   - **HU-016.4** Las rutas consideran las restricciones activas cuando los datos lo permiten.
-  - **HU-016.5** La aplicación indica cuándo se actualizó la información.
+  - **HU-016.5** El detalle muestra la fecha de actualización informada por el servidor, diferenciada de la fecha/hora de consulta del listado.
 - **Reglas y dependencias:** Los gestores deben poder publicar y retirar restricciones.
+- **Refinamiento y aceptación Sprint 9 (30-11-2026):** Los marcadores se muestran únicamente cuando el aviso tiene coordenadas o un `placeId` que resuelve a un lugar del catálogo; el detalle conserva una alternativa textual y explica cuando no existe un punto cartográfico. El mapa marca un punto, no dibuja un perímetro de zona que no esté disponible. Para `HU-016.4`, los avisos con `affectsRouting = true` muestran una advertencia en el planificador, pero no afirman que la ruta seleccionada atraviese la zona ni alteran automáticamente el grafo sin geometría verificada (`ADR-0019`). El detalle distingue `updatedAt` de la última consulta del servidor.
 
 **Análisis INVEST:**
 

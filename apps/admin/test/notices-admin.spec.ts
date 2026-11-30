@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import type { AdminNoticeSummary } from '@unimovil/contracts';
 import { AdminApiError, adminApiClient } from '../src/api/admin-client';
 import {
   buildNoticeCreatePayload,
   buildNoticeUpdatePayload,
+  canMutateSelectedNotice,
   createEmptyNoticeDraft,
+  createLatestNoticeLoader,
   noticeToFormDraft,
   validateNoticeFormDraft,
 } from '../src/domain/notices-admin';
@@ -76,6 +79,149 @@ describe('notices admin domain helpers', () => {
     assert.equal(draft.transitLine, '44');
     assert.equal(draft.latitude, '');
     assert.equal(draft.isRestriction, false);
+  });
+
+  it('preserves original seconds on startsAt/expiresAt when only title is edited (RTF 05)', () => {
+    const draft = noticeToFormDraft({
+      id: 'n-seconds',
+      publicId: 'notice-sec',
+      title: 'Título original',
+      summary: 'Resumen.',
+      body: 'Detalle.',
+      category: 'closure',
+      priority: 'high',
+      status: 'published',
+      effectiveState: 'active',
+      affectedZone: 'Moncloa',
+      placeId: null,
+      transitLine: null,
+      coordinates: null,
+      sourceName: 'Gerencia',
+      sourceReference: null,
+      isRestriction: true,
+      affectsRouting: false,
+      routeImpactNote: null,
+      startsAt: '2026-11-30T08:15:30.000Z',
+      expiresAt: '2026-12-01T10:30:45.000Z',
+      createdBy: 'mgr-1',
+      updatedBy: 'mgr-1',
+      publishedBy: 'mgr-1',
+      publishedAt: '2026-11-30T08:15:30.000Z',
+      withdrawnBy: null,
+      withdrawnAt: null,
+      withdrawalReason: null,
+      revision: 3,
+      createdAt: '2026-11-30T08:00:00.000Z',
+      updatedAt: '2026-11-30T08:15:30.000Z',
+    });
+
+    draft.title = 'Título actualizado';
+    const payload = buildNoticeUpdatePayload(3, draft);
+    assert.equal(payload.startsAt, '2026-11-30T08:15:30.000Z');
+    assert.equal(payload.expiresAt, '2026-12-01T10:30:45.000Z');
+  });
+
+  it('ignores out-of-order stale detail responses and disables actions during mismatch (RTF 01)', async () => {
+    const noticeA = {
+      id: 'notice-a',
+      publicId: 'pub-a',
+      title: 'Aviso A',
+      summary: 'Resumen A',
+      body: 'Cuerpo A',
+      category: 'closure',
+      priority: 'high',
+      status: 'draft',
+      effectiveState: 'draft',
+      affectedZone: 'Zona A',
+      placeId: null,
+      transitLine: null,
+      coordinates: null,
+      sourceName: 'Fuente A',
+      sourceReference: null,
+      isRestriction: true,
+      affectsRouting: false,
+      routeImpactNote: null,
+      startsAt: '2026-11-30T08:00:00.000Z',
+      expiresAt: null,
+      createdBy: null,
+      updatedBy: null,
+      publishedBy: null,
+      publishedAt: null,
+      withdrawnBy: null,
+      withdrawnAt: null,
+      withdrawalReason: null,
+      revision: 1,
+      createdAt: '2026-11-30T08:00:00.000Z',
+      updatedAt: '2026-11-30T08:00:00.000Z',
+    } satisfies AdminNoticeSummary;
+
+    const noticeB = { ...noticeA, id: 'notice-b', publicId: 'pub-b', title: 'Aviso B' };
+
+    assert.equal(
+      canMutateSelectedNotice({
+        creatingNew: false,
+        selectedNoticeId: 'notice-b',
+        loadedNotice: noticeA,
+        loadingDetail: false,
+      }),
+      false,
+    );
+    assert.equal(
+      canMutateSelectedNotice({
+        creatingNew: false,
+        selectedNoticeId: 'notice-b',
+        loadedNotice: noticeB,
+        loadingDetail: true,
+      }),
+      false,
+    );
+    assert.equal(
+      canMutateSelectedNotice({
+        creatingNew: false,
+        selectedNoticeId: 'notice-b',
+        loadedNotice: noticeB,
+        loadingDetail: false,
+      }),
+      true,
+    );
+
+    const pending: Record<string, (value: AdminNoticeSummary) => void> = {};
+    const state: { loadedNotice: AdminNoticeSummary | null; loading: boolean } = {
+      loadedNotice: null,
+      loading: false,
+    };
+
+    const loader = createLatestNoticeLoader(
+      (id) =>
+        new Promise<AdminNoticeSummary>((resolve) => {
+          pending[id] = resolve;
+        }),
+      {
+        onLoadStart: () => {
+          state.loading = true;
+          state.loadedNotice = null;
+        },
+        onLoadSuccess: (notice) => {
+          state.loadedNotice = notice;
+        },
+        onLoadError: () => {
+          state.loadedNotice = null;
+        },
+        onLoadSettled: () => {
+          state.loading = false;
+        },
+      },
+    );
+
+    const loadA = loader.load('notice-a');
+    const loadB = loader.load('notice-b');
+    pending['notice-b']!(noticeB);
+    await loadB;
+    pending['notice-a']!(noticeA);
+    await loadA;
+
+    assert.equal(state.loading, false);
+    assert.equal(state.loadedNotice?.id, 'notice-b');
   });
 });
 

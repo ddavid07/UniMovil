@@ -4,7 +4,7 @@ Los planes y resultados de los Sprints se versionan en esta carpeta. Todos sigue
 
 ## Sprints completados
 
-Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Cada plan conserva las comprobaciones realizadas y sus límites, incluidos los entornos y las excepciones de validación que correspondan.
+Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los incrementos de los Sprints 8–9 y sus cierres se enlazan en sus registros. Cada plan conserva las comprobaciones realizadas y sus límites, incluidos los entornos y las excepciones de validación que correspondan.
 
 | Sprint | Objetivo                                                   | Registro                                           |
 | ------ | ---------------------------------------------------------- | -------------------------------------------------- |
@@ -18,11 +18,16 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 | 8      | Gestión de incidencias, auditoría y seguimiento propio     | [Plan, verificación y cierre](sprint-08/README.md) |
 | 9      | Avisos oficiales, restricciones y afección a rutas         | [Plan, verificación y cierre](sprint-09/README.md) |
 
-## Planes propuestos
+## Sprint planificado
 
-El Sprint 10 es el siguiente sprint candidato, centrado en la administración del catálogo de lugares y sus permisos. Los Sprints 10–13 son propuestas sujetas a refinamiento y selección antes de iniciar cada uno.
+Sprint 10 está decidido y planificado como el siguiente sprint, centrado en la administración del catálogo de lugares y sus permisos. El refinamiento funcional del Product Owner está registrado en su plan e historias. La planificación operativa de Developers —capacidad, descomposición técnica y Sprint Backlog final— debe completarse antes de iniciar la implementación.
 
 - [Sprint 10 — administración del catálogo y sus permisos](sprint-10/README.md)
+
+## Planes propuestos
+
+Los Sprints 11–13 siguen siendo propuestas sujetas a refinamiento y selección antes de iniciar cada uno.
+
 - [Sprint 11 — transporte, importación y salud de fuentes](sprint-11/README.md)
 - [Sprint 12 — preferencias, rutas guardadas y notificaciones](sprint-12/README.md)
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)

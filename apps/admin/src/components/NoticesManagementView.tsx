@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   noticeCategories,
   noticeEffectiveStates,
@@ -17,9 +17,11 @@ import {
   NOTICE_STATUS_LABELS,
   buildNoticeCreatePayload,
   buildNoticeUpdatePayload,
+  canMutateSelectedNotice,
   createEmptyNoticeDraft,
+  createLatestNoticeLoader,
   noticeToFormDraft,
-  toIsoFromLocalInput,
+  resolveNoticeInstantIso,
   validateNoticeFormDraft,
   type NoticeFormDraft,
 } from '../domain/notices-admin';
@@ -58,6 +60,7 @@ export function NoticesManagementView({
 
   const [selectedNoticeId, setSelectedNoticeId] = useState<string | null>(null);
   const [selectedNotice, setSelectedNotice] = useState<AdminNoticeSummary | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
   const [creatingNew, setCreatingNew] = useState(false);
   const [draft, setDraft] = useState<NoticeFormDraft>(() => createEmptyNoticeDraft());
   const [withdrawalReason, setWithdrawalReason] = useState('');
@@ -92,25 +95,45 @@ export function NoticesManagementView({
     }
   }, [filters, onSessionExpired]);
 
-  const loadDetail = useCallback(
-    async (noticeId: string) => {
-      setActionError('');
-      try {
-        const response = await adminApiClient.getNoticeDetail(noticeId);
-        setSelectedNotice(response.notice);
-        setDraft(noticeToFormDraft(response.notice));
-        setWithdrawalReason('');
-      } catch (cause) {
-        if (cause instanceof AdminApiError && cause.status === 401) {
-          onSessionExpired();
-        }
-        setActionError(
-          cause instanceof Error
-            ? cause.message
-            : 'No se pudo cargar el detalle del aviso.',
-        );
-      }
-    },
+  const detailLoader = useMemo(
+    () =>
+      createLatestNoticeLoader(
+        async (noticeId, signal) => {
+          const response = await adminApiClient.getNoticeDetail(
+            noticeId,
+            undefined,
+            signal,
+          );
+          return response.notice;
+        },
+        {
+          onLoadStart: () => {
+            setLoadingDetail(true);
+            setSelectedNotice(null);
+            setActionError('');
+            setWithdrawalReason('');
+          },
+          onLoadSuccess: (notice) => {
+            setSelectedNotice(notice);
+            setDraft(noticeToFormDraft(notice));
+            setWithdrawalReason('');
+          },
+          onLoadError: (cause) => {
+            if (cause instanceof AdminApiError && cause.status === 401) {
+              onSessionExpired();
+            }
+            setSelectedNotice(null);
+            setActionError(
+              cause instanceof Error
+                ? cause.message
+                : 'No se pudo cargar el detalle del aviso.',
+            );
+          },
+          onLoadSettled: () => {
+            setLoadingDetail(false);
+          },
+        },
+      ),
     [onSessionExpired],
   );
 
@@ -119,11 +142,18 @@ export function NoticesManagementView({
   }, [loadNotices]);
 
   useEffect(() => {
-    if (creatingNew || !selectedNoticeId) return;
-    void loadDetail(selectedNoticeId);
-  }, [creatingNew, loadDetail, selectedNoticeId]);
+    if (creatingNew || !selectedNoticeId) {
+      detailLoader.cancel();
+      setLoadingDetail(false);
+      return;
+    }
+    void detailLoader.load(selectedNoticeId);
+    return () => detailLoader.cancel();
+  }, [creatingNew, detailLoader, selectedNoticeId]);
 
   function startNewDraft() {
+    detailLoader.cancel();
+    setLoadingDetail(false);
     setCreatingNew(true);
     setSelectedNoticeId(null);
     setSelectedNotice(null);
@@ -133,8 +163,16 @@ export function NoticesManagementView({
     onStatusNotice('');
   }
 
+  const canMutateSelection = canMutateSelectedNotice({
+    creatingNew,
+    selectedNoticeId,
+    loadedNotice: selectedNotice,
+    loadingDetail,
+  });
+
   async function handleSaveDraftOrChanges(event: FormEvent) {
     event.preventDefault();
+    if (!canMutateSelection) return;
     const validationError = validateNoticeFormDraft(draft);
     if (validationError) {
       setActionError(validationError);
@@ -177,7 +215,7 @@ export function NoticesManagementView({
   }
 
   async function handlePublishOrSchedule() {
-    if (!selectedNotice) return;
+    if (!selectedNotice || !canMutateSelection) return;
     const validationError = validateNoticeFormDraft(draft);
     if (validationError) {
       setActionError(validationError);
@@ -193,9 +231,18 @@ export function NoticesManagementView({
       );
       const published = await adminApiClient.publishNotice(selectedNotice.id, {
         expectedRevision: updated.notice.revision,
-        startsAt: toIsoFromLocalInput(draft.startsAtLocal) ?? undefined,
+        startsAt:
+          resolveNoticeInstantIso(
+            draft.startsAtLocal,
+            draft.originalStartsAtLocal,
+            draft.originalStartsAt,
+          ) ?? undefined,
         expiresAt: draft.expiresAtLocal.trim()
-          ? toIsoFromLocalInput(draft.expiresAtLocal)
+          ? resolveNoticeInstantIso(
+              draft.expiresAtLocal,
+              draft.originalExpiresAtLocal,
+              draft.originalExpiresAt,
+            )
           : null,
       });
       setSelectedNotice(published.notice);
@@ -216,7 +263,7 @@ export function NoticesManagementView({
   }
 
   async function handleWithdraw() {
-    if (!selectedNotice) return;
+    if (!selectedNotice || !canMutateSelection) return;
     if (!withdrawalReason.trim()) {
       setActionError('Debes indicar un motivo comprensible para retirar el aviso.');
       return;
@@ -247,7 +294,8 @@ export function NoticesManagementView({
 
   const totalPages = Math.max(1, Math.ceil(total / 25));
   const isWithdrawn = selectedNotice?.status === 'withdrawn';
-  const formDisabled = isWithdrawn || Boolean(busyAction);
+  const actionsDisabled = Boolean(busyAction) || !canMutateSelection;
+  const formDisabled = isWithdrawn || actionsDisabled;
 
   return (
     <div className="queue-layout">
@@ -464,10 +512,22 @@ export function NoticesManagementView({
       </section>
 
       <section className="card" aria-labelledby="notice-editor-heading">
-        {!creatingNew && !selectedNotice ? (
-          <div className="alert-info">
-            Selecciona un aviso de la cola para editarlo, previsualizarlo, programarlo o
-            retirarlo, o pulsa <strong>Nuevo aviso</strong> para redactar un borrador.
+        {!creatingNew && loadingDetail && !selectedNotice ? (
+          <p aria-live="polite" className="muted-text">
+            Cargando detalle del aviso seleccionado...
+          </p>
+        ) : !creatingNew && !selectedNotice ? (
+          <div className="section-stack">
+            {actionError ? (
+              <div className="alert-error" role="alert">
+                {actionError}
+              </div>
+            ) : null}
+            <div className="alert-info">
+              Selecciona un aviso de la cola para editarlo, previsualizarlo, programarlo
+              o retirarlo, o pulsa <strong>Nuevo aviso</strong> para redactar un
+              borrador.
+            </div>
           </div>
         ) : (
           <div className="section-stack">
@@ -864,7 +924,7 @@ export function NoticesManagementView({
                   <button
                     type="submit"
                     className="button button-primary"
-                    disabled={Boolean(busyAction)}
+                    disabled={actionsDisabled}
                   >
                     {creatingNew ? 'Crear borrador' : 'Guardar cambios'}
                   </button>
@@ -873,7 +933,7 @@ export function NoticesManagementView({
                     <button
                       type="button"
                       className="button button-secondary"
-                      disabled={Boolean(busyAction)}
+                      disabled={actionsDisabled}
                       onClick={() => void handlePublishOrSchedule()}
                     >
                       {selectedNotice.status === 'published'
@@ -900,7 +960,7 @@ export function NoticesManagementView({
                     id="notice-withdraw-reason"
                     type="text"
                     maxLength={1000}
-                    disabled={Boolean(busyAction)}
+                    disabled={actionsDisabled}
                     placeholder="Ejemplo: Obra finalizada o aviso sustituido"
                     value={withdrawalReason}
                     onChange={(event) => setWithdrawalReason(event.target.value)}
@@ -910,7 +970,7 @@ export function NoticesManagementView({
                   <button
                     type="button"
                     className="button button-secondary"
-                    disabled={Boolean(busyAction)}
+                    disabled={actionsDisabled}
                     onClick={() => void handleWithdraw()}
                   >
                     Retirar aviso definitivamente

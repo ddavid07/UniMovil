@@ -121,4 +121,30 @@ describe('RolesGuard', () => {
     );
     assert.equal(adminGuard.recorded.length, 0);
   });
+
+  it('denies blocked or deactivated staff immediately and audits ACCOUNT_INACTIVE', async () => {
+    const { guard, recorded } = makeGuard(['admin'], {
+      entityType: 'account',
+      fallbackEntityId: 'accounts-directory',
+    });
+
+    await assert.rejects(
+      guard.canActivate(
+        makeContext({
+          ...userWithRole('admin'),
+          accountStatus: 'blocked',
+        }),
+      ),
+      ForbiddenException,
+    );
+    assert.equal(recorded.length, 1);
+    assert.deepEqual(recorded[0], {
+      actorId: '2d72bf36-8a74-4ef2-9eaf-2f389b33f9ba',
+      actorRole: 'admin',
+      action: 'access_denied',
+      reasonCode: 'ACCOUNT_INACTIVE',
+      entityType: 'account',
+      entityId: 'accounts-directory',
+    });
+  });
 });

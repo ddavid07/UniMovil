@@ -62,9 +62,7 @@ export function TransitPanel({
       : [];
   const stopLines = selectedStop ? linesServingStop(selectedStop, dataset.lines) : [];
   const departures = selectedStop
-    ? upcomingDeparturesForStop(selectedStop.id, clock, dataset).filter((departure) =>
-        selectedLineId ? departure.lineId === selectedLineId : true,
-      )
+    ? upcomingDeparturesForStop(selectedStop.id, clock, dataset, 3, selectedLineId)
     : [];
 
   useEffect(() => {
