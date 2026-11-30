@@ -135,8 +135,9 @@ export class AccountController {
     @CurrentUser() user: AuthenticatedUser,
     @Res({ passthrough: true }) response: Response,
   ) {
-    await this.incidents.removeEvidenceForUser(user.id);
+    const evidencePaths = await this.incidents.listEvidencePathsForUser(user.id);
     await this.auth.deleteUser(user.id);
+    await this.incidents.cleanupEvidencePaths(evidencePaths);
     response.setHeader('Set-Cookie', (await this.auth.logout(undefined)) ?? '');
     response.setHeader('Cache-Control', 'no-store');
   }
