@@ -85,7 +85,7 @@ export function toIsoFromLocalInput(localValue: string): string | null {
 
 /**
  * Preserves the original UTC instant (including seconds/milliseconds) when the
- * administrator did not modify the local minute-precision input value (RTF 05).
+ * administrator did not modify the local minute-precision input value.
  */
 export function resolveNoticeInstantIso(
   localValue: string,
@@ -122,7 +122,7 @@ export function canMutateSelectedNotice(state: NoticeSelectionGuardState): boole
 
 /**
  * Coordinates asynchronous detail loads so stale responses from an earlier
- * selection cannot overwrite a newer selection in the form (RTF 01).
+ * selection cannot overwrite a newer selection in the form.
  */
 export function createLatestNoticeLoader(
   fetchDetail: (noticeId: string, signal?: AbortSignal) => Promise<AdminNoticeSummary>,

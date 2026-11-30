@@ -1,6 +1,6 @@
 # Resumen de pruebas y guía de demo para Revisión Técnica Formal (RTF)
 
-Este documento resume cómo comprobar de forma reproducible el incremento vigente de UniMovil (**Sprints 1–9**, integrado en `main` y endurecido tras la RTF con el Grupo 6) y qué recorrido seguir durante una Revisión Técnica Formal o defensa académica, distinguiendo los flujos que funcionan sin backend (**Modo A**) de los que requieren Supabase local (**Modo B**).
+Este documento resume cómo comprobar de forma reproducible el incremento vigente de UniMovil (**Sprints 1–9**, integrado en `main`) y qué recorrido seguir durante una Revisión Técnica Formal o defensa académica, distinguiendo los flujos que funcionan sin backend (**Modo A**) de los que requieren Supabase local (**Modo B**).
 
 ## 1. Requisitos de entorno
 

@@ -192,7 +192,7 @@
   - **HU-057.4** El aviso publicado aparece en los lugares correspondientes.
   - **HU-057.5** El sistema registra quién lo publicó y cuándo.
 - **Reglas y dependencias:** Los avisos caducados no se muestran como activos.
-- **Refinamiento Sprint 9 / RTF (30-11-2026):** Los avisos publicados dentro de vigencia (`startsAt <= now < expiresAt`) se consultan en la pantalla pública `/notices` (`GET /notices`), y los marcados con `affectsRouting` generan además la alerta visible en el planificador de rutas (`HU-057.4`).
+- **Refinamiento Sprint 9 (30-11-2026):** Los avisos publicados dentro de vigencia (`startsAt <= now < expiresAt`) se consultan en la pantalla pública `/notices` (`GET /notices`), y los marcados con `affectsRouting` generan además la alerta visible en el planificador de rutas (`HU-057.4`).
 
 **Análisis INVEST:**
 

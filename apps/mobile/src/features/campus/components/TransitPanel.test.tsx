@@ -65,7 +65,7 @@ describe('TransitPanel', () => {
     expect(view.getByText('Consultar avisos de EMT Madrid')).toBeTruthy();
   });
 
-  it('shows upcoming departures for a selected line even when other lines depart earlier (RTF 03)', async () => {
+  it('shows upcoming departures for a selected line even when other lines depart earlier', async () => {
     const mondayMorning = new Date('2026-11-30T06:06:16.000Z'); // 07:06:16 Europe/Madrid
     const line44 = CAMPUS_TRANSIT.lines.find((item) => item.reference === '44')!;
     const stopCristoRey = CAMPUS_TRANSIT.stops.find((item) => item.id === '4514')!;

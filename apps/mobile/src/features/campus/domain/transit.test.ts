@@ -103,7 +103,7 @@ describe('campus transit data', () => {
     ).toThrow('paradas duplicadas');
   });
 
-  it('filters by lineId before applying the 3-departure limit at Cristo Rey 4514 (RTF 03)', () => {
+  it('filters by lineId before applying the 3-departure limit at Cristo Rey 4514', () => {
     const mondayMorning = new Date('2026-11-30T06:06:16.000Z'); // 07:06:16 Europe/Madrid
     const line44 = CAMPUS_TRANSIT.lines.find((item) => item.reference === '44')!;
     const generalDepartures = upcomingDeparturesForStop('4514', mondayMorning);
@@ -123,7 +123,7 @@ describe('campus transit data', () => {
     expect(line44Departures[0]?.scheduledTime).toBe('07:10');
   });
 
-  it('includes next-day morning departures across midnight in the 24h window (RTF 04)', () => {
+  it('includes next-day morning departures across midnight in the 24h window', () => {
     const beforeMidnight = new Date('2026-11-30T22:59:59.000Z'); // 23:59:59 Europe/Madrid
     const afterMidnight = new Date('2026-11-30T23:00:01.000Z'); // 00:00:01 Dec 1 Europe/Madrid
 
