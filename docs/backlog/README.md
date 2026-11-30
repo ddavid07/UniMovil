@@ -14,14 +14,15 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 
 - La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–9 permanecen en las tablas de prioridad con su estado cerrado y evidencia para mantener la trazabilidad.
 - Los números expresan la ordenación del backlog. La prioridad orienta la importancia funcional, pero no reemplaza el orden que mantiene el Product Owner.
-- Los Sprints 8 y 9 están cerrados con aceptación de producto y sus excepciones de validación registradas. El Sprint 10 es el siguiente sprint candidato, y los Sprints 10–13 siguen pendientes de refinamiento y selección. La mención de una historia en un plan futuro no equivale a su selección definitiva.
+- Los Sprints 8 y 9 están cerrados con aceptación de producto y sus excepciones de validación registradas. El Sprint 10 está decidido y planificado; el Product Owner ha refinado las historias de su alcance. Developers concretan capacidad y descomposición técnica en Sprint Planning. Los Sprints 11–13 siguen como planes propuestos, pendientes de refinamiento y decisión.
 - La columna Puntos usa un guion cuando el repositorio no registra un valor vigente para esa historia. No se heredan valores de un backlog anterior.
 
 ## Estados y evidencia
 
 - **Implementada y publicada:** el trabajo está incluido en `main`; la fila remite al resultado del Sprint que documenta alcance y comprobaciones.
 - **Corte implementado, historia abierta:** hay comportamiento útil publicado, pero queda un criterio, una fuente o una validación pendiente. HU-024 y HU-092 conservan expresamente esta condición.
-- **Propuesta para Sprint N:** trabajo futuro que todavía requiere refinamiento y selección durante la planificación correspondiente.
+- **Planificada para Sprint 10:** alcance decidido y refinado por el Product Owner; falta la planificación operativa de Developers antes de implementar.
+- **Propuesta para Sprint N:** trabajo futuro que todavía requiere refinamiento y decisión para Sprints posteriores al 10.
 - **Fuera del horizonte actual:** no está propuesta para un Sprint; su finalidad, privacidad o fuente de datos necesita resolverse antes de priorizarla.
 
 La publicación del código no convierte automáticamente en satisfechos los criterios pendientes ni implica que exista un servicio de producción. Las incidencias de prueba usan datos sintéticos, y las excepciones de validación nativa iOS se describen en los planes correspondientes.
@@ -31,4 +32,4 @@ La publicación del código no convierte automáticamente en satisfechos los cri
 - Mantener las prioridades sincronizadas con las fichas de historias y revisar el orden cuando cambien el valor, las dependencias o la evidencia disponible.
 - Cuando una historia no satisfaga todos sus criterios, conservarla abierta o registrar el corte entregado; no declararla terminada solo porque exista código.
 - Actualizar el backlog y las referencias de Sprint en el mismo cambio que modifique estado, alcance o evidencia.
-- La selección definitiva de elementos y el plan de trabajo pertenecen a la planificación de cada Sprint; las actas se registran solo cuando se celebren reuniones reales.
+- La descomposición técnica y la confirmación de capacidad pertenecen a Sprint Planning; las actas se registran solo cuando se celebren reuniones reales.

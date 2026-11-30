@@ -5,17 +5,18 @@
 - **Prioridad:** Alta
 - **Historia:** Como gestor, quiero crear, modificar y desactivar lugares del campus, para mantener actualizado el mapa.
 - **Criterios de aceptación:**
-  - **HU-070.1** El gestor puede crear un lugar con nombre, categoría, coordenadas y descripción.
-  - **HU-070.2** Puede editar sus datos y accesos.
-  - **HU-070.3** Puede desactivarlo sin eliminar su historial.
-  - **HU-070.4** El sistema valida coordenadas, categorías y campos obligatorios.
-  - **HU-070.5** Los cambios se reflejan en las consultas públicas una vez publicados.
-- **Reglas y dependencias:** Los elementos desactivados no aparecen en búsquedas activas ni en rutas nuevas.
+  - **HU-070.1** El gestor puede crear un borrador con nombre público, categoría activa, coordenadas, descripción opcional y procedencia con fecha de comprobación.
+  - **HU-070.2** Puede editar los datos y accesos. Editar un lugar publicado prepara una nueva revisión; la información pública vigente no cambia hasta que se publique expresamente esa revisión.
+  - **HU-070.3** Puede desactivar un lugar con un motivo obligatorio. La desactivación es lógica, conserva el historial y las referencias existentes, y excluye el lugar de búsquedas públicas y rutas nuevas.
+  - **HU-070.4** El servidor rechaza nombre vacío, categoría inexistente o inactiva, coordenadas inválidas, falta de procedencia o fecha de comprobación, y puntos fuera de la cobertura cartográfica configurada para el Campus de Moncloa.
+  - **HU-070.5** Solo un gestor o administrador puede publicar. Los clientes público móvil y web reciben lugares activos publicados; borradores y revisiones no publicadas nunca aparecen en sus consultas.
+- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** La creación y edición no publican automáticamente. Un lugar público debe conservar fuente o método de comprobación y fecha; la geometría de cobertura sirve para delimitar el catálogo de la aplicación y no representa un lindero oficial de la UCM. Desactivar no borra el registro ni las referencias de favoritos: una referencia guardada debe poder identificarse como no disponible, sin ofrecerla como destino vigente.
+- **Reglas y dependencias:** Toda publicación y desactivación requiere autorización server-side y trazabilidad de actor/fecha/acción; la desactivación requiere además un motivo. Los lugares desactivados no aparecen en búsquedas activas ni se usan en rutas nuevas.
 
 **Análisis INVEST:**
 
 - **I · Independiente.** Requiere el panel administrativo y catálogo persistido en API; es la base para que los clientes no dependan de ficheros estáticos.
-- **N · Negociable.** Se puede acordar el flujo de borrador frente a publicación directa y los campos opcionales de contacto/horario.
+- **N · Negociable.** Los detalles de presentación y los campos opcionales pueden evolucionar; la publicación explícita, la procedencia y la conservación de referencias quedan fijadas para este corte.
 - **V · Valiosa.** Mantiene vivo y fiable el catálogo del campus sin tener que recompilar la app móvil por cada cambio.
 - **E · Estimable.** CRUD validado en servidor, desactivación lógica y propagación al catálogo público acotan bien Sprint 10.
 - **S · Pequeña.** Alta, edición, desactivación y lectura pública sincronizada forman una entrega vertical clara.
@@ -26,17 +27,18 @@
 - **Prioridad:** Alta
 - **Historia:** Como gestor, quiero administrar categorías y puntos de interés, para organizar la información del campus.
 - **Criterios de aceptación:**
-  - **HU-071.1** El gestor puede crear, editar y desactivar categorías.
-  - **HU-071.2** Puede asignar icono, nombre y descripción a una categoría.
-  - **HU-071.3** No puede eliminar una categoría que tenga elementos sin reasignarlos.
-  - **HU-071.4** Puede ordenar las categorías visibles.
-  - **HU-071.5** Los cambios quedan registrados.
-- **Reglas y dependencias:** Las categorías deben tener nombres comprensibles y no duplicados.
+  - **HU-071.1** El gestor puede crear y editar borradores de categoría, y solicitar su publicación o desactivación mediante una acción explícita.
+  - **HU-071.2** Una categoría incluye un nombre público comprensible, una descripción opcional y un icono opcional acompañado de una etiqueta textual; el icono no es el único medio para identificarla.
+  - **HU-071.3** El servidor rechaza nombres vacíos o duplicados tras eliminar espacios exteriores e ignorar mayúsculas/minúsculas. No se elimina físicamente una categoría que tenga lugares asociados.
+  - **HU-071.4** No puede desactivarse una categoría referenciada por lugares activos publicados hasta reasignar o desactivar esos lugares. El orden elegido solo se refleja en clientes públicos tras publicar el cambio.
+  - **HU-071.5** Solo gestor o administrador puede publicar o desactivar categorías. Cada cambio queda auditado y los clientes públicos reciben únicamente categorías activas publicadas.
+- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** Los identificadores que mantengan las relaciones entre categorías y lugares deben permanecer estables aunque cambie el nombre visible. La desactivación no equivale a borrar. Para evitar que los clientes reciban elementos huérfanos, la categoría solo puede salir de publicación cuando los lugares activos asociados hayan sido reasignados o desactivados.
+- **Reglas y dependencias:** El texto visible debe identificar cada categoría por sí mismo. La administración y publicación requieren autorización server-side y registro de auditoría.
 
 **Análisis INVEST:**
 
 - **I · Independiente.** Se integra junto al catálogo de lugares y auditoría sin requerir importaciones automáticas externas.
-- **N · Negociable.** Puede ajustarse cómo se eligen iconos accesibles con letra/símbolo compatible en móvil y web.
+- **N · Negociable.** La colección técnica de iconos puede concretarse durante el diseño; el nombre textual obligatorio y la prohibición de depender solo del icono son criterios fijos.
 - **V · Valiosa.** Evita categorías huérfanas o duplicadas y mantiene ordenada la leyenda pública.
 - **E · Estimable.** Validación de unicidad, bloqueo de borrado con elementos asignados, reordenación y auditoría delimitan el esfuerzo.
 - **S · Pequeña.** Administración de categorías con integridad referencial cabe en un corte acotado de Sprint 10.
@@ -68,17 +70,18 @@
 - **Prioridad:** Alta
 - **Historia:** Como gestor, quiero actualizar los datos de accesibilidad, para que las rutas adaptadas se basen en información fiable.
 - **Criterios de aceptación:**
-  - **HU-073.1** El gestor puede registrar rampas, ascensores, accesos y obstáculos.
-  - **HU-073.2** Puede indicar el estado operativo de cada recurso.
-  - **HU-073.3** Puede establecer fechas de revisión o caducidad.
-  - **HU-073.4** Puede asociar una restricción temporal a un recurso.
-  - **HU-073.5** La aplicación conserva quién y cuándo actualizó el dato.
-- **Reglas y dependencias:** Los datos no confirmados no deben mostrarse como garantía de accesibilidad.
+  - **HU-073.1** El gestor puede registrar un acceso, recurso u obstáculo con tipo, ubicación o ámbito afectado, procedencia y fecha de observación o comprobación. Un dato nuevo empieza como `unknown`.
+  - **HU-073.2** Puede aplicar los estados de certeza `confirmed`, `unknown`, `unavailable` o `affected` definidos en ADR-0017. `confirmed` exige referencia a evidencia y revisión autorizada; una etiqueta comunitaria de OpenStreetMap, por sí sola, no basta.
+  - **HU-073.3** Cada revisión conserva actor, fecha, fuente y fecha prevista de próxima revisión. El estado `affected` requiere fuente y vigencia comprobable; al vencer, pasa a revisión pendiente/`unknown`, sin inferir que el problema se resolvió.
+  - **HU-073.4** Solo gestor o administrador puede publicar un dato revisado. El cliente público muestra su estado y fecha de comprobación y no expone borradores ni afirma que el estado sea una certificación institucional de la UCM.
+  - **HU-073.5** Los clientes y el cálculo de rutas no presentan una ruta como accesible cuando un acceso o tramo crítico carece de datos `confirmed` vigentes; desconocido, afectado, caducado o no disponible no equivale a accesible.
+- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** La autorización para editar o revisar en UniMovil identifica una responsabilidad dentro de la aplicación, no una competencia institucional. Si no existe una fuente autorizada o evidencia suficiente para una afirmación, el dato permanece `unknown`. La vigencia indicada por la fuente prevalece sobre el umbral general de HU-075 cuando sea más corta.
+- **Reglas y dependencias:** Se aplican los estados, la procedencia y los límites de certeza de ADR-0017. No se infiere disponibilidad, apertura o accesibilidad a partir de coordenadas o de una geometría.
 
 **Análisis INVEST:**
 
 - **I · Independiente.** Permite empezar a poblar atributos confirmados sobre el modelo de certeza definido en ADR-0017 y Sprint 5.
-- **N · Negociable.** Pueden ajustarse los tipos de obstáculos o atributos físicos mínimos requeridos antes de marcar un acceso como confirmado.
+- **N · Negociable.** El catálogo puede incorporar atributos adicionales; los estados de ADR-0017, la evidencia trazable y la revisión antes de confirmar son condiciones de publicación.
 - **V · Valiosa.** Es el habilitador real para que HU-024 pueda ofrecer rutas accesibles respaldadas por datos verificados.
 - **E · Estimable.** Formulario de atributos con estado operativo, fecha de revisión, restricción y auditoría de autoría delimitan la tarea.
 - **S · Pequeña.** Cabe como módulo de edición de accesos dentro del panel de catálogo de Sprint 10.
@@ -110,17 +113,18 @@
 - **Prioridad:** Alta
 - **Historia:** Como gestor, quiero conocer cuándo se actualizó cada dato, para detectar información obsoleta.
 - **Criterios de aceptación:**
-  - **HU-075.1** Cada conjunto de datos muestra fecha de última actualización.
-  - **HU-075.2** Se identifica si procede de una fuente externa o de una edición manual.
-  - **HU-075.3** El sistema marca datos con errores o que superen su periodo de validez.
-  - **HU-075.4** El gestor puede filtrar datos desactualizados.
-  - **HU-075.5** Los usuarios ven una indicación comprensible cuando un dato no está actualizado.
-- **Reglas y dependencias:** Cada tipo de dato debe tener un periodo de validez definido.
+  - **HU-075.1** La vista de gestión muestra, para cada registro o conjunto, fuente o método de obtención, última actualización, última comprobación y próxima fecha de revisión como datos distintos.
+  - **HU-075.2** Los datos de lugar requieren revisión al menos cada 365 días desde su última comprobación; los datos de accesibilidad, cada 90 días. Una vigencia más corta publicada por la fuente prevalece. La taxonomía de categorías no caduca por tiempo, pero se revisa en cada publicación del catálogo.
+  - **HU-075.3** Al superar la fecha de revisión, el registro se marca como pendiente de revisión. Un lugar puede seguir visible con una advertencia de antigüedad; un atributo de accesibilidad vencido pasa a `unknown` y no respalda afirmaciones de accesibilidad. Un dato no se marca como resuelto o no disponible solo por haber caducado.
+  - **HU-075.4** El gestor puede filtrar por revisión vencida, estado de certeza y error de actualización. Los errores internos de sincronización se limitan a la vista administrativa y no exponen detalles operativos a clientes públicos.
+  - **HU-075.5** Los usuarios reciben una indicación comprensible de la fecha o antigüedad de la información publicada. Ningún cliente presenta un registro vencido como comprobación vigente.
+- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** Los umbrales iniciales de revisión del catálogo son 365 días para lugares y 90 días para accesibilidad. No son garantía de exactitud ni amplían una vigencia más corta indicada por una fuente. Las categorías son datos de configuración gestionados, no una observación física; su fecha y autoría se conservan, pero no se les asigna caducidad automática. Para conjuntos externos que se refinan en Sprint 11 se usará la vigencia declarada por la fuente; sin una vigencia evaluable no se afirmará que el conjunto está actualizado.
+- **Reglas y dependencias:** El vencimiento expresa que hace falta revisar, no que el dato sea falso ni que el recurso haya dejado de estar disponible. Los cálculos usan la última comprobación, no una edición de formato que no haya verificado el contenido.
 
 **Análisis INVEST:**
 
 - **I · Independiente.** Puede construirse sobre metadatos de procedencia y fecha ya documentados en `data-sources.md` y en los conjuntos del catálogo.
-- **N · Negociable.** El periodo de validez por tipo de conjunto (lugares, accesibilidad, GTFS) es configurable por el Product Owner.
+- **N · Negociable.** La presentación y los filtros pueden ajustarse; los umbrales iniciales y la precedencia de vigencias de origen quedan fijados aquí. Las fuentes nuevas pueden imponer una vigencia menor.
 - **V · Valiosa.** Da control operativo para detectar caducidad antes de que afecte a los usuarios.
 - **E · Estimable.** Panel de salud de conjuntos, cálculo de vencimiento, filtro de obsolescencia e indicador público acotan el alcance.
 - **S · Pequeña.** Vista de estado por conjunto en admin + etiqueta de vigencia en consulta pública cabe limpiamente entre Sprints 10 y 11.
@@ -131,17 +135,18 @@
 - **Prioridad:** Alta
 - **Historia:** Como administrador, quiero gestionar cuentas y roles, para controlar quién puede administrar la plataforma.
 - **Criterios de aceptación:**
-  - **HU-076.1** El administrador puede buscar usuarios.
-  - **HU-076.2** Puede activar, bloquear o desactivar una cuenta según la política definida.
-  - **HU-076.3** Puede asignar o retirar los roles de gestor y administrador.
-  - **HU-076.4** Las acciones administrativas quedan registradas.
-  - **HU-076.5** Ningún administrador puede retirar accidentalmente el último acceso administrativo sin una confirmación adicional.
-- **Reglas y dependencias:** Los roles no se asignan basándose únicamente en el tipo de usuario declarado durante el registro.
+  - **HU-076.1** El administrador puede localizar una cuenta mediante los datos mínimos necesarios para distinguirla y consultar su estado y roles actuales.
+  - **HU-076.2** Puede activar, bloquear o desactivar una cuenta con motivo. El bloqueo/desactivación impide nuevas operaciones administrativas de forma inmediata; no elimina la cuenta, su historial ni sus referencias auditables.
+  - **HU-076.3** Solo un administrador puede asignar o retirar los roles `manager` y `admin` mediante una operación autorizada en servidor. `manager` puede gestionar y publicar catálogo; `admin` conserva esas capacidades y además administra cuentas/roles y consulta las funciones administrativas reservadas a ese rol.
+  - **HU-076.4** Todo cambio de estado o rol registra actor, fecha, acción, resultado y valores de rol/estado anterior y nuevo, sin incluir contraseñas, tokens ni cargas completas de solicitud.
+  - **HU-076.5** El sistema impide bloquear, desactivar o retirar el rol del último administrador activo. La comprobación es atómica: antes debe existir otro administrador activo. La afiliación declarada en el perfil no otorga roles.
+- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** `manager` y `admin` reutilizan la nomenclatura de ADR-0019. El rol `manager` no administra cuentas ni asigna roles. El administrador tiene las capacidades de gestión más las funciones de gobierno. Cambios de rol, altas o bloqueos solo son efectivos si los valida el servidor; los clientes no pueden autoconcederse privilegios. Bloquear una cuenta no es un borrado físico y no altera la historia auditada.
+- **Reglas y dependencias:** La autorización se decide en servidor conforme a ADR-0015; el perfil, la dirección de correo o la relación declarada con la UCM no conceden permisos. La protección del último administrador debe funcionar también ante cambios concurrentes.
 
 **Análisis INVEST:**
 
 - **I · Independiente.** Depende de la capa de cuentas/roles y auditoría de Sprints 6 y 8; no depende de mapas ni transporte.
-- **N · Negociable.** Se puede acordar la confirmación adicional para cambios de último administrador y el efecto del bloqueo sobre sesiones activas.
+- **N · Negociable.** El texto de confirmación y la presentación de los cambios pueden concretarse durante el diseño; la matriz de roles y la protección atómica del último administrador quedan fijadas.
 - **V · Valiosa.** Permite delegar tareas de gestión con control estricto de privilegios y protección frente a bloqueos accidentales.
 - **E · Estimable.** Búsqueda, cambio de estado/rol en servidor, regla transaccional de último administrador y auditoría delimitan el trabajo.
 - **S · Pequeña.** Administración de roles y estados de cuenta forma un módulo vertical muy bien acotado.
