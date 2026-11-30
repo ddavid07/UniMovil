@@ -1,6 +1,6 @@
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 import type { ReactNode } from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import catalog from './data/campus-places.json';
 import { parsePlaces, PLACE_CATEGORIES, type Place } from './domain/places';
 import type { PlacesRepository } from './data/repository';
@@ -463,5 +463,74 @@ describe('campus screen', () => {
       ),
     );
     expect(screen.getByTestId('mock-map-notice-notice-campus')).toBeTruthy();
+  });
+
+  it('removes an expiring notice marker from the open map when reaching expiresAt or returning to foreground', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+    const appStateListeners: Array<(state: string) => void> = [];
+    const addListenerSpy = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation((_type, handler) => {
+        appStateListeners.push(handler as (state: string) => void);
+        return { remove: jest.fn() };
+      });
+    try {
+      jest.setSystemTime(new Date('2026-11-30T09:59:58.000Z'));
+      mockSearchParams.noticeId = 'notice-expiring-map';
+      jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+        const url = String(input);
+        return {
+          ok: true,
+          json: async () =>
+            url.endsWith('/notices')
+              ? {
+                  items: [
+                    {
+                      publicId: 'notice-expiring-map',
+                      title: 'Cierre hasta las 10:00',
+                      summary: 'Cierre temporal.',
+                      body: 'Detalle.',
+                      category: 'closure',
+                      priority: 'high',
+                      affectedZone: 'Campus',
+                      coordinates: { latitude: 40.445, longitude: -3.726 },
+                      startsAt: '2026-11-30T09:00:00.000Z',
+                      expiresAt: '2026-11-30T10:00:00.000Z',
+                      updatedAt: '2026-11-30T09:05:00.000Z',
+                      sourceName: 'UCM',
+                      isRestriction: true,
+                      affectsRouting: true,
+                    },
+                  ],
+                }
+              : { incidents: [] },
+        } as Response;
+      });
+      const repository: PlacesRepository = { list: async () => places };
+      const screen = await render(<CampusScreen repository={repository} />);
+
+      await waitFor(() =>
+        expect(screen.getByTestId('mock-map-notice-notice-expiring-map')).toBeTruthy(),
+      );
+      expect(screen.getByTestId('selected-notice-marker').props.children).toBe(
+        'notice-expiring-map',
+      );
+
+      await act(async () => {
+        jest.advanceTimersByTime(2500);
+      });
+
+      expect(screen.queryByTestId('mock-map-notice-notice-expiring-map')).toBeNull();
+      expect(screen.getByTestId('selected-notice-marker').props.children).toBe('');
+
+      jest.setSystemTime(new Date('2026-11-30T10:05:00.000Z'));
+      await act(async () => {
+        for (const listener of appStateListeners) listener('active');
+      });
+      expect(screen.queryByTestId('mock-map-notice-notice-expiring-map')).toBeNull();
+    } finally {
+      addListenerSpy.mockRestore();
+      jest.useRealTimers();
+    }
   });
 });
