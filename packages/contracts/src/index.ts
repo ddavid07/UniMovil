@@ -7,6 +7,8 @@ import {
   type IncidentStatus,
 } from './incident-management';
 export { isWithinCampusCoverage };
+export * from './account-governance';
+export * from './catalog';
 export * from './incident-management';
 export * from './notices';
 
