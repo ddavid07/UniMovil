@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR)
 
-Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–0018 registran Supabase, identidad, evidencias privadas, certeza de accesibilidad y publicación controlada, y ADR-0019 recoge el ciclo de vida, vigencia y límites cartográficos de avisos oficiales. Los documentos se redactan en español y los nombres de archivo siguen la convención inglesa `NNNN-short-title.md`.
+Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–0018 registran Supabase, identidad, evidencias privadas, certeza de accesibilidad y publicación controlada, ADR-0019 recoge el ciclo de vida, vigencia y límites cartográficos de avisos oficiales, y ADR-0020 establece el gobierno editorial del catálogo, accesibilidad, salud de datos y roles administrativos. Los documentos se redactan en español y los nombres de archivo siguen la convención inglesa `NNNN-short-title.md`.
 
 ## Decisiones y propuestas
 

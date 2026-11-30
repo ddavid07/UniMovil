@@ -681,6 +681,7 @@ export function CatalogManagementView({
                   <button
                     type="button"
                     className="button button-secondary"
+                    aria-expanded={showPublicPreview}
                     onClick={() => setShowPublicPreview((current) => !current)}
                   >
                     {showPublicPreview

@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import type { AdminCatalogCategory, AdminCatalogPlace } from '@unimovil/contracts';
 import { AdminApiError, adminApiClient } from '../src/api/admin-client';
 import {
+  CERTAINTY_STATUS_LABELS,
   buildAccessibilityCreatePayload,
   createEmptyAccessibilityDraft,
   validateAccessibilityDraft,
@@ -219,6 +220,50 @@ describe('catalog & accessibility admin domain helpers', () => {
         cause instanceof AdminApiError &&
         cause.status === 409 &&
         cause.message.includes('Categoría en uso'),
+    );
+  });
+
+  it('serializes data-health filters, maps Spanish certainty labels and surfaces last-admin protection (HU-075, HU-076)', async () => {
+    assert.equal(CERTAINTY_STATUS_LABELS.unknown, 'Desconocido (unknown)');
+    assert.equal(CERTAINTY_STATUS_LABELS.confirmed, 'Confirmado (confirmed)');
+
+    let healthUrl = '';
+    const health = await adminApiClient.getCatalogDataHealth(
+      {
+        domain: 'accessibility',
+        certaintyStatus: 'unknown',
+        overdueOnly: 'true',
+        hasError: 'true',
+      },
+      async (input) => {
+        healthUrl = String(input);
+        return new Response(
+          JSON.stringify({ datasets: [], records: [], page: 1, limit: 25, total: 0 }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      },
+    );
+    assert.equal(health.total, 0);
+    assert.ok(healthUrl.includes('domain=accessibility'));
+    assert.ok(healthUrl.includes('overdueOnly=true'));
+    assert.ok(healthUrl.includes('hasError=true'));
+
+    await assert.rejects(
+      adminApiClient.updateAdminAccountRole(
+        'admin-1',
+        { expectedRevision: 1, role: 'manager', displayLabel: null },
+        async () =>
+          new Response(
+            JSON.stringify({
+              message: 'No se puede retirar o bloquear al último administrador activo.',
+            }),
+            { status: 409, headers: { 'content-type': 'application/json' } },
+          ),
+      ),
+      (cause: unknown) =>
+        cause instanceof AdminApiError &&
+        cause.status === 409 &&
+        cause.message.includes('último administrador activo'),
     );
   });
 });

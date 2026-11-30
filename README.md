@@ -24,6 +24,8 @@ UniMovil está dirigido a Android, iOS y navegadores web. La misma aplicación E
 - Recursos de movilidad con indicación explícita de procedencia y datos desconocidos cuando la cartografía no los confirma; preferencia de sesión para evitar escaleras cartografiadas.
 - Registro, recuperación y eliminación de cuenta, perfil mínimo, favoritos privados e historial de incidencias.
 - Comunicación privada de incidencias con imágenes procesadas y protegidas; consulta pública de incidencias publicadas, con filtros por categoría, estado y zona aproximada.
+- Consulta pública de avisos y restricciones oficiales vigentes con fuente, zona afectada, marcador cuando existe ubicación resoluble y advertencia en rutas peatonales.
+- Catálogo dinámico de lugares, categorías ordenadas y recursos de accesibilidad publicados desde el panel administrativo con procedencia, fecha de comprobación, certeza (`ADR-0017`), indicación de antigüedad y respaldo local sin conexión (`Modo A`).
 - Estados accesibles de carga, error, reintento y búsqueda sin resultados.
 
 Los horarios de autobús no son llegadas en tiempo real y la alternativa calculada no combina líneas. La ruta ciclista y la accesibilidad de los caminos no están verificadas. Los avisos operativos se consultan en la fuente oficial de EMT desde el enlace del panel de transporte.
@@ -112,7 +114,7 @@ npm run test:web
 
 ```text
 apps/mobile/          Aplicación Expo para Android, iOS y web
-apps/admin/           Aplicación administrativa React/Vite (cola de incidencias y auditoría)
+apps/admin/           Aplicación administrativa React/Vite (incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles y auditoría)
 apps/api/             API REST NestJS
 packages/contracts/   Contratos y esquemas compartidos
 supabase/             Configuración del entorno local de Supabase
