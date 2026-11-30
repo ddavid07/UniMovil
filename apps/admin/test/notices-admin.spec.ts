@@ -81,7 +81,7 @@ describe('notices admin domain helpers', () => {
     assert.equal(draft.isRestriction, false);
   });
 
-  it('preserves original seconds on startsAt/expiresAt when only title is edited (RTF 05)', () => {
+  it('preserves original seconds on startsAt/expiresAt when only title is edited', () => {
     const draft = noticeToFormDraft({
       id: 'n-seconds',
       publicId: 'notice-sec',
@@ -121,7 +121,7 @@ describe('notices admin domain helpers', () => {
     assert.equal(payload.expiresAt, '2026-12-01T10:30:45.000Z');
   });
 
-  it('ignores out-of-order stale detail responses and disables actions during mismatch (RTF 01)', async () => {
+  it('ignores out-of-order stale detail responses and disables actions during mismatch', async () => {
     const noticeA = {
       id: 'notice-a',
       publicId: 'pub-a',

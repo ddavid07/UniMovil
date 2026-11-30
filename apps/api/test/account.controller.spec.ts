@@ -13,7 +13,7 @@ const USER: AuthenticatedUser = {
   role: 'user',
 };
 
-describe('AccountController.deleteAccount (RTF finding 02)', () => {
+describe('AccountController.deleteAccount', () => {
   it('preserves active storage attachments when auth.deleteUser fails, and cleans up after retry succeeds', async () => {
     const cleanedPaths: string[] = [];
     let shouldFailAuthDelete = true;
