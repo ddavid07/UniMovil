@@ -1,6 +1,6 @@
 # Sprint 10 — administración del catálogo y sus permisos
 
-- **Estado:** decisión de realizar Sprint 10 confirmada y alcance de producto planificado. El Product Owner ha completado el refinamiento funcional de las cinco historias previstas. En Sprint Planning, Developers concretan capacidad y descomposición técnica del trabajo antes de iniciar la implementación.
+- **Estado:** Decisión de realizar Sprint 10 confirmada y refinamiento funcional de Product Owner completado; corte backend y panel administrativo implementado en ramas locales (`feat/sprint-10-api-catalog-roles` y `feat/sprint-10-admin-management-ui`: dos primeras responsabilidades de Developers). Queda pendiente la tercera responsabilidad (`T5`: consumo publicado en cliente móvil y web público), la ejecución en Supabase CI y los builds/validación de plataforma del Incremento completo.
 
 ## Sprint Goal y valor
 
@@ -103,3 +103,10 @@ El modelo de persistencia/migraciones, contratos, proyección pública, concurre
 Los tests comprobarán acceso público de solo lectura, cada rol, validaciones de formulario y API, restricciones de desactivación, consistencia con el catálogo, fecha de validez y registro de cambios. Se comprobará que una edición no se anuncia públicamente hasta publicarse.
 
 El DoD requiere datos operativos persistidos, contratos/migraciones reproducibles, trazabilidad, CI, documentación sincronizada, accesibilidad del panel y cliente web, build web y builds nativos iOS/Android. Los valores desconocidos se muestran como tales; ninguna prueba usa datos personales reales.
+
+### Avance registrado del corte implementado (`T1`–`T4`, `T6`, `T7` parcial)
+
+- **Decisiones y contratos:** [ADR-0020](../../adr/0020-catalog-accessibility-health-and-account-governance.md) y esquemas compartidos en `packages/contracts/src/catalog.ts`, `packages/contracts/src/account-governance.ts` y `packages/contracts/src/incident-management.ts`.
+- **Persistencia, permisos y API:** migración Drizzle `0006_catalog_accessibility_health_and_roles.sql`, ampliación de `unimovil.account_roles`, vistas públicas `public_catalog_categories`, `public_catalog_places` y `public_accessibility_resources` con `security_barrier` + `security_invoker`, servicios en `apps/api/src/catalog/` y `apps/api/src/accounts/`, revocación de `DELETE` en `scripts/setup-local-db-role.mjs`, seed inicial en `scripts/seed-local-incidents.mjs` y comprobaciones e2e en `scripts/test-local-supabase.mjs`.
+- **Panel administrativo (`apps/admin`):** secciones **Catálogo**, **Accesibilidad**, **Estado de datos** y **Cuentas y roles** (solo `admin`) con vista previa pública, bloqueo optimista (`expectedRevision`), desactivación lógica con motivo y estados de carga, error recuperable y vacío.
+- **Comprobación local ejecutada en esta rama:** Prettier (archivos modificados), `npm run lint`, `npm run typecheck` (4 workspaces), `npm run api:test` (48 pruebas en 14 suites), `npm run admin:test` (16 pruebas en 5 suites), `npm run admin:build` y `npm run test:ci` (92 pruebas en 23 suites) en verde. Quedan pendientes la ejecución real de `test:local-supabase` (requiere stack Docker/Supabase), `T5` en móvil/web público, `test:web` actualizado y la validación nativa de plataforma antes de cerrar el Sprint 10.
