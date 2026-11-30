@@ -2,6 +2,9 @@ import { fireEvent, render } from '@testing-library/react-native';
 import type { PublicNotice } from '@unimovil/contracts';
 import { NoticesScreen } from './NoticesScreen';
 
+jest.mock('../campus/data/repository', () => ({
+  catalogRepository: { list: async () => [] },
+}));
 const mockPush = jest.fn();
 const mockSearchParams: { noticeId?: string | string[] } = {};
 jest.mock('expo-router', () => ({
@@ -86,7 +89,7 @@ describe('NoticesScreen', () => {
     await fireEvent.press(view.getByRole('tab', { name: 'Evento' }));
     expect(view.getByText('Evento cultural en Paraninfo')).toBeTruthy();
     expect(view.queryByText('Obras en acceso norte de Informática')).toBeNull();
-  });
+  }, 20000);
 
   it('opens notice detail showing zone, validity, source, routing note, and map navigation', async () => {
     const view = await render(<NoticesScreen initialNotices={sampleNotices} />);

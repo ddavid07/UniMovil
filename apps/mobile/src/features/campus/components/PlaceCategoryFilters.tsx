@@ -1,24 +1,25 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../../../shared/theme';
 import {
-  CATEGORY_LABELS,
-  CATEGORY_SYMBOLS,
-  PLACE_CATEGORIES,
+  defaultCategories,
+  type CatalogCategory,
   type PlaceCategory,
 } from '../domain/places';
 
 interface PlaceCategoryFiltersProps {
+  categories?: readonly CatalogCategory[];
   activeCategories: ReadonlySet<PlaceCategory>;
   onToggle: (category: PlaceCategory) => void;
   onReset: () => void;
 }
 
 export function PlaceCategoryFilters({
+  categories = defaultCategories,
   activeCategories,
   onToggle,
   onReset,
 }: PlaceCategoryFiltersProps) {
-  const allCategoriesActive = PLACE_CATEGORIES.every((category) =>
+  const allCategoriesActive = categories.every(({ code: category }) =>
     activeCategories.has(category),
   );
 
@@ -53,12 +54,12 @@ export function PlaceCategoryFilters({
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        {PLACE_CATEGORIES.map((category) => {
+        {categories.map(({ code: category, name, iconText }) => {
           const isActive = activeCategories.has(category);
 
           return (
             <Pressable
-              accessibilityLabel={`${CATEGORY_LABELS[category]}, ${isActive ? 'activa' : 'inactiva'}`}
+              accessibilityLabel={`${name}, ${isActive ? 'activa' : 'inactiva'}`}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: isActive }}
               key={category}
@@ -75,11 +76,11 @@ export function PlaceCategoryFilters({
                   accessibilityElementsHidden
                   style={[styles.symbolText, isActive && styles.symbolTextActive]}
                 >
-                  {CATEGORY_SYMBOLS[category]}
+                  {iconText}
                 </Text>
               </View>
               <Text style={[styles.filterText, isActive && styles.filterTextActive]}>
-                {CATEGORY_LABELS[category]}
+                {name}
               </Text>
             </Pressable>
           );

@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
-  CATEGORY_LABELS,
+  placeCategoryName,
   MIN_QUERY_LENGTH,
   normalizeSearchText,
   type Place,
@@ -114,7 +114,7 @@ export function PlaceResults({
 
             return (
               <Pressable
-                accessibilityLabel={`${place.name}, ${CATEGORY_LABELS[place.category]}, ${selected ? 'seleccionado' : 'mostrar en el mapa'}`}
+                accessibilityLabel={`${place.name}, ${placeCategoryName(place)}, ${selected ? 'seleccionado' : 'mostrar en el mapa'}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 key={place.id}
@@ -135,7 +135,7 @@ export function PlaceResults({
                   <Text numberOfLines={1} style={styles.placeName}>
                     {place.name}
                   </Text>
-                  <Text style={styles.category}>{CATEGORY_LABELS[place.category]}</Text>
+                  <Text style={styles.category}>{placeCategoryName(place)}</Text>
                 </View>
                 <Text accessibilityElementsHidden style={styles.arrow}>
                   ›

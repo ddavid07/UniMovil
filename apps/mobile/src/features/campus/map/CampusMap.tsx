@@ -11,7 +11,7 @@ import {
 } from '@maplibre/maplibre-react-native';
 import type { Feature, LineString, MultiLineString } from 'geojson';
 import type { PlaceCoordinates } from '../domain/places';
-import { CATEGORY_LABELS, CATEGORY_SYMBOLS, type Place } from '../domain/places';
+import { placeCategoryName, CATEGORY_SYMBOLS, type Place } from '../domain/places';
 import { CAMPUS_BOUNDARY, CAMPUS_VIEW_BOUNDS } from '../data/campus-boundary';
 import { colors } from '../../../shared/theme';
 import {
@@ -301,7 +301,7 @@ export function CampusMap({
             .filter((place) => place.id !== selectedId)
             .map((place) => (
               <Marker
-                accessibilityLabel={`${place.name}, ${CATEGORY_LABELS[place.category]}, mostrar en el mapa`}
+                accessibilityLabel={`${place.name}, ${placeCategoryName(place)}, mostrar en el mapa`}
                 accessibilityRole="button"
                 anchor="center"
                 id={`place-${place.id}`}
@@ -312,14 +312,14 @@ export function CampusMap({
               >
                 <View style={styles.placeMarker}>
                   <Text style={styles.placeMarkerSymbol}>
-                    {CATEGORY_SYMBOLS[place.category]}
+                    {place.iconText ?? CATEGORY_SYMBOLS[place.category] ?? '•'}
                   </Text>
                 </View>
               </Marker>
             ))}
           {selectedPlace && (
             <Marker
-              accessibilityLabel={`${selectedPlace.name}, ${CATEGORY_LABELS[selectedPlace.category]}, seleccionado`}
+              accessibilityLabel={`${selectedPlace.name}, ${placeCategoryName(selectedPlace)}, seleccionado`}
               accessibilityRole="button"
               anchor="bottom"
               id={`selected-${selectedPlace.id}`}
@@ -338,7 +338,9 @@ export function CampusMap({
                 </View>
                 <View style={styles.selectedDot}>
                   <Text style={styles.selectedSymbol}>
-                    {CATEGORY_SYMBOLS[selectedPlace.category]}
+                    {selectedPlace.iconText ??
+                      CATEGORY_SYMBOLS[selectedPlace.category] ??
+                      '•'}
                   </Text>
                 </View>
               </View>

@@ -23,7 +23,7 @@ import {
 } from '@unimovil/contracts';
 import { useAuth } from '../account/AuthProvider';
 import { API_BASE_URL } from '../account/api-config';
-import { localPlacesRepository } from '../campus/data/repository';
+import { catalogRepository } from '../campus/data/repository';
 import { createSearchIndex, searchPlaces, type Place } from '../campus/domain/places';
 import { colors } from '../../shared/theme';
 import { INCIDENT_CATEGORY_LABELS, INCIDENT_STATUS_LABELS, localDate } from './labels';
@@ -152,7 +152,7 @@ function IncidentContent({
   }, []);
 
   useEffect(() => {
-    void localPlacesRepository.list().then(setPlaces);
+    void catalogRepository.list().then(setPlaces);
   }, []);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import type { PublicAccessibilityResource } from '@unimovil/contracts';
 import type { Place, PlaceCoordinates } from './places';
 import type { WalkingRoute } from './routing';
 
@@ -78,10 +79,10 @@ export function listMobilityResources(
     )
     .map((place) => ({
       place,
-      category: CATEGORY_FOR_PLACE[place.category],
+      category: CATEGORY_FOR_PLACE[place.category] ?? 'service',
       accessibility: unknownEvidence(
         place,
-        'La geometría de OpenStreetMap identifica el lugar, pero no acredita un acceso adaptado.',
+        'La cartografía identifica el lugar, pero no acredita un acceso adaptado.',
       ),
       operation: unknownEvidence(
         place,
@@ -97,14 +98,31 @@ export function listMobilityResources(
     });
 }
 
+export function effectiveCertaintyStatus(
+  resource: PublicAccessibilityResource,
+): EvidenceStatus {
+  if (
+    resource.isOutdated ||
+    Date.parse(resource.reviewDueAt) <= Date.now() ||
+    (resource.certaintyStatus === 'confirmed' && !resource.isVerifiedAccessible)
+  )
+    return 'unknown';
+  return resource.certaintyStatus;
+}
+
 export function assessAccessibleRoute(
   route: Pick<WalkingRoute, 'wayIds'> | null,
   evidence: readonly RouteAccessibilityEvidence[],
+  accesses: readonly EvidenceStatus[] = [],
 ): AccessibleRouteAssessment {
   if (!route || route.wayIds.length === 0) {
     return { status: 'unavailable', reason: 'no-route' };
   }
 
+  if (accesses.includes('affected'))
+    return { status: 'unavailable', reason: 'affected-route' };
+  if (accesses.some((status) => status !== 'confirmed'))
+    return { status: 'unavailable', reason: 'unknown-evidence' };
   const byWayId = new Map(evidence.map((fact) => [fact.wayId, fact]));
   const facts = route.wayIds.map((wayId) => byWayId.get(wayId));
   if (facts.some((fact) => !fact)) {

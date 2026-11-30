@@ -13,7 +13,7 @@ import {
 import { divIcon, latLngBounds } from 'leaflet';
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { PlaceCoordinates } from '../domain/places';
-import { CATEGORY_LABELS, CATEGORY_SYMBOLS, type Place } from '../domain/places';
+import { placeCategoryName, CATEGORY_SYMBOLS, type Place } from '../domain/places';
 import { CAMPUS_BOUNDARY, CAMPUS_VIEW_BOUNDS } from '../data/campus-boundary';
 import { colors } from '../../../shared/theme';
 import { OSM_TILE_URL } from './map-style';
@@ -102,9 +102,11 @@ function MapReady({ onReady }: { onReady: () => void }) {
   return null;
 }
 
-function categoryIcon(category: Place['category']) {
-  const symbol = CATEGORY_SYMBOLS[category];
-  const html = `<span class="campus-marker" aria-hidden="true">${symbol}</span>`;
+function categoryIcon(place: Place) {
+  const html = document.createElement('span');
+  html.className = 'campus-marker';
+  html.setAttribute('aria-hidden', 'true');
+  html.textContent = place.iconText ?? CATEGORY_SYMBOLS[place.category] ?? '•';
   return divIcon({
     className: 'campus-marker-icon',
     html,
@@ -218,13 +220,13 @@ export function LeafletCampusMap({
         />
         {places.map((place) => (
           <Marker
-            alt={`${place.name}, ${CATEGORY_LABELS[place.category]}`}
+            alt={`${place.name}, ${placeCategoryName(place)}`}
             eventHandlers={{ click: () => onSelect(place.id) }}
-            icon={categoryIcon(place.category)}
+            icon={categoryIcon(place)}
             key={place.id}
             keyboard
             position={[place.coordinates.latitude, place.coordinates.longitude]}
-            title={`${place.name}, ${CATEGORY_LABELS[place.category]}`}
+            title={`${place.name}, ${placeCategoryName(place)}`}
           >
             {place.id === selectedId && (
               <Tooltip direction="top" permanent>

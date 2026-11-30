@@ -13,16 +13,18 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { localPlacesRepository } from './data/repository';
+import { catalogRepository } from './data/repository';
 import type { PlacesRepository } from './data/repository';
 import {
-  CATEGORY_LABELS,
+  placeCategoryName,
   createSearchIndex,
   filterPlacesByCategories,
   normalizeSearchText,
   PLACE_CATEGORIES,
+  defaultCategories,
   searchPlaces,
   type Place,
+  type CatalogCategory,
   type PlaceCategory,
   type PlaceCoordinates,
   togglePlaceCategory,
@@ -52,7 +54,11 @@ import {
   type TransitStop,
 } from './domain/transit';
 import type { RouteResult } from './domain/routing';
-import type { PublicIncident, PublicNotice } from '@unimovil/contracts';
+import type {
+  PublicAccessibilityResource,
+  PublicIncident,
+  PublicNotice,
+} from '@unimovil/contracts';
 import { API_BASE_URL } from '../account/api-config';
 import { locateActiveNotices } from '../notices/domain/notice-location';
 
@@ -80,7 +86,7 @@ interface CampusScreenProps {
 }
 
 export function CampusScreen({
-  repository = localPlacesRepository,
+  repository = catalogRepository,
   locationGateway = expoLocationGateway,
 }: CampusScreenProps) {
   const { noticeId: rawNoticeId } = useLocalSearchParams<{
@@ -93,8 +99,14 @@ export function CampusScreen({
   const [catalogState, setCatalogState] = useState<'loading' | 'ready' | 'error'>(
     'loading',
   );
+  const [categories, setCategories] =
+    useState<readonly CatalogCategory[]>(defaultCategories);
+  const [accessibility, setAccessibility] = useState<
+    readonly PublicAccessibilityResource[]
+  >([]);
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedPlace = places.find((place) => place.id === selectedId);
   const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [activeCategories, setActiveCategories] = useState<ReadonlySet<PlaceCategory>>(
@@ -155,17 +167,36 @@ export function CampusScreen({
         selectedTransitLine.stopIds.includes(stop.id),
       )
     : [];
-  const hasCategoryFilters = activeCategories.size < PLACE_CATEGORIES.length;
+  const hasCategoryFilters = categories.some(
+    (category) => !activeCategories.has(category.code),
+  );
 
   useEffect(() => {
     let isCurrent = true;
     setCatalogState('loading');
 
-    void repository
-      .list()
-      .then((catalog) => {
+    void Promise.all([
+      repository.list(),
+      repository.categories?.() ?? defaultCategories,
+      repository.accessibility?.() ?? [],
+    ])
+      .then(([catalog, publishedCategories, resources]) => {
         if (!isCurrent) return;
-        setPlaces(catalog);
+        setCategories(publishedCategories);
+        setActiveCategories(
+          new Set(publishedCategories.map((category) => category.code)),
+        );
+        setAccessibility(resources);
+        const categoryMap = new Map(
+          publishedCategories.map((category) => [category.code, category]),
+        );
+        setPlaces(
+          catalog.map((place) => ({
+            ...place,
+            iconText: categoryMap.get(place.category)?.iconText,
+          })),
+        );
+
         setCatalogState('ready');
       })
       .catch(() => {
@@ -231,7 +262,7 @@ export function CampusScreen({
     if (categoryWasInactive) {
       setActiveCategories((current) => new Set(current).add(place.category));
       setCategoryAnnouncement(
-        `Se ha activado la categoría ${CATEGORY_LABELS[place.category]} para mostrar ${place.name}.`,
+        `Se ha activado la categoría ${placeCategoryName(place)} para mostrar ${place.name}.`,
       );
     } else {
       setCategoryAnnouncement('');
@@ -266,7 +297,7 @@ export function CampusScreen({
   }
 
   function resetCategories(): void {
-    setActiveCategories(new Set(PLACE_CATEGORIES));
+    setActiveCategories(new Set(categories.map((category) => category.code)));
     setCategoryAnnouncement('');
   }
 
@@ -482,6 +513,7 @@ export function CampusScreen({
 
         {catalogState === 'ready' && (
           <PlaceCategoryFilters
+            categories={categories}
             activeCategories={activeCategories}
             onReset={resetCategories}
             onToggle={toggleCategory}
@@ -498,7 +530,21 @@ export function CampusScreen({
           </Text>
         )}
 
+        {selectedPlace && (
+          <View>
+            <Text>
+              {selectedPlace.name} · Fuente:{' '}
+              {selectedPlace.source.name ?? 'OpenStreetMap'} ·{' '}
+              {selectedPlace.source.url} {selectedPlace.source.license} · Fecha de
+              comprobación: {selectedPlace.source.checkedAt}
+            </Text>
+            {selectedPlace.isOutdated && (
+              <Text>Información antigua · revisión pendiente.</Text>
+            )}
+          </View>
+        )}
         <RoutePlanner
+          accessibility={accessibility}
           currentLocation={currentLocation}
           destinationId={routeDestinationId}
           expandRequest={routeExpandRequest}
@@ -558,6 +604,7 @@ export function CampusScreen({
         />
 
         <MobilityResourcesPanel
+          accessibility={accessibility}
           currentLocation={currentLocation}
           onRequestLocation={showLocationDisclosure}
           onRouteToPlace={planRouteToPlace}

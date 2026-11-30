@@ -58,6 +58,60 @@ function findSharedStopForLine44() {
   return sharedStop;
 }
 
+const checkedAt = new Date().toISOString();
+const routePlaces = JSON.parse(
+  readFileSync(
+    join(repositoryRoot, 'apps/mobile/src/features/campus/data/campus-places.json'),
+    'utf8',
+  ),
+)
+  .filter((place) => ['osm-way-15431483', 'osm-way-15431484'].includes(place.id))
+  .map((place) => ({
+    publicId: place.id,
+    name: place.name,
+    coordinates: place.coordinates,
+    categoryCode: 'building',
+    categoryName: 'Edificios',
+    aliases: [],
+    sourceName: 'OpenStreetMap',
+    sourceReference: place.source.url,
+    sourceLicense: place.source.license,
+    checkedAt: place.source.checkedAt,
+    isOutdated: false,
+  }));
+const publicCatalog = {
+  categories: [
+    { code: 'reading', name: 'Salas de lectura', iconText: 'L', displayOrder: 1 },
+    { code: 'building', name: 'Edificios', iconText: 'E', displayOrder: 2 },
+  ],
+  places: [
+    ...routePlaces,
+    {
+      ...routePlaces[0],
+      publicId: 'smoke-library',
+      name: 'Biblioteca publicada',
+      categoryCode: 'reading',
+      categoryName: 'Salas de lectura',
+      sourceName: 'Inventario del campus',
+      isOutdated: true,
+    },
+  ],
+  accessibility: [
+    {
+      publicId: 'ramp',
+      placePublicId: 'smoke-library',
+      title: 'Rampa de la biblioteca',
+      affectedScope: 'Entrada principal',
+      certaintyStatus: 'affected',
+      restrictionSummary: 'Rampa cerrada por obras',
+      sourceName: 'Inspección del campus',
+      checkedAt,
+      isOutdated: false,
+      isVerifiedAccessible: false,
+    },
+  ],
+};
+
 const publicIncident = {
   publicId: 'smoke-parking',
   category: 'parking',
@@ -77,8 +131,8 @@ const publicNotice = {
   priority: 'high',
   affectedZone: 'Facultad de Informática',
   coordinates: { latitude: 40.445, longitude: -3.726 },
-  startsAt: '2026-11-28T08:00:00Z',
-  expiresAt: '2026-12-01T20:00:00Z',
+  startsAt: new Date(Date.now() - 86400000).toISOString(),
+  expiresAt: new Date(Date.now() + 86400000).toISOString(),
   updatedAt: '2026-11-28T12:00:00Z',
   sourceName: 'Obras Campus',
   isRestriction: true,
@@ -87,16 +141,14 @@ const publicNotice = {
 };
 
 async function checkPageWidth(page, viewport) {
-  if (viewport.width < 500) {
-    const overflow = await page.evaluate(
-      'document.documentElement.scrollWidth > window.innerWidth',
-    );
-    assert.equal(
-      overflow,
-      false,
-      `Horizontal overflow on ${page.url()} at ${viewport.width}px.`,
-    );
-  }
+  const overflow = await page.evaluate(
+    'document.documentElement.scrollWidth > window.innerWidth',
+  );
+  assert.equal(
+    overflow,
+    false,
+    `Horizontal overflow on ${page.url()} at ${viewport.width}px.`,
+  );
 }
 
 async function verifyIncidents(page) {
@@ -168,6 +220,12 @@ async function verifyViewport(browser, viewport) {
     },
   );
 
+  for (const [collection, items] of Object.entries(publicCatalog)) {
+    await page.route(
+      (url) => url.pathname === `/api/catalog/${collection}`,
+      (route) => route.fulfill({ json: { items } }),
+    );
+  }
   try {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: 'UniMovil' }).waitFor();
@@ -184,6 +242,17 @@ async function verifyViewport(browser, viewport) {
       .getByRole('button', { name: /Biblioteca/i })
       .first()
       .click();
+    await page.getByRole('checkbox', { name: 'Salas de lectura, activa' }).waitFor();
+    await page
+      .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
+      .waitFor();
+    await page.getByText('Información antigua · revisión pendiente.').waitFor();
+    await page.getByRole('button', { name: /Accesibilidad y movilidad/ }).click();
+    await page.getByRole('heading', { name: 'Rampa de la biblioteca' }).waitFor();
+    await page.getByText('Entrada principal · Afectado').waitFor();
+    await page.getByText('Rampa cerrada por obras').waitFor();
+    await page.getByText(/Fuente: Inspección del campus/).waitFor();
+    await checkPageWidth(page, viewport);
     await placeSearch.fill('');
 
     await page.getByRole('button', { name: 'Planificar ruta' }).click();

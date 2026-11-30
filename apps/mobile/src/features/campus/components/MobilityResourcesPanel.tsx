@@ -1,3 +1,4 @@
+import type { PublicAccessibilityResource } from '@unimovil/contracts';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../shared/theme';
@@ -7,7 +8,11 @@ import {
   type Place,
   type PlaceCoordinates,
 } from '../domain/places';
-import { listMobilityResources, type MobilityCategory } from '../domain/mobility';
+import {
+  effectiveCertaintyStatus,
+  listMobilityResources,
+  type MobilityCategory,
+} from '../domain/mobility';
 
 const CATEGORIES: readonly { id: MobilityCategory | 'all'; label: string }[] = [
   { id: 'all', label: 'Todos' },
@@ -18,7 +23,14 @@ const CATEGORIES: readonly { id: MobilityCategory | 'all'; label: string }[] = [
   { id: 'transport', label: 'Transporte' },
 ];
 
+const certaintyLabels = {
+  confirmed: 'Confirmado',
+  unknown: 'Desconocido',
+  affected: 'Afectado',
+  unavailable: 'No disponible',
+};
 interface MobilityResourcesPanelProps {
+  accessibility?: readonly PublicAccessibilityResource[];
   places: readonly Place[];
   currentLocation: PlaceCoordinates | null;
   onRequestLocation: () => void;
@@ -29,6 +41,7 @@ interface MobilityResourcesPanelProps {
 export function MobilityResourcesPanel({
   places,
   currentLocation,
+  accessibility = [],
   onRequestLocation,
   onViewPlace,
   onRouteToPlace,
@@ -70,6 +83,30 @@ export function MobilityResourcesPanel({
             Los datos cartográficos ayudan a localizar lugares, pero no certifican
             accesos, horarios, plazas reservadas ni disponibilidad.
           </Text>
+          <Text style={styles.explanation}>
+            Revisión interna de UniMovil. No es una certificación oficial de la UCM.
+          </Text>
+          {accessibility.map((resource) => {
+            const status = effectiveCertaintyStatus(resource);
+            return (
+              <View key={resource.publicId} style={styles.resource}>
+                <Text accessibilityRole="header" style={styles.resourceName}>
+                  {resource.title}
+                </Text>
+                <Text>
+                  {resource.affectedScope} · {certaintyLabels[status]}
+                </Text>
+                <Text>
+                  Fuente: {resource.sourceName} · Fecha de comprobación:{' '}
+                  {resource.checkedAt}
+                </Text>
+                {resource.isOutdated && (
+                  <Text>Información antigua · revisión pendiente.</Text>
+                )}
+                {status === 'affected' && <Text>{resource.restrictionSummary}</Text>}
+              </View>
+            );
+          })}
           <Text style={styles.label}>Origen para ordenar por cercanía</Text>
           <TextInput
             accessibilityLabel="Origen para buscar recursos cercanos"
@@ -185,15 +222,21 @@ export function MobilityResourcesPanel({
                   )}
                   <Text style={styles.explanation}>{resource.accessibility.scope}</Text>
                   <Pressable
-                    accessibilityRole="link"
+                    accessibilityRole={
+                      /^https?:\/\//i.test(resource.accessibility.sourceUrl)
+                        ? 'link'
+                        : 'text'
+                    }
+                    disabled={!/^https?:\/\//i.test(resource.accessibility.sourceUrl)}
                     onPress={() =>
                       void Linking.openURL(resource.accessibility.sourceUrl)
                     }
                     style={styles.sourceLink}
                   >
                     <Text style={styles.sourceText}>
-                      Fuente: OpenStreetMap · {resource.accessibility.license} ·
-                      comprobado el {resource.accessibility.checkedAt}
+                      Fuente: {resource.place.source.name ?? 'OpenStreetMap'} ·{' '}
+                      {resource.accessibility.license} · comprobado el{' '}
+                      {resource.accessibility.checkedAt}
                     </Text>
                   </Pressable>
                   <View style={styles.actions}>

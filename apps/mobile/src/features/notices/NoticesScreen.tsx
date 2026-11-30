@@ -21,7 +21,7 @@ import {
 } from './domain/notices-client';
 import { noticesCopy, noticeCategoryLabels, noticePriorityLabels } from './labels';
 import { API_BASE_URL } from '../account/api-config';
-import { localPlacesRepository } from '../campus/data/repository';
+import { catalogRepository } from '../campus/data/repository';
 import { resolveNoticeCoordinates } from './domain/notice-location';
 import type { Place } from '../campus/domain/places';
 
@@ -75,7 +75,7 @@ export function NoticesScreen({
 
   useEffect(() => {
     let isCurrent = true;
-    void localPlacesRepository
+    void catalogRepository
       .list()
       .then((places) => {
         if (isCurrent) setCampusPlaces(places);

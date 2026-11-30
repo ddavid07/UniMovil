@@ -187,6 +187,22 @@ describe('campus screen', () => {
     );
   }, 15_000);
 
+  it('shows a published category and warns when the selected place needs review', async () => {
+    const place = {
+      ...places[0]!,
+      category: 'garden',
+      categoryName: 'Jardines',
+      isOutdated: true,
+    };
+    const repository = {
+      list: async () => [place],
+      categories: async () => [{ code: 'garden', name: 'Jardines', iconText: 'J' }],
+    };
+    const screen = await render(<CampusScreen repository={repository} />);
+    expect(screen.getByRole('checkbox', { name: 'Jardines, activa' })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId(`mock-map-place-${place.id}`));
+    expect(screen.getByText('Información antigua · revisión pendiente.')).toBeTruthy();
+  });
   it('connects search selection to the result list and map marker', async () => {
     const repository: PlacesRepository = { list: async () => places };
     const screen = await render(<CampusScreen repository={repository} />);
