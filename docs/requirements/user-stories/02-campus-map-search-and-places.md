@@ -142,6 +142,7 @@
   - **HU-016.4** Las rutas consideran las restricciones activas cuando los datos lo permiten.
   - **HU-016.5** La aplicación indica cuándo se actualizó la información.
 - **Reglas y dependencias:** Los gestores deben poder publicar y retirar restricciones.
+- **Refinamiento Sprint 9 / RTF (30-11-2026):** Para `HU-016.4`, una restricción confirmada y delimitada (`affectsRouting = true`, con `placeId` o coordenadas y `routeImpactNote`) genera un aviso de alerta en el planificador de rutas indicando el alcance; si solo se conoce la zona aproximada sin geometría de tramo verificada, el aviso permanece informativo sin bloquear ni desviar aristas en el grafo peatonal (`ADR-0019`).
 
 **Análisis INVEST:**
 

@@ -58,6 +58,10 @@ export interface NoticeFormDraft {
   sourceReference: string;
   startsAtLocal: string;
   expiresAtLocal: string;
+  originalStartsAt?: string | null;
+  originalStartsAtLocal?: string;
+  originalExpiresAt?: string | null;
+  originalExpiresAtLocal?: string;
   isRestriction: boolean;
   affectsRouting: boolean;
   routeImpactNote: string;
@@ -79,6 +83,88 @@ export function toIsoFromLocalInput(localValue: string): string | null {
   return parsed.toISOString();
 }
 
+/**
+ * Preserves the original UTC instant (including seconds/milliseconds) when the
+ * administrator did not modify the local minute-precision input value (RTF 05).
+ */
+export function resolveNoticeInstantIso(
+  localValue: string,
+  originalLocalValue?: string,
+  originalIso?: string | null,
+): string | null {
+  const trimmed = localValue.trim();
+  if (
+    originalIso &&
+    originalLocalValue !== undefined &&
+    trimmed === originalLocalValue.trim()
+  ) {
+    return originalIso;
+  }
+  return toIsoFromLocalInput(trimmed);
+}
+
+export interface NoticeSelectionGuardState {
+  creatingNew: boolean;
+  selectedNoticeId: string | null;
+  loadedNotice: Pick<AdminNoticeSummary, 'id'> | null;
+  loadingDetail: boolean;
+}
+
+export function canMutateSelectedNotice(state: NoticeSelectionGuardState): boolean {
+  if (state.creatingNew) return true;
+  if (state.loadingDetail) return false;
+  return (
+    state.selectedNoticeId !== null &&
+    state.loadedNotice !== null &&
+    state.loadedNotice.id === state.selectedNoticeId
+  );
+}
+
+/**
+ * Coordinates asynchronous detail loads so stale responses from an earlier
+ * selection cannot overwrite a newer selection in the form (RTF 01).
+ */
+export function createLatestNoticeLoader(
+  fetchDetail: (noticeId: string, signal?: AbortSignal) => Promise<AdminNoticeSummary>,
+  callbacks: {
+    onLoadStart: (noticeId: string) => void;
+    onLoadSuccess: (notice: AdminNoticeSummary) => void;
+    onLoadError: (cause: unknown) => void;
+    onLoadSettled: () => void;
+  },
+) {
+  let latestToken = 0;
+  let activeController: AbortController | null = null;
+
+  return {
+    cancel() {
+      latestToken += 1;
+      activeController?.abort();
+      activeController = null;
+    },
+    async load(noticeId: string): Promise<void> {
+      latestToken += 1;
+      const token = latestToken;
+      activeController?.abort();
+      const controller = new AbortController();
+      activeController = controller;
+      callbacks.onLoadStart(noticeId);
+      try {
+        const notice = await fetchDetail(noticeId, controller.signal);
+        if (token !== latestToken) return;
+        callbacks.onLoadSuccess(notice);
+      } catch (cause) {
+        if (token !== latestToken || controller.signal.aborted) return;
+        callbacks.onLoadError(cause);
+      } finally {
+        if (token === latestToken) {
+          callbacks.onLoadSettled();
+        }
+      }
+    },
+  };
+}
+
 export function createEmptyNoticeDraft(now: Date = new Date()): NoticeFormDraft {
   return {
     title: '',
@@ -95,6 +181,10 @@ export function createEmptyNoticeDraft(now: Date = new Date()): NoticeFormDraft 
     sourceReference: '',
     startsAtLocal: toLocalInputFromIso(now.toISOString()),
     expiresAtLocal: '',
+    originalStartsAt: null,
+    originalStartsAtLocal: '',
+    originalExpiresAt: null,
+    originalExpiresAtLocal: '',
     isRestriction: true,
     affectsRouting: false,
     routeImpactNote: '',
@@ -102,6 +192,8 @@ export function createEmptyNoticeDraft(now: Date = new Date()): NoticeFormDraft 
 }
 
 export function noticeToFormDraft(notice: AdminNoticeSummary): NoticeFormDraft {
+  const startsAtLocal = toLocalInputFromIso(notice.startsAt);
+  const expiresAtLocal = toLocalInputFromIso(notice.expiresAt);
   return {
     title: notice.title,
     summary: notice.summary,
@@ -115,8 +207,12 @@ export function noticeToFormDraft(notice: AdminNoticeSummary): NoticeFormDraft {
     longitude: notice.coordinates ? String(notice.coordinates.longitude) : '',
     sourceName: notice.sourceName,
     sourceReference: notice.sourceReference ?? '',
-    startsAtLocal: toLocalInputFromIso(notice.startsAt),
-    expiresAtLocal: toLocalInputFromIso(notice.expiresAt),
+    startsAtLocal,
+    expiresAtLocal,
+    originalStartsAt: notice.startsAt,
+    originalStartsAtLocal: startsAtLocal,
+    originalExpiresAt: notice.expiresAt,
+    originalExpiresAtLocal: expiresAtLocal,
     isRestriction: notice.isRestriction,
     affectsRouting: notice.affectsRouting,
     routeImpactNote: notice.routeImpactNote ?? '',
@@ -164,10 +260,18 @@ export function validateNoticeFormDraft(draft: NoticeFormDraft): string | null {
     return 'La fuente u origen del aviso es obligatoria.';
   }
 
-  const startsAt = toIsoFromLocalInput(draft.startsAtLocal);
+  const startsAt = resolveNoticeInstantIso(
+    draft.startsAtLocal,
+    draft.originalStartsAtLocal,
+    draft.originalStartsAt,
+  );
   if (!startsAt) return 'La fecha de inicio de vigencia es obligatoria y válida.';
   const expiresAt = draft.expiresAtLocal.trim()
-    ? toIsoFromLocalInput(draft.expiresAtLocal)
+    ? resolveNoticeInstantIso(
+        draft.expiresAtLocal,
+        draft.originalExpiresAtLocal,
+        draft.originalExpiresAt,
+      )
     : null;
   if (draft.expiresAtLocal.trim() && !expiresAt) {
     return 'La fecha de caducidad indicada no es válida.';
@@ -195,9 +299,17 @@ export function buildNoticeCreatePayload(
   draft: NoticeFormDraft,
 ): CreateAdminNoticeInput {
   const coordsResult = parseOptionalCoordinates(draft.latitude, draft.longitude);
-  const startsAt = toIsoFromLocalInput(draft.startsAtLocal);
+  const startsAt = resolveNoticeInstantIso(
+    draft.startsAtLocal,
+    draft.originalStartsAtLocal,
+    draft.originalStartsAt,
+  );
   const expiresAt = draft.expiresAtLocal.trim()
-    ? toIsoFromLocalInput(draft.expiresAtLocal)
+    ? resolveNoticeInstantIso(
+        draft.expiresAtLocal,
+        draft.originalExpiresAtLocal,
+        draft.originalExpiresAt,
+      )
     : null;
 
   if (!coordsResult.ok || !startsAt) {

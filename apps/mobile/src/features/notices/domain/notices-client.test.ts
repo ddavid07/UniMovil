@@ -146,12 +146,13 @@ describe('notices-client domain', () => {
     });
 
     it('fetches and returns prepared active notices from API endpoint', async () => {
+      const nowMs = Date.now();
       const mockItems: PublicNotice[] = [
         createSampleNotice({
           publicId: 'active-api',
           priority: 'high',
-          startsAt: '2026-11-29T08:00:00.000Z',
-          expiresAt: '2026-11-29T22:00:00.000Z',
+          startsAt: new Date(nowMs - 60 * 60 * 1000).toISOString(),
+          expiresAt: new Date(nowMs + 60 * 60 * 1000).toISOString(),
         }),
       ];
 

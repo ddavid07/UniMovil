@@ -413,15 +413,17 @@ export function upcomingDeparturesForStop(
   now: Date = new Date(),
   dataset: TransitDataset = CAMPUS_TRANSIT,
   limit = 3,
+  lineId?: string | null,
 ): readonly ScheduledDeparture[] {
   const today = dateKeyInTimeZone(now, dataset.source.timeZone);
   const nowSeconds = currentSecondsInTimeZone(now, dataset.source.timeZone);
-  const serviceDateOffsets = [0, -1] as const;
+  const serviceDateOffsets = [-1, 0, 1] as const;
   const candidates: (ScheduledDeparture & { deltaSeconds: number })[] = [];
 
   for (const serviceDateOffset of serviceDateOffsets) {
     const serviceDate = shiftDateKey(today, serviceDateOffset);
     for (const line of dataset.lines) {
+      if (lineId && line.id !== lineId) continue;
       for (const pattern of line.patterns) {
         const stopIndex = pattern.stopIds.indexOf(stopId);
         if (stopIndex < 0) continue;

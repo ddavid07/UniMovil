@@ -240,10 +240,10 @@ export const adminApiClient = {
     }>(`/admin/notices${suffix}`, {}, fetchImpl);
   },
 
-  getNoticeDetail(noticeId: string, fetchImpl?: typeof fetch) {
+  getNoticeDetail(noticeId: string, fetchImpl?: typeof fetch, signal?: AbortSignal) {
     return apiJson<{ notice: AdminNoticeSummary }>(
       `/admin/notices/${encodeURIComponent(noticeId)}`,
-      {},
+      signal ? { signal } : {},
       fetchImpl,
     );
   },
