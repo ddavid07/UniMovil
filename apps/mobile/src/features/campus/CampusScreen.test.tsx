@@ -203,6 +203,55 @@ describe('campus screen', () => {
     await fireEvent.press(screen.getByTestId(`mock-map-place-${place.id}`));
     expect(screen.getByText('Información antigua · revisión pendiente.')).toBeTruthy();
   });
+
+  it('renders multiple published dynamic categories in display order and filters each independently', async () => {
+    const readingPlace = {
+      ...places[0]!,
+      id: 'pub-reading-1',
+      name: 'Sala de lectura Norte',
+      category: 'reading',
+      categoryName: 'Salas de lectura',
+    };
+    const gardenPlace = {
+      ...places[1]!,
+      id: 'pub-garden-1',
+      name: 'Jardín Botánico Campus',
+      category: 'garden',
+      categoryName: 'Jardines',
+    };
+    const buildingPlace = {
+      ...places[2]!,
+      id: 'pub-building-1',
+      name: 'Pabellón Central',
+      category: 'building',
+      categoryName: 'Edificios',
+    };
+    const repository = {
+      list: async () => [readingPlace, gardenPlace, buildingPlace],
+      categories: async () => [
+        { code: 'reading', name: 'Salas de lectura', iconText: 'L' },
+        { code: 'garden', name: 'Jardines', iconText: 'J' },
+        { code: 'building', name: 'Edificios', iconText: 'E' },
+      ],
+    };
+
+    const screen = await render(<CampusScreen repository={repository} />);
+
+    expect(
+      screen.getAllByRole('checkbox').map((item) => item.props.accessibilityLabel),
+    ).toEqual(['Salas de lectura, activa', 'Jardines, activa', 'Edificios, activa']);
+
+    await fireEvent.press(screen.getByTestId('category-filter-garden'));
+    expect(
+      screen.getByTestId('category-filter-garden').props.accessibilityState,
+    ).toEqual({ checked: false });
+    expect(screen.queryByTestId(`mock-map-place-${gardenPlace.id}`)).toBeNull();
+    expect(screen.getByTestId(`mock-map-place-${readingPlace.id}`)).toBeTruthy();
+    expect(screen.getByTestId(`mock-map-place-${buildingPlace.id}`)).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId('reset-category-filters'));
+    expect(screen.getByTestId(`mock-map-place-${gardenPlace.id}`)).toBeTruthy();
+  });
   it('connects search selection to the result list and map marker', async () => {
     const repository: PlacesRepository = { list: async () => places };
     const screen = await render(<CampusScreen repository={repository} />);

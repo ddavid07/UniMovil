@@ -387,14 +387,17 @@ export function DataHealthView({
           </div>
         ) : (
           <div className="audit-table-wrap">
-            <table className="audit-table">
+            <table
+              className="audit-table"
+              aria-label="Registros supervisados de salud y vigencia"
+            >
               <thead>
                 <tr>
-                  <th>Registro</th>
-                  <th>Fuente y método</th>
-                  <th>Últ. actualización / comprobación</th>
-                  <th>Próxima revisión</th>
-                  <th>Estado / certeza</th>
+                  <th scope="col">Registro</th>
+                  <th scope="col">Fuente y método</th>
+                  <th scope="col">Últ. actualización / comprobación</th>
+                  <th scope="col">Próxima revisión</th>
+                  <th scope="col">Estado / certeza</th>
                 </tr>
               </thead>
               <tbody>
@@ -434,7 +437,8 @@ export function DataHealthView({
                       </span>
                       {item.effectiveCertaintyStatus ? (
                         <div className="muted-text">
-                          Certeza efectiva: {item.effectiveCertaintyStatus}
+                          Certeza efectiva:{' '}
+                          {CERTAINTY_STATUS_LABELS[item.effectiveCertaintyStatus]}
                         </div>
                       ) : null}
                       {item.syncErrorMessage ? (

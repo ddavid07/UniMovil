@@ -81,7 +81,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Filtrar categorías y abrir un punto como referencia o destino.
 - Consultar recursos cercanos desde una ubicación elegida; la distancia geográfica aproximada se distingue de la distancia de una ruta.
 - No se infieren operación, disponibilidad, horario, entrada o accesibilidad a partir de una geometría o etiqueta OSM.
-- La gestión de lugares, categorías, accesibilidad y permisos está planificada para Sprint 10, con refinamiento del Product Owner completado; la integración de fuentes se propone para Sprint 11.
+- La gestión editorial de lugares, categorías, accesibilidad, salud de vigencia y permisos se ha implementado en el Sprint 10 (`#86`, `#87`, `#89`); la integración e importación validada de fuentes externas se propone para Sprint 11.
 
 ## 7. Planificación de rutas
 
@@ -119,7 +119,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Consultar puntos de aparcamiento incluidos en el catálogo.
 - Mostrar su ubicación y procedencia.
 - No afirmar disponibilidad de plazas, horario, autorización de acceso, plazas adaptadas ni condiciones de uso sin una fuente confirmada.
-- La administración y actualización de estos datos está planificada para el Sprint 10 y aún no está implementada.
+- La administración de puntos, categorías y metadatos de procedencia forma parte del catálogo persistido del Sprint 10 (`HU-070`, `HU-071`), sin inferir disponibilidad en tiempo real.
 
 ## 10. Bicicletas, patinetes y movilidad personal
 
@@ -129,7 +129,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Consultar recursos para bicicletas o movilidad personal incluidos en el catálogo.
 - Mostrar estados desconocidos cuando no haya confirmación de operación o disponibilidad.
 - No calcular rutas en bicicleta: no existe una red y unos criterios de circulación verificados para ofrecerlas.
-- La administración de accesibilidad y su refinamiento de certeza/vigencia están planificados para el Sprint 10; la integración de fuentes externas se trata en Sprint 11.
+- La administración de accesibilidad y su control de certeza y vigencia (`ADR-0017`, `ADR-0020`) están implementados en el Sprint 10; la integración de fuentes externas se trata en Sprint 11.
 
 ## 11. Accesibilidad y movilidad adaptada
 
@@ -185,11 +185,11 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 ## 16. Área de administración y gestión de contenidos
 
 **Historias relacionadas:** HU-054–059, HU-070–080.
-**Estado:** aplicación administrativa (`apps/admin`) implementada para el corte de gestión de incidencias y avisos (Sprints 8–9).
+**Estado:** aplicación administrativa (`apps/admin`) implementada para gestión de incidencias, avisos, catálogo, accesibilidad, salud de datos y cuentas/roles (Sprints 8–10).
 
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
-- La gestión de lugares, categorías, accesibilidad y permisos está planificada para Sprint 10, pero aún no está implementada.
+- La gestión de lugares, categorías, accesibilidad, salud de datos y cuentas/roles está implementada e integrada en `main` en el Sprint 10 (`#86`, `#87`, `#89`), pendiente de aceptación formal de cierre (`T9`).
 - La importación y supervisión de fuentes y transporte se propone para Sprint 11.
 - Ningún cliente público recibe borradores ni debe poder conceder roles de gestión.
 

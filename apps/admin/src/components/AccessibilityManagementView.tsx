@@ -422,7 +422,8 @@ export function AccessibilityManagementView({
                           : ''
                     }`}
                   >
-                    Certeza efectiva: {item.effectiveCertaintyStatus}
+                    Certeza efectiva:{' '}
+                    {CERTAINTY_STATUS_LABELS[item.effectiveCertaintyStatus]}
                   </span>
                 </div>
                 <div className="muted-text">

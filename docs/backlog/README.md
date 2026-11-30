@@ -14,7 +14,7 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 
 - La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–9 permanecen en las tablas de prioridad con su estado cerrado y evidencia para mantener la trazabilidad.
 - Los números expresan la ordenación del backlog. La prioridad orienta la importancia funcional, pero no reemplaza el orden que mantiene el Product Owner.
-- Los Sprints 8 y 9 están cerrados con aceptación de producto y sus excepciones de validación registradas. El Sprint 10 está decidido y planificado; el Product Owner ha refinado las historias de su alcance. Developers concretan capacidad y descomposición técnica en Sprint Planning. Los Sprints 11–13 siguen como planes propuestos, pendientes de refinamiento y decisión.
+- Los Sprints 8 y 9 están cerrados con aceptación de producto y sus excepciones de validación registradas. El Sprint 10 cuenta con refinamiento del Product Owner e implementación integrada en `main` (`#86`, `#87`, `#89`), pendiente de cierre formal (`T9`). Los Sprints 11–13 siguen como planes propuestos, pendientes de refinamiento y decisión.
 - La columna Puntos usa un guion cuando el repositorio no registra un valor vigente para esa historia. No se heredan valores de un backlog anterior.
 
 ## Estados y evidencia

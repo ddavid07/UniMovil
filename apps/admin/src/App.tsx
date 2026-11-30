@@ -162,8 +162,8 @@ export function App() {
         <div className="admin-brand">
           <h1>UniMovil · Administración</h1>
           <p>
-            Gestión de incidencias, avisos y auditoría (entorno local separado del
-            cliente público)
+            Gestión de incidencias, avisos, catálogo, accesibilidad, salud de datos,
+            cuentas y auditoría (entorno local separado del cliente público)
           </p>
         </div>
 

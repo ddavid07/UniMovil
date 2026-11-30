@@ -18,9 +18,9 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 | 8      | Gestión de incidencias, auditoría y seguimiento propio     | [Plan, verificación y cierre](sprint-08/README.md) |
 | 9      | Avisos oficiales, restricciones y afección a rutas         | [Plan, verificación y cierre](sprint-09/README.md) |
 
-## Sprint planificado
+## Sprint en curso
 
-Sprint 10 está decidido y planificado como el siguiente sprint, centrado en la administración del catálogo de lugares y sus permisos. El refinamiento funcional del Product Owner está registrado en su plan e historias. La planificación operativa de Developers —capacidad, descomposición técnica y Sprint Backlog final— debe completarse antes de iniciar la implementación.
+Sprint 10 cuenta con refinamiento funcional del Product Owner (`#85`), implementación integrada en `main` de API/esquema (`#86`), panel `apps/admin` (`#87`) y consumo público móvil/web (`#89`), y verificación/documentación completadas en rama de cierre (`T7`–`T8`), quedando pendiente únicamente el cierre formal (`T9`: ejecución en CI Docker Supabase, validación nativa Android / excepción iOS, revisión del Product Owner y retrospectiva).
 
 - [Sprint 10 — administración del catálogo y sus permisos](sprint-10/README.md)
 

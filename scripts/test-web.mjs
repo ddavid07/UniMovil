@@ -82,7 +82,8 @@ const routePlaces = JSON.parse(
 const publicCatalog = {
   categories: [
     { code: 'reading', name: 'Salas de lectura', iconText: 'L', displayOrder: 1 },
-    { code: 'building', name: 'Edificios', iconText: 'E', displayOrder: 2 },
+    { code: 'garden', name: 'Jardines', iconText: 'J', displayOrder: 2 },
+    { code: 'building', name: 'Edificios', iconText: 'E', displayOrder: 3 },
   ],
   places: [
     ...routePlaces,
@@ -108,6 +109,18 @@ const publicCatalog = {
       checkedAt,
       isOutdated: false,
       isVerifiedAccessible: false,
+    },
+    {
+      publicId: 'elevator-outdated',
+      placePublicId: 'smoke-library',
+      title: 'Ascensor lateral',
+      affectedScope: 'Planta baja',
+      certaintyStatus: 'confirmed',
+      restrictionSummary: null,
+      sourceName: 'Revisión interna UniMovil',
+      checkedAt: '2026-06-15T09:00:00Z',
+      isOutdated: true,
+      isVerifiedAccessible: true,
     },
   ],
 };
@@ -243,6 +256,14 @@ async function verifyViewport(browser, viewport) {
       .first()
       .click();
     await page.getByRole('checkbox', { name: 'Salas de lectura, activa' }).waitFor();
+    const categoryOrder = await page
+      .getByRole('checkbox')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-label')));
+    assert.deepEqual(categoryOrder, [
+      'Salas de lectura, activa',
+      'Jardines, activa',
+      'Edificios, activa',
+    ]);
     await page
       .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
       .waitFor();
@@ -252,6 +273,13 @@ async function verifyViewport(browser, viewport) {
     await page.getByText('Entrada principal · Afectado').waitFor();
     await page.getByText('Rampa cerrada por obras').waitFor();
     await page.getByText(/Fuente: Inspección del campus/).waitFor();
+    await page.getByRole('heading', { name: 'Ascensor lateral' }).waitFor();
+    await page.getByText('Planta baja · Desconocido').waitFor();
+    assert.equal(
+      await page.getByText('Información antigua · revisión pendiente.').count(),
+      2,
+      'Both the outdated selected place and the outdated accessibility resource should display review warnings.',
+    );
     await checkPageWidth(page, viewport);
     await placeSearch.fill('');
 

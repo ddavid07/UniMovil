@@ -4,7 +4,8 @@ Este directorio reúne la trazabilidad entre requisitos (`HU-XXX` y criterios `H
 
 ## Contenido
 
-- [Matriz de trazabilidad](traceability.md): relación de las 69 historias de usuario (354 criterios) con sus pruebas reales en Jest, API (`tsx --test`), integración con Supabase local, smoke web en Chromium y límites vigentes.
+- [Matriz de trazabilidad](traceability.md): relación de las 69 historias de usuario (354 criterios) con sus pruebas reales en Jest, API (`tsx --test`), administración (`tsx --test`), integración con Supabase local, smoke web en Chromium y límites vigentes.
+- [Resumen de pruebas y guía de demo RTF](testing-and-rtf-demo.md): batería reproducible del monorepo y recorrido paso a paso (`Modo A` y `Modo B`) para Sprints 1–10.
 
 ## Referencias
 

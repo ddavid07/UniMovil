@@ -41,7 +41,7 @@ La verificación integrada requiere el stack local activo, migraciones aplicadas
 npm run test:local-supabase
 ```
 
-El comando crea y elimina cuentas de prueba, ejecuta el API temporalmente y comprueba registro/confirmación, sesión web, recuperación, favoritos, aislamiento, incidencias, bucket privado, roles/transiciones/moderación de gestión, ciclo de vida de avisos, auditoría administrativa y borrado. El API local está en `http://127.0.0.1:3001/api`, la documentación OpenAPI en `/api/docs`, y Supabase Studio y Mailpit se exponen en los puertos que informa el CLI. No se configura un proyecto Supabase remoto.
+El comando crea y elimina cuentas de prueba, ejecuta el API temporalmente y comprueba registro/confirmación, sesión web, recuperación, favoritos, aislamiento, incidencias, bucket privado, roles/transiciones/moderación de gestión, ciclo de vida de avisos, catálogo de categorías y lugares, certeza de accesibilidad, salud de conjuntos, gobierno de cuentas con protección del último administrador, auditoría administrativa y borrado. El API local está en `http://127.0.0.1:3001/api`, la documentación OpenAPI en `/api/docs`, y Supabase Studio y Mailpit se exponen en los puertos que informa el CLI. No se configura un proyecto Supabase remoto.
 
 ## Panel administrativo (`apps/admin`)
 
@@ -54,6 +54,13 @@ npm run admin:build
 ```
 
 En local, el panel se sirve en `http://127.0.0.1:5173`. Para acceder a gestión de catálogo, incidencias, avisos o estado de datos (`manager` o `admin`), o a la consulta de auditoría y administración de cuentas/roles (`admin`), el rol activo debe existir en `unimovil.account_roles` con `account_status = 'active'`; la relación UCM del perfil nunca concede permisos. `npm run db:seed-local` inicializa además las categorías y lugares base de `campus-places.json` junto con los metadatos iniciales en `unimovil.catalog_data_sources`.
+
+### Operación y mantenimiento del catálogo (`Sprint 10`)
+
+- **Borrador, publicación y desactivación (`HU-070`, `HU-071`):** crear o editar una categoría o lugar actualiza la copia de trabajo e incrementa `revision` sin alterar la proyección pública (`published_snapshot`) hasta pulsar **Publicar**. Para retirar una categoría en uso (`409 CATEGORY_IN_USE`), primero reasigna o desactiva con motivo sus lugares activos; tampoco puede publicarse un lugar cuya categoría no esté publicada (`409 CATEGORY_INACTIVE`).
+- **Fuentes y certeza de accesibilidad (`HU-073`):** todo recurso nuevo comienza como `unknown`. Pasar a `confirmed` requiere `evidenceReference` y una fuente revisada distinta de `community_osm` (`OSM_INSUFFICIENT_FOR_CONFIRMED`). El estado `affected` exige resumen y vigencia comprobable (`restrictionExpiresAt`); la revisión de gestión UniMovil no constituye certificación institucional de la UCM.
+- **Vigencia y salud de conjuntos (`HU-075`):** los lugares vencen a los 365 días desde `checkedAt` y los recursos de accesibilidad a los 90 días (o antes si `sourceExpiresAt` / `restrictionExpiresAt` es menor). Al vencer, el lugar conserva visibilidad con advertencia de antigüedad y el atributo de accesibilidad se degrada automáticamente a `unknown` sin inferir que esté disponible ni resuelto. Los errores de sincronización quedan restringidos a **Estado de datos** en `apps/admin`.
+- **Cuentas, roles y último administrador (`HU-076`):** solo `admin` consulta `/admin/accounts` o cambia roles (`user`, `manager`, `admin`) y estados (`active`, `blocked`, `deactivated` con motivo obligatorio y efecto inmediato en `RolesGuard`). El servidor bloquea de forma transaccional retirar o inactivar al último `admin` activo (`409 LAST_ADMIN_PROTECTED`); antes debe promoverse y verificarse otro administrador activo.
 
 ## Cliente público web
 
@@ -73,7 +80,7 @@ npx playwright install chromium
 npm run test:web
 ```
 
-`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium la búsqueda de lugares, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, el enlace de avisos y las ventanas de escritorio (1280 × 800) y estrecha (390 × 844). Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público. Instala Chromium una vez con `npx playwright install chromium`. CI ejecuta la misma prueba de navegador tras exportar la web. No se declara verificada la matriz completa Firefox/Safari/Edge ni la compatibilidad con cada lector de pantalla.
+`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, `/incidents`, `/notices` con marcador y las ventanas de escritorio (1280 × 800) y estrecha (390 × 844). Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público. Instala Chromium una vez con `npx playwright install chromium`. CI ejecuta la misma prueba de navegador tras exportar la web. No se declara verificada la matriz completa Firefox/Safari/Edge ni la compatibilidad con cada lector de pantalla.
 
 La ubicación del navegador es opcional y solo se solicita tras una acción explícita. Si se deniega, la consulta manual sigue disponible. En web se usa el agente normal del navegador para solicitar teselas OSM.
 
