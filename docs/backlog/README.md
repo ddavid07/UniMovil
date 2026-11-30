@@ -12,14 +12,14 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 
 ## Organización y orden
 
-- La primera sección conserva las historias trabajadas en los Sprints 1–7 para mantener su trazabilidad. El trabajo futuro se encuentra en las secciones de prioridad Alta, Media y Baja.
+- La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–9 permanecen en las tablas de prioridad con su estado cerrado y evidencia para mantener la trazabilidad.
 - Los números expresan la ordenación del backlog. La prioridad orienta la importancia funcional, pero no reemplaza el orden que mantiene el Product Owner.
-- Los Sprints 8 y 9 están cerrados con sus incrementos formalizados. El Sprint 10 es el siguiente sprint candidato, y los Sprints 10–13 siguen pendientes de refinamiento y selección. La mención de una historia en un plan futuro no equivale a su selección definitiva.
+- Los Sprints 8 y 9 están cerrados con aceptación de producto y sus excepciones de validación registradas. El Sprint 10 es el siguiente sprint candidato, y los Sprints 10–13 siguen pendientes de refinamiento y selección. La mención de una historia en un plan futuro no equivale a su selección definitiva.
 - La columna Puntos usa un guion cuando el repositorio no registra un valor vigente para esa historia. No se heredan valores de un backlog anterior.
 
 ## Estados y evidencia
 
-- **Implementada y publicada:** el trabajo está incluido en main mediante PR #50; la fila remite al resultado del Sprint que documenta alcance y comprobaciones.
+- **Implementada y publicada:** el trabajo está incluido en `main`; la fila remite al resultado del Sprint que documenta alcance y comprobaciones.
 - **Corte implementado, historia abierta:** hay comportamiento útil publicado, pero queda un criterio, una fuente o una validación pendiente. HU-024 y HU-092 conservan expresamente esta condición.
 - **Propuesta para Sprint N:** trabajo futuro que todavía requiere refinamiento y selección durante la planificación correspondiente.
 - **Fuera del horizonte actual:** no está propuesta para un Sprint; su finalidad, privacidad o fuente de datos necesita resolverse antes de priorizarla.

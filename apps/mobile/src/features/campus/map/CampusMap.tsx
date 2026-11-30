@@ -23,6 +23,7 @@ import {
 import type { WalkingRoute } from '../domain/routing';
 import type { TransitLine, TransitStop } from '../domain/transit';
 import type { PublicIncident } from '@unimovil/contracts';
+import type { LocatedNotice } from '../../notices/domain/notice-location';
 import {
   INCIDENT_CATEGORY_LABELS,
   INCIDENT_STATUS_LABELS,
@@ -57,6 +58,9 @@ interface CampusMapProps {
   onSelectTransitStop?: (stop: TransitStop) => void;
   incidents?: readonly PublicIncident[];
   onSelectIncident?: (publicId: string) => void;
+  notices?: readonly LocatedNotice[];
+  selectedNoticeId?: string | null;
+  onSelectNotice?: (publicId: string) => void;
 }
 
 export function CampusMap({
@@ -74,6 +78,9 @@ export function CampusMap({
   onSelectTransitStop = () => undefined,
   incidents = [],
   onSelectIncident = () => undefined,
+  notices = [],
+  selectedNoticeId = null,
+  onSelectNotice = () => undefined,
 }: CampusMapProps) {
   const camera = useRef<CameraRef>(null);
   const zoom = useRef(14);
@@ -83,6 +90,9 @@ export function CampusMap({
   const selectedPlace = places.find((place) => place.id === selectedId);
   const selectedTransitStop = transitStops.find(
     (stop) => selectedId === `emt-stop-${stop.id}`,
+  );
+  const selectedNotice = notices.find(
+    (locatedNotice) => locatedNotice.notice.publicId === selectedNoticeId,
   );
   const highlightedStep =
     highlightedStepIndex === null ? undefined : route?.steps[highlightedStepIndex];
@@ -159,6 +169,19 @@ export function CampusMap({
       duration: 650,
     });
   }, [mapState, places, selectedId, transitStops]);
+
+  useEffect(() => {
+    if (!selectedNotice || mapState !== 'ready') return;
+    zoom.current = 16;
+    camera.current?.easeTo({
+      center: [
+        selectedNotice.coordinates.longitude,
+        selectedNotice.coordinates.latitude,
+      ],
+      zoom: 16,
+      duration: 650,
+    });
+  }, [mapState, selectedNotice]);
 
   useEffect(() => {
     if (!currentLocation || locationCenterRequest === 0 || mapState !== 'ready') {
@@ -356,6 +379,35 @@ export function CampusMap({
               </View>
             </Marker>
           ))}
+          {notices.map(({ notice, coordinates }) => {
+            const isSelected = notice.publicId === selectedNoticeId;
+            return (
+              <Marker
+                accessibilityLabel={`Aviso: ${notice.title}, zona ${notice.affectedZone}${isSelected ? ', seleccionado' : ''}`}
+                accessibilityRole="button"
+                anchor="center"
+                id={`notice-${notice.publicId}`}
+                key={notice.publicId}
+                lngLat={[coordinates.longitude, coordinates.latitude]}
+                onPress={() => onSelectNotice(notice.publicId)}
+                testID={`notice-marker-${notice.publicId}`}
+              >
+                <View style={styles.noticeMarkerContent}>
+                  <View
+                    style={[
+                      styles.noticeMarker,
+                      isSelected && styles.noticeMarkerSelected,
+                    ]}
+                  >
+                    <Text style={styles.noticeMarkerText}>!</Text>
+                  </View>
+                  {isSelected ? (
+                    <Text style={styles.noticeMarkerTitle}>{notice.title}</Text>
+                  ) : null}
+                </View>
+              </Marker>
+            );
+          })}
           {currentLocation && (
             <Marker
               accessibilityLabel="Tu ubicación aproximada"
@@ -605,6 +657,34 @@ const styles = StyleSheet.create({
     backgroundColor: colors.error,
   },
   incidentMarkerText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  noticeMarker: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+    borderRadius: 16,
+    backgroundColor: '#8A4B08',
+  },
+  noticeMarkerSelected: {
+    backgroundColor: '#5B3105',
+    transform: [{ scale: 1.2 }],
+  },
+  noticeMarkerText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  noticeMarkerTitle: {
+    color: colors.ink,
+    backgroundColor: colors.surface,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 4,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  noticeMarkerContent: {
+    alignItems: 'center',
+    gap: 4,
+  },
   transitMarker: {
     width: 28,
     height: 28,

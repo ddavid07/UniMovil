@@ -81,3 +81,28 @@
   justify-content: center;
   width: 30px;
 }
+
+.notice-marker-icon {
+  background: transparent;
+  border: 0;
+}
+
+.notice-marker {
+  align-items: center;
+  background: #8a4b08;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0005;
+  color: #fff;
+  display: inline-flex;
+  font-size: 17px;
+  font-weight: 900;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+
+.notice-marker-selected {
+  background: #5b3105;
+  transform: scale(1.2);
+}

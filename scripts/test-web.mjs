@@ -76,6 +76,7 @@ const publicNotice = {
   category: 'closure',
   priority: 'high',
   affectedZone: 'Facultad de Informática',
+  coordinates: { latitude: 40.445, longitude: -3.726 },
   startsAt: '2026-11-28T08:00:00Z',
   expiresAt: '2026-12-01T20:00:00Z',
   updatedAt: '2026-11-28T12:00:00Z',
@@ -132,7 +133,14 @@ async function verifyNotices(page) {
     .waitFor();
   await page.getByText(`Fuente: ${publicNotice.sourceName}`, { exact: true }).waitFor();
   await page.getByText(publicNotice.routeImpactNote, { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Volver al listado' }).click();
+  await page.getByRole('button', { name: 'Ver zona en el mapa' }).click();
+  await page.waitForURL((url) => url.pathname === '/');
+  const noticeMarkerTitle = `Aviso: ${publicNotice.title}, zona ${publicNotice.affectedZone}`;
+  const noticeMarker = page.getByTitle(noticeMarkerTitle).filter({ visible: true });
+  await noticeMarker.waitFor();
+  await noticeMarker.click();
+  await page.waitForURL((url) => url.pathname === '/notices');
+  await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
 }
 
 async function verifyViewport(browser, viewport) {

@@ -212,9 +212,9 @@
   - **HU-058.2** Se puede abrir el detalle de cada aviso.
   - **HU-058.3** El aviso muestra su vigencia y zona afectada.
   - **HU-058.4** El usuario puede filtrar por categoría.
-  - **HU-058.5** Los avisos relevantes pueden abrir el mapa o la ruta afectada.
+  - **HU-058.5** Los avisos con un punto cartográfico resuelto pueden abrir el mapa con su marcador seleccionado; si no hay ubicación cartográfica disponible, el detalle lo explica y no ofrece una acción de mapa engañosa.
 - **Reglas y dependencias:** La información debe distinguir avisos oficiales de contenido pendiente de verificación.
-- **Refinamiento Sprint 9 / RTF (30-11-2026):** A igual prioridad (`high > medium > low`), los avisos activos se ordenan por fecha de actualización descendente (`updatedAt`). Los avisos con `placeId` o coordenadas dentro del campus habilitan la acción «Ver en el mapa».
+- **Refinamiento y aceptación Sprint 9 (30-11-2026):** A igual prioridad (`high > medium > low`), los avisos activos se ordenan por fecha de actualización descendente (`updatedAt`). La acción «Ver zona en el mapa» solo está disponible si las coordenadas o el `placeId` resuelven a un punto; abre el mapa centrado en el marcador del aviso. El mapa representa un punto y no una geometría de área. Si no se puede resolver la ubicación, el detalle informa de ello y mantiene el texto de zona.
 
 **Análisis INVEST:**
 
@@ -233,7 +233,7 @@
   - **HU-059.1** El gestor puede modificar un borrador o aviso publicado.
   - **HU-059.2** Puede establecer fecha de inicio y caducidad.
   - **HU-059.3** Puede retirar un aviso antes de su caducidad.
-  - **HU-059.4** Las modificaciones quedan registradas.
+  - **HU-059.4** Las modificaciones quedan registradas en la auditoría administrativa mediante diferencias permitidas; los cambios de texto libre se indican sin almacenar su contenido.
   - **HU-059.5** Un aviso retirado deja de mostrarse como activo, pero conserva trazabilidad administrativa.
 - **Reglas y dependencias:** Solo gestores y administradores pueden gestionar avisos.
 

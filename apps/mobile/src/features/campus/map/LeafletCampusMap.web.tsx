@@ -20,6 +20,7 @@ import { OSM_TILE_URL } from './map-style';
 import type { WalkingRoute } from '../domain/routing';
 import type { TransitLine, TransitStop } from '../domain/transit';
 import type { PublicIncident } from '@unimovil/contracts';
+import type { LocatedNotice } from '../../notices/domain/notice-location';
 import {
   INCIDENT_CATEGORY_LABELS,
   INCIDENT_STATUS_LABELS,
@@ -55,6 +56,9 @@ interface CampusMapProps {
   onSelectTransitStop?: (stop: TransitStop) => void;
   incidents?: readonly PublicIncident[];
   onSelectIncident?: (publicId: string) => void;
+  notices?: readonly LocatedNotice[];
+  selectedNoticeId?: string | null;
+  onSelectNotice?: (publicId: string) => void;
 }
 
 interface MapCameraProps {
@@ -118,6 +122,15 @@ function incidentIcon() {
   });
 }
 
+function noticeIcon(isSelected: boolean) {
+  return divIcon({
+    className: 'notice-marker-icon',
+    html: `<span class="notice-marker${isSelected ? ' notice-marker-selected' : ''}" aria-hidden="true">!</span>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
+  });
+}
+
 export function LeafletCampusMap({
   places,
   selectedId,
@@ -133,6 +146,9 @@ export function LeafletCampusMap({
   onSelectTransitStop = () => undefined,
   incidents = [],
   onSelectIncident = () => undefined,
+  notices = [],
+  selectedNoticeId = null,
+  onSelectNotice = () => undefined,
 }: CampusMapProps) {
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [tileAttempt, setTileAttempt] = useState(0);
@@ -140,8 +156,13 @@ export function LeafletCampusMap({
   const selectedTransitStop = transitStops.find(
     (stop) => selectedId === `emt-stop-${stop.id}`,
   );
+  const selectedNotice = notices.find(
+    ({ notice }) => notice.publicId === selectedNoticeId,
+  );
   const selectedCoordinates =
-    selectedPlace?.coordinates ?? selectedTransitStop?.coordinates;
+    selectedNotice?.coordinates ??
+    selectedPlace?.coordinates ??
+    selectedTransitStop?.coordinates;
   const step =
     highlightedStepIndex === null ? undefined : route?.steps[highlightedStepIndex];
   const outlineStyle = useMemo(
@@ -261,6 +282,24 @@ export function LeafletCampusMap({
             </Tooltip>
           </Marker>
         ))}
+        {notices.map(({ notice, coordinates }) => {
+          const isSelected = notice.publicId === selectedNoticeId;
+          const label = `Aviso: ${notice.title}, zona ${notice.affectedZone}`;
+          return (
+            <Marker
+              alt={`${label}${isSelected ? ', seleccionado' : ''}`}
+              eventHandlers={{ click: () => onSelectNotice(notice.publicId) }}
+              icon={noticeIcon(isSelected)}
+              key={notice.publicId}
+              keyboard
+              position={[coordinates.latitude, coordinates.longitude]}
+              title={label}
+              zIndexOffset={isSelected ? 1200 : 1000}
+            >
+              <Tooltip permanent={isSelected}>{notice.title}</Tooltip>
+            </Marker>
+          );
+        })}
         {currentLocation && (
           <CircleMarker
             center={[currentLocation.latitude, currentLocation.longitude]}

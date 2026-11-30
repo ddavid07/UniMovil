@@ -586,6 +586,27 @@ export class NoticesService {
         );
 
         const changes: Record<string, AuditFieldChange> = {};
+        if (
+          nextTitle !== existing.title ||
+          nextSummary !== existing.summary ||
+          nextBody !== existing.body
+        ) {
+          changes.contentChanged = { before: false, after: true };
+        }
+        if (
+          nextPlaceId !== (existing.placeId ?? null) ||
+          nextTransitLine !== (existing.transitLine ?? null) ||
+          nextCoordinates?.latitude !== existing.coordinates?.latitude ||
+          nextCoordinates?.longitude !== existing.coordinates?.longitude
+        ) {
+          changes.locationChanged = { before: false, after: true };
+        }
+        if (nextSourceReference !== (existing.sourceReference ?? null)) {
+          changes.sourceReferenceChanged = { before: false, after: true };
+        }
+        if (nextRouteImpactNote !== (existing.routeImpactNote ?? null)) {
+          changes.routeImpactChanged = { before: false, after: true };
+        }
         if (nextCategory !== existing.category) {
           changes.category = { before: existing.category, after: nextCategory };
         }
