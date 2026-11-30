@@ -166,6 +166,33 @@ describe('NoticesService lifecycle and public filtering (HU-016, HU-057..059)', 
     await assert.rejects(service.getPublicById('notice-expired'), NotFoundException);
   });
 
+  it('audits notice content, location, source reference, and routing note edits without storing their values', async () => {
+    const { service, auditSuccess } = makeService({
+      txQuery: async (sql) => {
+        if (sql.includes('FOR UPDATE')) return { rows: [makeAdminRow()] };
+        if (sql.startsWith('UPDATE unimovil.notices')) return { rows: [] };
+        return { rows: [makeAdminRow({ revision: 2 })] };
+      },
+    });
+
+    await service.updateNotice(MANAGER_ACTOR, NOTICE_ID, {
+      expectedRevision: 1,
+      title: 'Texto nuevo no almacenado en auditoría',
+      placeId: 'place-new',
+      sourceReference: 'reference-new',
+      routeImpactNote: 'Instrucción privada del cambio',
+    });
+
+    const changes = (auditSuccess[0] as { changes: Record<string, unknown> }).changes;
+    assert.deepEqual(changes.contentChanged, { before: false, after: true });
+    assert.deepEqual(changes.locationChanged, { before: false, after: true });
+    assert.deepEqual(changes.sourceReferenceChanged, { before: false, after: true });
+    assert.deepEqual(changes.routeImpactChanged, { before: false, after: true });
+    assert.equal(JSON.stringify(changes).includes('Texto nuevo'), false);
+    assert.equal(JSON.stringify(changes).includes('reference-new'), false);
+    assert.equal(JSON.stringify(changes).includes('Instrucción privada'), false);
+  });
+
   it('creates a draft notice and records a create_notice audit event', async () => {
     const { service, auditSuccess } = makeService({
       txQuery: async (sql) => {

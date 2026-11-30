@@ -368,7 +368,11 @@ export function RoutePlanner({
           {routeAffectingNotices.length > 0 && (
             <View accessibilityRole="alert" style={styles.noticeAlertCard}>
               <Text accessibilityRole="header" style={styles.noticeAlertTitle}>
-                Aviso de afección a rutas en la zona
+                Avisos del campus que pueden afectar a rutas
+              </Text>
+              <Text style={styles.noticeImpactNote}>
+                No se ha comprobado si la ruta atraviesa estas zonas; el trazado no se
+                modifica automáticamente.
               </Text>
               {routeAffectingNotices.map((notice) => (
                 <View key={notice.publicId} style={styles.noticeItem}>

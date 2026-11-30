@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, router } from 'expo-router';
+import { Link, router, useLocalSearchParams, type Href } from 'expo-router';
 import {
   Alert,
   ActivityIndicator,
@@ -54,6 +54,7 @@ import {
 import type { RouteResult } from './domain/routing';
 import type { PublicIncident, PublicNotice } from '@unimovil/contracts';
 import { API_BASE_URL } from '../account/api-config';
+import { locateActiveNotices } from '../notices/domain/notice-location';
 
 const TRANSIT_PLACES = CAMPUS_TRANSIT.stops.map(transitStopAsPlace);
 
@@ -82,6 +83,10 @@ export function CampusScreen({
   repository = localPlacesRepository,
   locationGateway = expoLocationGateway,
 }: CampusScreenProps) {
+  const { noticeId: rawNoticeId } = useLocalSearchParams<{
+    noticeId?: string | string[];
+  }>();
+  const noticeId = Array.isArray(rawNoticeId) ? rawNoticeId[0] : rawNoticeId;
   const [places, setPlaces] = useState<readonly Place[]>([]);
   const [publicIncidents, setPublicIncidents] = useState<readonly PublicIncident[]>([]);
   const [publicNotices, setPublicNotices] = useState<readonly PublicNotice[]>([]);
@@ -123,6 +128,10 @@ export function CampusScreen({
     const placeIds = new Set(places.map((place) => place.id));
     return [...places, ...TRANSIT_PLACES.filter((place) => !placeIds.has(place.id))];
   }, [places]);
+  const locatedNotices = useMemo(
+    () => locateActiveNotices(publicNotices, routeablePlaces),
+    [publicNotices, routeablePlaces],
+  );
   const index = useMemo(() => createSearchIndex(routeablePlaces), [routeablePlaces]);
   const normalizedQuery = normalizeSearchText(query);
   const matchingPlaces = useMemo(() => {
@@ -417,7 +426,7 @@ export function CampusScreen({
                 <Text style={styles.headerActionText}>Incidencias</Text>
               </Pressable>
             </Link>
-            <Link href="/notices" asChild>
+            <Link href={'/notices' as Href} asChild>
               <Pressable accessibilityRole="button" style={styles.headerAction}>
                 <Text style={styles.headerActionText}>Avisos</Text>
               </Pressable>
@@ -726,6 +735,13 @@ export function CampusScreen({
                 incidents={publicIncidents}
                 onSelectIncident={(publicId) =>
                   router.push(`/incidents?incidentId=${encodeURIComponent(publicId)}`)
+                }
+                notices={locatedNotices}
+                selectedNoticeId={noticeId ?? null}
+                onSelectNotice={(publicId) =>
+                  router.push(
+                    `/notices?noticeId=${encodeURIComponent(publicId)}` as Href,
+                  )
                 }
                 route={routeResult?.status === 'found' ? routeResult.route : null}
                 highlightedStepIndex={selectedStepIndex}

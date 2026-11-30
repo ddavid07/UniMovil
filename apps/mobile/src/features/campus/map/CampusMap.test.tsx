@@ -3,6 +3,7 @@ import type { HeaderOptions, MapProps } from '@maplibre/maplibre-react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { CampusMap } from './CampusMap';
 import type { Place } from '../domain/places';
+import type { PublicNotice } from '@unimovil/contracts';
 import {
   CAMPUS_MAP_STYLE,
   OSM_TILE_HEADER_ID,
@@ -12,7 +13,8 @@ import {
 
 jest.mock('@maplibre/maplibre-react-native', () => {
   const React = jest.requireActual<typeof import('react')>('react');
-  const { View } = jest.requireActual<typeof import('react-native')>('react-native');
+  const { Pressable, View } =
+    jest.requireActual<typeof import('react-native')>('react-native');
 
   return {
     Camera: () => null,
@@ -22,8 +24,15 @@ jest.mock('@maplibre/maplibre-react-native', () => {
     Map: jest.fn(({ children, testID }: { children?: ReactNode; testID?: string }) =>
       React.createElement(View, { testID }, children),
     ),
-    Marker: ({ children, testID }: { children?: ReactNode; testID?: string }) =>
-      React.createElement(View, { testID }, children),
+    Marker: ({
+      children,
+      onPress,
+      testID,
+    }: {
+      children?: ReactNode;
+      onPress?: () => void;
+      testID?: string;
+    }) => React.createElement(Pressable, { onPress, testID }, children),
     TransformRequestManager: {
       addHeader: jest.fn(),
       removeHeader: jest.fn(),
@@ -116,6 +125,40 @@ describe('campus map integration', () => {
     expect(screen.getByTestId('current-location-marker')).toBeTruthy();
     expect(screen.getByText('S')).toBeTruthy();
     expect(screen.getByText('Tu ubicación')).toBeTruthy();
+  });
+
+  it('shows a distinct accessible notice marker and opens its public detail', async () => {
+    const notice: PublicNotice = {
+      publicId: 'notice-campus',
+      title: 'Acceso cerrado',
+      summary: 'Cierre temporal.',
+      body: 'Usa el acceso alternativo.',
+      category: 'closure',
+      priority: 'high',
+      affectedZone: 'Campus',
+      startsAt: '2026-11-30T08:00:00.000Z',
+      expiresAt: null,
+      updatedAt: '2026-11-30T09:00:00.000Z',
+      sourceName: 'UCM',
+      isRestriction: true,
+      affectsRouting: true,
+    };
+    const onSelectNotice = jest.fn();
+    const screen = await render(
+      <CampusMap
+        notices={[{ notice, coordinates: { latitude: 40.445, longitude: -3.726 } }]}
+        onSelect={jest.fn()}
+        onSelectNotice={onSelectNotice}
+        places={[]}
+        selectedId={null}
+        selectedNoticeId={notice.publicId}
+      />,
+    );
+
+    expect(screen.getByTestId('notice-marker-notice-campus')).toBeTruthy();
+    expect(screen.getByText(notice.title)).toBeTruthy();
+    fireEvent.press(screen.getByTestId('notice-marker-notice-campus'));
+    expect(onSelectNotice).toHaveBeenCalledWith(notice.publicId);
   });
 
   it('offers a reset action when category filters leave no places visible', async () => {

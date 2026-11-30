@@ -111,7 +111,12 @@ describe('RoutePlanner', () => {
       />,
     );
 
-    expect(view.getByText('Aviso de afección a rutas en la zona')).toBeTruthy();
+    expect(view.getByText('Avisos del campus que pueden afectar a rutas')).toBeTruthy();
+    expect(
+      view.getByText(
+        'No se ha comprobado si la ruta atraviesa estas zonas; el trazado no se modifica automáticamente.',
+      ),
+    ).toBeTruthy();
     expect(view.getByText('Corte peatonal por obras en acceso norte')).toBeTruthy();
     expect(
       view.getByText('Paso cortado: desvío señalizado por la puerta sur.'),
@@ -160,6 +165,6 @@ describe('RoutePlanner', () => {
       />,
     );
 
-    expect(view.queryByText('Aviso de afección a rutas en la zona')).toBeNull();
+    expect(view.queryByText('Avisos del campus que pueden afectar a rutas')).toBeNull();
   });
 });

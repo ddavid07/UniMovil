@@ -30,6 +30,10 @@ const ALLOWED_CHANGE_FIELDS = new Set([
   'sourceName',
   'isRestriction',
   'affectsRouting',
+  'contentChanged',
+  'locationChanged',
+  'sourceReferenceChanged',
+  'routeImpactChanged',
 ]);
 
 export interface RecordAuditEventInput {

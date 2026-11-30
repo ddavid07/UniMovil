@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   noticeCategories,
   type NoticeCategory,
@@ -20,6 +21,9 @@ import {
 } from './domain/notices-client';
 import { noticesCopy, noticeCategoryLabels, noticePriorityLabels } from './labels';
 import { API_BASE_URL } from '../account/api-config';
+import { localPlacesRepository } from '../campus/data/repository';
+import { resolveNoticeCoordinates } from './domain/notice-location';
+import type { Place } from '../campus/domain/places';
 
 export interface NoticesScreenProps {
   initialNotices?: readonly PublicNotice[];
@@ -31,9 +35,14 @@ export function NoticesScreen({
   apiBaseUrl = API_BASE_URL,
 }: NoticesScreenProps) {
   const router = useRouter();
+  const { noticeId: rawNoticeId } = useLocalSearchParams<{
+    noticeId?: string | string[];
+  }>();
+  const noticeId = Array.isArray(rawNoticeId) ? rawNoticeId[0] : rawNoticeId;
   const [notices, setNotices] = useState<PublicNotice[]>(() =>
     initialNotices ? prepareActiveNotices(initialNotices) : [],
   );
+  const [campusPlaces, setCampusPlaces] = useState<readonly Place[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<NoticeCategory | 'all'>(
     'all',
   );
@@ -64,6 +73,25 @@ export function NoticesScreen({
     }
   }, [initialNotices, loadNotices]);
 
+  useEffect(() => {
+    let isCurrent = true;
+    void localPlacesRepository
+      .list()
+      .then((places) => {
+        if (isCurrent) setCampusPlaces(places);
+      })
+      .catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!noticeId) return;
+    const requestedNotice = notices.find((notice) => notice.publicId === noticeId);
+    if (requestedNotice) setSelectedNotice(requestedNotice);
+  }, [noticeId, notices]);
+
   const visibleNotices = useMemo(
     () =>
       prepareActiveNotices(
@@ -74,11 +102,7 @@ export function NoticesScreen({
   );
 
   const openNoticeInMap = (notice: PublicNotice) => {
-    if (notice.placeId) {
-      router.push({ pathname: '/', params: { placeId: notice.placeId } });
-      return;
-    }
-    router.push('/');
+    router.push({ pathname: '/', params: { noticeId: notice.publicId } });
   };
 
   return (
@@ -90,7 +114,7 @@ export function NoticesScreen({
 
       {lastUpdatedAt ? (
         <Text style={styles.updatedAt} accessibilityLiveRegion="polite">
-          Última actualización:{' '}
+          Consulta del servidor:{' '}
           {new Date(lastUpdatedAt).toLocaleString('es-ES', {
             dateStyle: 'short',
             timeStyle: 'short',
@@ -164,7 +188,10 @@ export function NoticesScreen({
           </Pressable>
         </View>
       ) : selectedNotice ? (
-        <View style={styles.detailCard} accessibilityRole="region">
+        <View
+          style={styles.detailCard}
+          accessibilityRole={Platform.OS === 'web' ? 'region' : undefined}
+        >
           <Pressable
             accessibilityRole="button"
             onPress={() => setSelectedNotice(null)}
@@ -186,6 +213,13 @@ export function NoticesScreen({
             Vigencia:{' '}
             {formatNoticeValidity(selectedNotice.startsAt, selectedNotice.expiresAt)}
           </Text>
+          <Text style={styles.metaText}>
+            Actualizado:{' '}
+            {new Date(selectedNotice.updatedAt).toLocaleString('es-ES', {
+              dateStyle: 'short',
+              timeStyle: 'short',
+            })}
+          </Text>
           <Text style={styles.metaText}>Fuente: {selectedNotice.sourceName}</Text>
           <Text style={styles.bodyText}>{selectedNotice.body}</Text>
           <Text style={styles.routingNote}>
@@ -194,13 +228,19 @@ export function NoticesScreen({
               : noticesCopy.routingNotAffected}
           </Text>
 
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => openNoticeInMap(selectedNotice)}
-            style={styles.primaryButton}
-          >
-            <Text style={styles.primaryButtonText}>{noticesCopy.openMap}</Text>
-          </Pressable>
+          {resolveNoticeCoordinates(selectedNotice, campusPlaces) ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => openNoticeInMap(selectedNotice)}
+              style={styles.primaryButton}
+            >
+              <Text style={styles.primaryButtonText}>{noticesCopy.openMap}</Text>
+            </Pressable>
+          ) : (
+            <Text style={styles.metaText}>
+              La ubicación de este aviso no está disponible en el mapa.
+            </Text>
+          )}
         </View>
       ) : visibleNotices.length === 0 ? (
         <View style={styles.stateBox}>
