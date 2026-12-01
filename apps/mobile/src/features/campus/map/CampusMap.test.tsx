@@ -18,8 +18,8 @@ jest.mock('@maplibre/maplibre-react-native', () => {
 
   return {
     Camera: () => null,
-    GeoJSONSource: ({ children }: { children?: ReactNode }) =>
-      React.createElement(View, null, children),
+    GeoJSONSource: ({ id, children }: { id?: string; children?: ReactNode }) =>
+      React.createElement(View, { testID: id ? `geojson-${id}` : undefined }, children),
     Layer: () => null,
     Map: jest.fn(({ children, testID }: { children?: ReactNode; testID?: string }) =>
       React.createElement(View, { testID }, children),
@@ -178,5 +178,94 @@ describe('campus map integration', () => {
     ).toBeTruthy();
     await fireEvent.press(screen.getByText('Restablecer categorías'));
     expect(onResetFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders transit walk legs and ride segment layers when transitRoute is provided', async () => {
+    const sampleTransitRoute = {
+      lineId: 'line-u',
+      lineReference: 'U',
+      lineColor: '#0178BC',
+      headsign: 'Paraninfo',
+      originStop: {
+        id: '2415',
+        name: 'Juan Herrera',
+        reference: '2415',
+        coordinates: { latitude: 40.4384, longitude: -3.7319 },
+        url: 'https://www.emtmadrid.es',
+      },
+      destinationStop: {
+        id: '1693',
+        name: 'Paraninfo - Matemáticas',
+        reference: '1693',
+        coordinates: { latitude: 40.45, longitude: -3.7274 },
+        url: 'https://www.emtmadrid.es',
+      },
+      walkingToStop: {
+        coordinates: [
+          { latitude: 40.4392, longitude: -3.7335 },
+          { latitude: 40.4384, longitude: -3.7319 },
+        ],
+        steps: [],
+        wayIds: [],
+        distanceMeters: 200,
+        durationMinutes: 3,
+        originSnapDistanceMeters: 5,
+        destinationSnapDistanceMeters: 5,
+        sourceCheckedAt: '2026-11-25',
+      },
+      walkingFromStop: {
+        coordinates: [
+          { latitude: 40.45, longitude: -3.7274 },
+          { latitude: 40.4504, longitude: -3.7254 },
+        ],
+        steps: [],
+        wayIds: [],
+        distanceMeters: 220,
+        durationMinutes: 3,
+        originSnapDistanceMeters: 5,
+        destinationSnapDistanceMeters: 5,
+        sourceCheckedAt: '2026-11-25',
+      },
+      rideSegments: [
+        [
+          { latitude: 40.4384, longitude: -3.7319 },
+          { latitude: 40.45, longitude: -3.7274 },
+        ],
+      ],
+      walkingToStopDistanceMeters: 200,
+      walkingFromStopDistanceMeters: 220,
+      walkingDistanceMeters: 420,
+      transitDistanceMeters: 1500,
+      totalDistanceMeters: 1920,
+      waitMinutes: 5,
+      rideMinutes: 8,
+      durationMinutes: 19,
+      departureTime: '11:00',
+      arrivalTime: '11:08',
+      transfers: 0 as const,
+      sourceCheckedAt: '2026-11-25',
+    };
+
+    const withTransit = await render(
+      <CampusMap
+        onSelect={jest.fn()}
+        places={[]}
+        selectedId={null}
+        transitRoute={sampleTransitRoute}
+      />,
+    );
+    expect(withTransit.getByTestId('geojson-transit-walk-legs')).toBeTruthy();
+    expect(withTransit.getByTestId('geojson-transit-ride-segment')).toBeTruthy();
+
+    const withoutTransit = await render(
+      <CampusMap
+        onSelect={jest.fn()}
+        places={[]}
+        selectedId={null}
+        transitRoute={null}
+      />,
+    );
+    expect(withoutTransit.queryByTestId('geojson-transit-walk-legs')).toBeNull();
+    expect(withoutTransit.queryByTestId('geojson-transit-ride-segment')).toBeNull();
   });
 });

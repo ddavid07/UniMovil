@@ -89,4 +89,18 @@ describe('place search component', () => {
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(queryByText('No encontramos ese lugar')).toBeNull();
   });
+
+  it('disables browser spellcheck and autocorrect on the search input', async () => {
+    const { getByTestId } = await render(
+      <StatefulPlaceSearch
+        onClear={jest.fn()}
+        onQueryChange={jest.fn()}
+        onSelect={jest.fn()}
+      />,
+    );
+
+    const input = getByTestId('place-search-input');
+    expect(input.props.spellCheck).toBe(false);
+    expect(input.props.autoCorrect).toBe(false);
+  });
 });

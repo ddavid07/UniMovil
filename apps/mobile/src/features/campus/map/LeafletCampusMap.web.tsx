@@ -9,6 +9,7 @@ import {
   TileLayer,
   Tooltip,
   useMap,
+  ZoomControl,
 } from 'react-leaflet';
 import { divIcon, latLngBounds } from 'leaflet';
 import type { FeatureCollection, Polygon } from 'geojson';
@@ -18,7 +19,7 @@ import { CAMPUS_BOUNDARY, CAMPUS_VIEW_BOUNDS } from '../data/campus-boundary';
 import { colors } from '../../../shared/theme';
 import { OSM_TILE_URL } from './map-style';
 import type { WalkingRoute } from '../domain/routing';
-import type { TransitLine, TransitStop } from '../domain/transit';
+import type { TransitLine, TransitRoute, TransitStop } from '../domain/transit';
 import type { PublicIncident } from '@unimovil/contracts';
 import type { LocatedNotice } from '../../notices/domain/notice-location';
 import {
@@ -52,6 +53,7 @@ interface CampusMapProps {
   route?: WalkingRoute | null;
   highlightedStepIndex?: number | null;
   selectedTransitLine?: TransitLine | null;
+  transitRoute?: TransitRoute | null;
   transitStops?: readonly TransitStop[];
   onSelectTransitStop?: (stop: TransitStop) => void;
   incidents?: readonly PublicIncident[];
@@ -144,6 +146,7 @@ export function LeafletCampusMap({
   route = null,
   highlightedStepIndex = null,
   selectedTransitLine = null,
+  transitRoute = null,
   transitStops = [],
   onSelectTransitStop = () => undefined,
   incidents = [],
@@ -201,8 +204,9 @@ export function LeafletCampusMap({
         minZoom={12}
         scrollWheelZoom
         whenReady={() => setMapState('ready')}
-        zoomControl
+        zoomControl={false}
       >
+        <ZoomControl position="bottomright" />
         <MapReady onReady={() => setMapState('ready')} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
@@ -235,6 +239,45 @@ export function LeafletCampusMap({
             )}
           </Marker>
         ))}
+        {transitRoute && (
+          <>
+            <Polyline
+              positions={transitRoute.walkingToStop.coordinates.map((point) => [
+                point.latitude,
+                point.longitude,
+              ])}
+              pathOptions={{
+                color: colors.muted,
+                weight: 4,
+                opacity: 0.9,
+                dashArray: '6, 8',
+              }}
+            />
+            {transitRoute.rideSegments.map((segment, index) => (
+              <Polyline
+                key={`${transitRoute.lineId}-ride-${index}`}
+                positions={segment.map((point) => [point.latitude, point.longitude])}
+                pathOptions={{
+                  color: transitRoute.lineColor || colors.googleBlue,
+                  weight: 6,
+                  opacity: 0.95,
+                }}
+              />
+            ))}
+            <Polyline
+              positions={transitRoute.walkingFromStop.coordinates.map((point) => [
+                point.latitude,
+                point.longitude,
+              ])}
+              pathOptions={{
+                color: colors.muted,
+                weight: 4,
+                opacity: 0.9,
+                dashArray: '6, 8',
+              }}
+            />
+          </>
+        )}
         {selectedTransitLine?.patterns.flatMap((pattern) =>
           pattern.shapes.map((shape, index) => (
             <Polyline
@@ -248,26 +291,42 @@ export function LeafletCampusMap({
             />
           )),
         )}
-        {transitStops.map((stop) => (
-          <Marker
-            alt={`${stop.name}, parada de autobús`}
-            eventHandlers={{ click: () => onSelectTransitStop(stop) }}
-            icon={divIcon({
-              className: `transit-stop-icon${stop.id === selectedTransitStop?.id ? ' transit-stop-icon-selected' : ''}`,
-              html: '<span class="transit-stop-marker" aria-hidden="true">B</span>',
-              iconSize: [28, 28],
-              iconAnchor: [14, 14],
-            })}
-            key={stop.id}
-            keyboard
-            position={[stop.coordinates.latitude, stop.coordinates.longitude]}
-            title={`${stop.name}, parada de autobús`}
-          >
-            <Tooltip direction="top" permanent={stop.id === selectedTransitStop?.id}>
-              {stop.name}
-            </Tooltip>
-          </Marker>
-        ))}
+        {transitStops.map((stop) => {
+          const isBoardingStop = transitRoute?.originStop.id === stop.id;
+          const isAlightingStop = transitRoute?.destinationStop.id === stop.id;
+          const tooltipLabel = isBoardingStop
+            ? `Subida · ${stop.name}`
+            : isAlightingStop
+              ? `Bajada · ${stop.name}`
+              : stop.name;
+          return (
+            <Marker
+              alt={`${stop.name}, parada de autobús`}
+              eventHandlers={{ click: () => onSelectTransitStop(stop) }}
+              icon={divIcon({
+                className: `transit-stop-icon${stop.id === selectedTransitStop?.id || isBoardingStop || isAlightingStop ? ' transit-stop-icon-selected' : ''}`,
+                html: '<span class="transit-stop-marker" aria-hidden="true">B</span>',
+                iconSize: [28, 28],
+                iconAnchor: [14, 14],
+              })}
+              key={stop.id}
+              keyboard
+              position={[stop.coordinates.latitude, stop.coordinates.longitude]}
+              title={`${stop.name}, parada de autobús`}
+            >
+              <Tooltip
+                direction="top"
+                permanent={
+                  stop.id === selectedTransitStop?.id ||
+                  isBoardingStop ||
+                  isAlightingStop
+                }
+              >
+                {tooltipLabel}
+              </Tooltip>
+            </Marker>
+          );
+        })}
         {incidents.map((incident) => (
           <Marker
             alt={`Incidencia pública: ${INCIDENT_CATEGORY_LABELS[incident.category]}, ${INCIDENT_STATUS_LABELS[incident.status]}`}
@@ -307,7 +366,7 @@ export function LeafletCampusMap({
             center={[currentLocation.latitude, currentLocation.longitude]}
             pathOptions={{
               color: '#FFFFFF',
-              fillColor: '#1769AA',
+              fillColor: colors.googleBlue,
               fillOpacity: 1,
               weight: 3,
             }}
@@ -322,7 +381,7 @@ export function LeafletCampusMap({
               point.latitude,
               point.longitude,
             ])}
-            pathOptions={{ color: colors.universityRed, weight: 5, opacity: 0.85 }}
+            pathOptions={{ color: colors.googleBlue, weight: 6, opacity: 0.9 }}
           />
         )}
         {step && (
@@ -331,7 +390,7 @@ export function LeafletCampusMap({
               point.latitude,
               point.longitude,
             ])}
-            pathOptions={{ color: '#173D8F', weight: 8, opacity: 0.95 }}
+            pathOptions={{ color: colors.googleBlueDark, weight: 8, opacity: 0.98 }}
           />
         )}
         <MapCamera
@@ -383,7 +442,7 @@ export function LeafletCampusMap({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, minHeight: 280, overflow: 'hidden', borderRadius: 18 },
+  container: { flex: 1, minHeight: 260, overflow: 'hidden' },
   loadingOverlay: {
     position: 'absolute',
     top: 12,

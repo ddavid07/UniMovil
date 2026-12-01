@@ -167,4 +167,66 @@ describe('RoutePlanner', () => {
 
     expect(view.queryByText('Avisos del campus que pueden afectar a rutas')).toBeNull();
   });
+
+  it('emits transit route updates, disables spellcheck, and clears interval on unmount', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+    try {
+      jest.setSystemTime(new Date('2026-11-25T05:30:00.000Z'));
+      const line = CAMPUS_TRANSIT.lines.find((candidate) =>
+        candidate.patterns.some((item) => item.stopIds.length > 1),
+      )!;
+      const pattern = line.patterns.find((item) => item.stopIds.length > 1)!;
+      const origin = transitStopAsPlace(
+        CAMPUS_TRANSIT.stops.find((stop) => stop.id === pattern.stopIds[0])!,
+      );
+      const destination = transitStopAsPlace(
+        CAMPUS_TRANSIT.stops.find(
+          (stop) => stop.id === pattern.stopIds[pattern.stopIds.length - 1],
+        )!,
+      );
+      const onTransitRouteChange = jest.fn();
+      const clearIntervalSpy = jest.spyOn(globalThis, 'clearInterval');
+
+      const view = await render(
+        <RoutePlanner
+          currentLocation={null}
+          destinationId={destination.id}
+          expandRequest={1}
+          mapSelectionTarget={null}
+          onDestinationChange={jest.fn()}
+          onOriginChange={jest.fn()}
+          onPickOnMap={jest.fn()}
+          onRouteChange={jest.fn()}
+          onSelectStep={jest.fn()}
+          onSelectTransitLine={jest.fn()}
+          onTransitRouteChange={onTransitRouteChange}
+          onUseCurrentLocation={jest.fn()}
+          originId={origin.id}
+          originUsesCurrentLocation={false}
+          places={[origin, destination]}
+          selectedStepIndex={null}
+        />,
+      );
+
+      expect(view.getByLabelText('Origen de la ruta').props.spellCheck).toBe(false);
+      expect(view.getByLabelText('Destino de la ruta').props.spellCheck).toBe(false);
+
+      await fireEvent.press(view.getByText('Autobús'));
+      const lastTransitCall =
+        onTransitRouteChange.mock.calls[
+          onTransitRouteChange.mock.calls.length - 1
+        ]?.[0];
+      expect(lastTransitCall).not.toBeNull();
+      expect(lastTransitCall.rideSegments.length).toBeGreaterThan(0);
+
+      await fireEvent.press(view.getByText('A pie'));
+      expect(onTransitRouteChange).toHaveBeenLastCalledWith(null);
+
+      await view.unmount();
+      expect(clearIntervalSpy).toHaveBeenCalled();
+      clearIntervalSpy.mockRestore();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
 });

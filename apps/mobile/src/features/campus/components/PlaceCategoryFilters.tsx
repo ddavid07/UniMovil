@@ -25,30 +25,6 @@ export function PlaceCategoryFilters({
 
   return (
     <View style={styles.container}>
-      <View style={styles.headingRow}>
-        <View style={styles.headingCopy}>
-          <Text accessibilityRole="header" style={styles.heading}>
-            Categorías del mapa
-          </Text>
-          <Text style={styles.description}>La letra identifica el tipo de lugar.</Text>
-        </View>
-        <Pressable
-          accessibilityLabel="Restablecer todas las categorías"
-          accessibilityRole="button"
-          accessibilityState={{ disabled: allCategoriesActive }}
-          disabled={allCategoriesActive}
-          onPress={onReset}
-          style={({ pressed }) => [
-            styles.resetButton,
-            allCategoriesActive && styles.resetDisabled,
-            pressed && styles.pressed,
-          ]}
-          testID="reset-category-filters"
-        >
-          <Text style={styles.resetText}>Restablecer</Text>
-        </Pressable>
-      </View>
-
       <ScrollView
         contentContainerStyle={styles.filters}
         horizontal
@@ -85,6 +61,26 @@ export function PlaceCategoryFilters({
             </Pressable>
           );
         })}
+
+        <Pressable
+          accessibilityLabel="Restablecer todas las categorías"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: allCategoriesActive }}
+          disabled={allCategoriesActive}
+          onPress={onReset}
+          style={({ pressed }) => [
+            styles.resetButton,
+            allCategoriesActive && styles.resetDisabled,
+            pressed && styles.pressed,
+          ]}
+          testID="reset-category-filters"
+        >
+          <Text
+            style={[styles.resetText, allCategoriesActive && styles.resetTextDisabled]}
+          >
+            Restablecer
+          </Text>
+        </Pressable>
       </ScrollView>
     </View>
   );
@@ -92,90 +88,90 @@ export function PlaceCategoryFilters({
 
 const styles = StyleSheet.create({
   container: {
-    gap: 6,
-  },
-  headingRow: {
-    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  headingCopy: {
-    gap: 1,
-  },
-  heading: {
-    color: colors.ink,
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  description: {
-    color: colors.muted,
-    fontSize: 11,
   },
   resetButton: {
-    minHeight: 40,
+    minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 11,
-    backgroundColor: '#F2E3E7',
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    elevation: 2,
+    shadowColor: '#000000',
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
   },
   resetDisabled: {
     opacity: 0.55,
   },
   resetText: {
-    color: colors.universityRedDark,
+    color: colors.googleBlue,
     fontSize: 12,
     fontWeight: '700',
   },
+  resetTextDisabled: {
+    color: colors.muted,
+  },
   filters: {
-    gap: 7,
-    paddingRight: 4,
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 2,
+    paddingVertical: 2,
   },
   filter: {
-    minHeight: 44,
+    minHeight: 36,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 9,
+    paddingLeft: 7,
+    paddingRight: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 13,
+    borderRadius: 999,
     backgroundColor: colors.surface,
+    elevation: 2,
+    shadowColor: '#000000',
+    shadowOpacity: 0.14,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 1 },
   },
   filterActive: {
-    borderColor: colors.universityRed,
-    backgroundColor: '#FFF7F8',
+    borderColor: '#D2E3FC',
+    backgroundColor: colors.googleBlueSoft,
   },
   symbol: {
-    width: 23,
-    height: 23,
+    width: 22,
+    height: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: '#E9EEF1',
+    borderRadius: 11,
+    backgroundColor: '#E8EAED',
   },
   symbolActive: {
-    backgroundColor: colors.universityRed,
+    backgroundColor: colors.googleBlue,
   },
   symbolText: {
-    color: colors.ink,
+    color: colors.muted,
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   symbolTextActive: {
     color: colors.surface,
   },
   filterText: {
-    color: colors.ink,
-    fontSize: 12,
+    color: colors.muted,
+    fontSize: 13,
     fontWeight: '500',
   },
   filterTextActive: {
-    color: colors.universityRedDark,
-    fontWeight: '700',
+    color: colors.googleBlueDark,
+    fontWeight: '600',
   },
   pressed: {
-    opacity: 0.78,
+    opacity: 0.82,
   },
 });

@@ -47,7 +47,9 @@ jest.mock('./map/CampusMap', () => {
       selectedId,
       currentLocation,
       selectedTransitLine,
+      transitRoute,
       transitStops,
+      route,
       onSelectTransitStop,
       notices,
       selectedNoticeId,
@@ -58,7 +60,9 @@ jest.mock('./map/CampusMap', () => {
       selectedId: string | null;
       currentLocation?: { latitude: number; longitude: number } | null;
       selectedTransitLine?: TransitLine | null;
+      transitRoute?: { lineId: string } | null;
       transitStops?: readonly TransitStop[];
+      route?: unknown;
       onSelectTransitStop?: (stop: TransitStop) => void;
       notices?: readonly {
         notice: { publicId: string; title: string };
@@ -78,6 +82,12 @@ jest.mock('./map/CampusMap', () => {
           { testID: 'selected-transit-line' },
           selectedTransitLine?.id ?? '',
         ),
+        createElement(
+          Text,
+          { testID: 'active-transit-route' },
+          transitRoute?.lineId ?? '',
+        ),
+        createElement(Text, { testID: 'active-walking-route' }, route ? 'present' : ''),
         createElement(
           Text,
           { testID: 'current-location-marker' },
@@ -579,6 +589,49 @@ describe('campus screen', () => {
       expect(screen.queryByTestId('mock-map-notice-notice-expiring-map')).toBeNull();
     } finally {
       addListenerSpy.mockRestore();
+      jest.useRealTimers();
+    }
+  });
+
+  it('isolates bus route stops without leaking walking or full-line state and unmounts cleanly', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+    try {
+      jest.setSystemTime(new Date('2026-12-01T09:52:00.000Z'));
+      const repository: PlacesRepository = { list: async () => places };
+      const screen = await render(<CampusScreen repository={repository} />);
+
+      await fireEvent.press(screen.getByText('Planificar ruta'));
+      await fireEvent.changeText(
+        screen.getByLabelText('Origen de la ruta'),
+        'Parking de la Facultad de Bellas Artes',
+      );
+      const originMatches = screen.getAllByText(
+        'Parking de la Facultad de Bellas Artes',
+      );
+      await fireEvent.press(originMatches[originMatches.length - 1]!);
+      await fireEvent.changeText(
+        screen.getByLabelText('Destino de la ruta'),
+        'bicicum',
+      );
+      const destinationMatches = screen.getAllByText('bicicum');
+      await fireEvent.press(destinationMatches[destinationMatches.length - 1]!);
+
+      expect(screen.getByTestId('active-walking-route').props.children).toBe('present');
+      expect(screen.getByTestId('active-transit-route').props.children).toBe('');
+
+      await fireEvent.press(screen.getByText('Autobús'));
+      expect(screen.getByTestId('active-transit-route').props.children).toBeTruthy();
+      expect(screen.getByTestId('active-walking-route').props.children).toBe('');
+      expect(screen.getByTestId('selected-transit-line').props.children).toBe('');
+      expect(screen.getAllByTestId(/^mock-transit-stop-/).length).toBe(2);
+
+      await fireEvent.press(screen.getByText('A pie'));
+      expect(screen.getByTestId('active-transit-route').props.children).toBe('');
+      expect(screen.getByTestId('active-walking-route').props.children).toBe('present');
+      expect(screen.queryAllByTestId(/^mock-transit-stop-/)).toHaveLength(0);
+
+      await screen.unmount();
+    } finally {
       jest.useRealTimers();
     }
   });

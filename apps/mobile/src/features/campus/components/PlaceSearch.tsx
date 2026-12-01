@@ -49,6 +49,7 @@ export function PlaceSearch({
           autoCapitalize="none"
           autoCorrect={false}
           clearButtonMode="never"
+          spellCheck={false}
           onChangeText={(value) => {
             setShowSuggestions(true);
             onQueryChange(value);
@@ -129,77 +130,84 @@ export function PlaceSearch({
 const styles = StyleSheet.create({
   container: {
     position: 'relative',
-    zIndex: 5,
+    zIndex: 40,
   },
   searchField: {
-    minHeight: 58,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 28,
     backgroundColor: colors.surface,
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
   searchIcon: {
-    color: colors.universityRed,
-    fontSize: 28,
-    lineHeight: 30,
+    color: colors.googleBlue,
+    fontSize: 22,
+    lineHeight: 24,
   },
   input: {
     flex: 1,
-    minHeight: 54,
+    minHeight: 44,
     color: colors.ink,
     fontSize: 15,
   },
   clearButton: {
-    minWidth: 36,
-    minHeight: 44,
+    minWidth: 32,
+    minHeight: 32,
+    borderRadius: 16,
+    backgroundColor: colors.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
   clearText: {
     color: colors.muted,
-    fontSize: 28,
-    lineHeight: 32,
+    fontSize: 22,
+    lineHeight: 24,
   },
   suggestions: {
     position: 'absolute',
-    top: 66,
+    top: 56,
     left: 0,
     right: 0,
     maxHeight: 288,
-    paddingVertical: 4,
+    paddingVertical: 6,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 20,
     backgroundColor: colors.surface,
-    elevation: 8,
+    elevation: 10,
     shadowColor: '#000000',
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
   suggestion: {
-    minHeight: 54,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairline,
   },
   pressed: {
-    backgroundColor: '#F7ECEF',
+    backgroundColor: colors.googleBlueSoft,
   },
   suggestionCopy: {
     flex: 1,
-    gap: 3,
+    gap: 2,
   },
   suggestionName: {
     color: colors.ink,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
   },
   suggestionCategory: {
@@ -207,18 +215,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   arrow: {
-    color: colors.universityRed,
-    fontSize: 26,
+    color: colors.googleBlue,
+    fontSize: 22,
     marginLeft: 12,
   },
   emptyState: {
-    gap: 5,
+    gap: 4,
     paddingHorizontal: 16,
-    paddingVertical: 15,
+    paddingVertical: 14,
   },
   emptyTitle: {
     color: colors.ink,
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '700',
   },
   helperText: {
@@ -226,6 +234,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
     paddingHorizontal: 16,
-    paddingVertical: 13,
+    paddingVertical: 12,
   },
 });

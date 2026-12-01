@@ -239,15 +239,31 @@ function nearestNetworkNode(
   nodes: readonly RoutingNode[],
   coordinate: PlaceCoordinates,
   maxDistanceMeters: number,
+  isPreferred?: (node: RoutingNode) => boolean,
 ): { node: RoutingNode; distanceMeters: number } | undefined {
-  let closest: { node: RoutingNode; distanceMeters: number } | undefined;
+  let closestPreferred: { node: RoutingNode; distanceMeters: number } | undefined;
+  let closestAny: { node: RoutingNode; distanceMeters: number } | undefined;
   for (const node of nodes) {
     const distanceMeters = distanceBetween(coordinate, node);
-    if (!closest || distanceMeters < closest.distanceMeters) {
-      closest = { node, distanceMeters };
+    if (distanceMeters > maxDistanceMeters) continue;
+    if (!closestAny || distanceMeters < closestAny.distanceMeters) {
+      closestAny = { node, distanceMeters };
+    }
+    if (
+      isPreferred?.(node) &&
+      (!closestPreferred || distanceMeters < closestPreferred.distanceMeters)
+    ) {
+      closestPreferred = { node, distanceMeters };
     }
   }
-  return closest && closest.distanceMeters <= maxDistanceMeters ? closest : undefined;
+  if (
+    closestPreferred &&
+    closestAny &&
+    closestPreferred.distanceMeters <= closestAny.distanceMeters + 25
+  ) {
+    return closestPreferred;
+  }
+  return closestAny;
 }
 
 function createSteps(
@@ -358,11 +374,22 @@ export function calculateWalkingRoute(
     return { status: 'outside-network' };
   }
 
-  const originSnap = nearestNetworkNode(network.nodes, origin, maxSnapDistanceMeters);
+  const { nodes, adjacency } = buildRoutingGraph(network);
+  const isConnectedNode = (node: RoutingNode) =>
+    (adjacency.get(node.id) ?? []).some(
+      (edge) => !preferences.avoidStairs || edge.way.properties.highway !== 'steps',
+    );
+  const originSnap = nearestNetworkNode(
+    network.nodes,
+    origin,
+    maxSnapDistanceMeters,
+    isConnectedNode,
+  );
   const destinationSnap = nearestNetworkNode(
     network.nodes,
     destination,
     maxSnapDistanceMeters,
+    isConnectedNode,
   );
   if (!originSnap || !destinationSnap) return { status: 'outside-network' };
   if (originSnap.node.id === destinationSnap.node.id) {
@@ -380,8 +407,6 @@ export function calculateWalkingRoute(
       },
     };
   }
-
-  const { nodes, adjacency } = buildRoutingGraph(network);
 
   const distances = new Map<string, number>([[originSnap.node.id, 0]]);
   const previous = new Map<string, PreviousNode>();

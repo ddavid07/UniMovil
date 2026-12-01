@@ -161,4 +161,58 @@ describe('campus transit data', () => {
       sqDist(last, route.destinationStop.coordinates),
     );
   });
+
+  it('finds daytime Line U for Bellas Artes to bicicum and avoids recommending distant night buses', () => {
+    const bellasArtes = { latitude: 40.4392759, longitude: -3.7335048 };
+    const bicicum = { latitude: 40.4504527, longitude: -3.7254537 };
+
+    const weekdayMorning = calculateTransitRoute(
+      bellasArtes,
+      bicicum,
+      new Date('2026-12-01T09:52:00.000Z'),
+    );
+    expect(weekdayMorning).not.toBeNull();
+    expect(weekdayMorning?.lineReference).toBe('U');
+    expect(weekdayMorning?.waitMinutes).toBeLessThanOrEqual(60);
+    expect(weekdayMorning?.rideSegments.length).toBeGreaterThan(0);
+    const lastSegment =
+      weekdayMorning!.rideSegments[weekdayMorning!.rideSegments.length - 1]!;
+    const rideEnd = lastSegment[lastSegment.length - 1]!;
+    expect(
+      Math.hypot(
+        rideEnd.latitude - weekdayMorning!.destinationStop.coordinates.latitude,
+        rideEnd.longitude - weekdayMorning!.destinationStop.coordinates.longitude,
+      ),
+    ).toBeLessThan(0.002);
+
+    const line82 = CAMPUS_TRANSIT.lines.find((line) => line.reference === '82');
+    const multiShapePattern = line82?.patterns.find(
+      (pattern) => pattern.shapes.length > 1 && pattern.stopIds.length > 1,
+    );
+    expect(multiShapePattern).toBeDefined();
+    if (multiShapePattern) {
+      const originStop = CAMPUS_TRANSIT.stops.find(
+        (stop) => stop.id === multiShapePattern.stopIds[0],
+      )!;
+      const destStop = CAMPUS_TRANSIT.stops.find(
+        (stop) =>
+          stop.id === multiShapePattern.stopIds[multiShapePattern.stopIds.length - 1],
+      )!;
+      const route82 = calculateTransitRoute(
+        originStop.coordinates,
+        destStop.coordinates,
+        new Date('2026-12-01T09:52:00.000Z'),
+      );
+      expect(route82).not.toBeNull();
+      expect(route82?.rideSegments.length).toBeGreaterThanOrEqual(1);
+      expect(route82?.durationMinutes).toBeLessThanOrEqual(90);
+    }
+
+    const saturdayMorning = calculateTransitRoute(
+      bellasArtes,
+      bicicum,
+      new Date('2026-12-05T09:52:00.000Z'),
+    );
+    expect(saturdayMorning).toBeNull();
+  });
 });
