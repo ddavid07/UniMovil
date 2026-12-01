@@ -87,11 +87,13 @@ export interface ScheduledDeparture {
 export interface TransitRoute {
   lineId: string;
   lineReference: string;
+  lineColor: string;
   headsign: string;
   originStop: TransitStop;
   destinationStop: TransitStop;
   walkingToStop: WalkingRoute;
   walkingFromStop: WalkingRoute;
+  rideSegments: readonly (readonly PlaceCoordinates[])[];
   walkingToStopDistanceMeters: number;
   walkingFromStopDistanceMeters: number;
   walkingDistanceMeters: number;
@@ -486,6 +488,71 @@ interface WalkingStopCandidate {
   durationSeconds: number;
 }
 
+function slicePatternRideSegments(
+  pattern: TransitPattern,
+  originStop: TransitStop,
+  destinationStop: TransitStop,
+): readonly (readonly PlaceCoordinates[])[] {
+  const sqDist = (pt: readonly [number, number], coord: PlaceCoordinates) =>
+    (pt[1] - coord.latitude) ** 2 + (pt[0] - coord.longitude) ** 2;
+
+  let startSeg = -1;
+  let startPt = -1;
+  let bestStartDist = Number.POSITIVE_INFINITY;
+  for (let segIdx = 0; segIdx < pattern.shapes.length; segIdx += 1) {
+    const shape = pattern.shapes[segIdx]!;
+    for (let ptIdx = 0; ptIdx < shape.length; ptIdx += 1) {
+      const dist = sqDist(shape[ptIdx]!, originStop.coordinates);
+      if (dist < bestStartDist) {
+        bestStartDist = dist;
+        startSeg = segIdx;
+        startPt = ptIdx;
+      }
+    }
+  }
+  if (startSeg < 0 || startPt < 0) {
+    return [[originStop.coordinates, destinationStop.coordinates]];
+  }
+
+  let endSeg = startSeg;
+  let endPt = startPt;
+  let bestEndDist = Number.POSITIVE_INFINITY;
+  for (let segIdx = startSeg; segIdx < pattern.shapes.length; segIdx += 1) {
+    const shape = pattern.shapes[segIdx]!;
+    const firstIdx = segIdx === startSeg ? startPt : 0;
+    for (let ptIdx = firstIdx; ptIdx < shape.length; ptIdx += 1) {
+      const dist = sqDist(shape[ptIdx]!, destinationStop.coordinates);
+      if (dist < bestEndDist) {
+        bestEndDist = dist;
+        endSeg = segIdx;
+        endPt = ptIdx;
+      }
+    }
+  }
+
+  const segments: PlaceCoordinates[][] = [];
+  for (let segIdx = startSeg; segIdx <= endSeg; segIdx += 1) {
+    const shape = pattern.shapes[segIdx]!;
+    const from = segIdx === startSeg ? startPt : 0;
+    const to = segIdx === endSeg ? endPt : shape.length - 1;
+    if (to < from) continue;
+    const sliced = shape.slice(from, to + 1).map(([longitude, latitude]) => ({
+      latitude,
+      longitude,
+    }));
+    if (sliced.length >= 2) {
+      segments.push(sliced);
+    }
+  }
+
+  return segments.length > 0
+    ? segments
+    : [[originStop.coordinates, destinationStop.coordinates]];
+}
+
+const MAX_TRANSIT_WAIT_SECONDS = 60 * 60;
+const MAX_TRANSIT_TOTAL_SECONDS = 90 * 60;
+
 function walkingStopCandidates(
   coordinate: PlaceCoordinates,
   dataset: TransitDataset,
@@ -498,7 +565,7 @@ function walkingStopCandidates(
     }))
     .filter(({ distance }) => distance <= 900)
     .sort((first, second) => first.distance - second.distance)
-    .slice(0, 8);
+    .slice(0, 14);
 
   return nearby.flatMap(({ stop }) => {
     const result =
@@ -588,7 +655,14 @@ export function calculateTransitRoute(
                 arrivalSeconds + serviceDateOffset * 86_400 - nowSeconds;
               const totalSeconds =
                 arrivalDeltaSeconds + destinationCandidate.durationSeconds;
-              if (totalSeconds <= 0 || totalSeconds > 86_400) continue;
+              const waitSeconds = departureDeltaSeconds - boardingBufferSeconds;
+              if (
+                totalSeconds <= 0 ||
+                totalSeconds > MAX_TRANSIT_TOTAL_SECONDS ||
+                waitSeconds > MAX_TRANSIT_WAIT_SECONDS
+              ) {
+                continue;
+              }
 
               const distanceToIndex = pattern.shapeDistances[originIndex];
               const distanceFromIndex = pattern.shapeDistances[destinationIndex];
@@ -603,17 +677,22 @@ export function calculateTransitRoute(
                       originCandidate.stop.coordinates,
                       destinationCandidate.stop.coordinates,
                     );
-              const waitSeconds = departureDeltaSeconds - boardingBufferSeconds;
               const rideSeconds = arrivalSeconds - departureSeconds;
               candidates.push({
                 route: {
                   lineId: line.id,
                   lineReference: line.reference,
+                  lineColor: line.color,
                   headsign: pattern.headsign,
                   originStop: originCandidate.stop,
                   destinationStop: destinationCandidate.stop,
                   walkingToStop: originCandidate.route,
                   walkingFromStop: destinationCandidate.route,
+                  rideSegments: slicePatternRideSegments(
+                    pattern,
+                    originCandidate.stop,
+                    destinationCandidate.stop,
+                  ),
                   walkingToStopDistanceMeters: originCandidate.distanceMeters,
                   walkingFromStopDistanceMeters: destinationCandidate.distanceMeters,
                   walkingDistanceMeters:
