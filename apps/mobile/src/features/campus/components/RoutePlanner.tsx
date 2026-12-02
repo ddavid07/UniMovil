@@ -15,7 +15,13 @@ import {
   type RouteResult,
 } from '../domain/routing';
 import { assessAccessibleRoute, effectiveCertaintyStatus } from '../domain/mobility';
-import { calculateTransitRoute, type TransitRoute } from '../domain/transit';
+import {
+  CAMPUS_TRANSIT,
+  calculateTransitRoute,
+  formatTransitTimestampDate,
+  type TransitDataset,
+  type TransitRoute,
+} from '../domain/transit';
 import {
   isNoticeActive,
   type PublicNotice,
@@ -30,6 +36,7 @@ interface RoutePlannerProps {
   places: readonly Place[];
   accessibility?: readonly PublicAccessibilityResource[];
   notices?: readonly PublicNotice[];
+  transitDataset?: TransitDataset;
   originId: string | null;
   destinationId: string | null;
   originUsesCurrentLocation: boolean;
@@ -54,6 +61,7 @@ export function RoutePlanner({
   places,
   notices,
   accessibility = [],
+  transitDataset = CAMPUS_TRANSIT,
   originId,
   destinationId,
   originUsesCurrentLocation,
@@ -115,8 +123,9 @@ export function RoutePlanner({
       originCoordinates,
       destination.coordinates,
       now ?? clock,
+      transitDataset,
     );
-  }, [clock, destination, now, originCoordinates]);
+  }, [clock, destination, now, originCoordinates, transitDataset]);
 
   const routeAffectingNotices = useMemo(() => {
     if (!notices || notices.length === 0) return [];
@@ -490,11 +499,30 @@ export function RoutePlanner({
 }
 
 function TransitRouteDetails({ route }: { route: TransitRoute }) {
+  const isManual = route.lineSourceKind === 'manual';
   return (
     <View accessibilityLabel="Detalles de la ruta en autobús" style={styles.resultCard}>
       <Text accessibilityRole="header" style={styles.resultTitle}>
         Autobús {route.lineReference} · {route.headsign}
       </Text>
+      {isManual ? (
+        <Text style={styles.explanation}>
+          Origen de la línea:{' '}
+          {route.lineManualQualityStatus === 'provisional'
+            ? 'Registro manual · Provisional (pendiente de confirmación).'
+            : 'Registro manual · Confirmado.'}
+        </Text>
+      ) : route.feedValidityState === 'outdated' ? (
+        <View accessibilityRole="alert" style={styles.noticeAlertCard}>
+          <Text style={styles.noticeAlertTitle}>
+            Horario GTFS desactualizado · el periodo de servicio declarado ha vencido.
+          </Text>
+        </View>
+      ) : route.feedValidityState === 'unknown' ? (
+        <Text style={styles.explanation}>
+          Vigencia del horario GTFS no declarada; verifica el servicio antes de viajar.
+        </Text>
+      ) : null}
       <Text style={styles.resultSummary}>
         {formatRouteDistance(route.totalDistanceMeters)} ·{' '}
         {formatRouteDuration(route.durationMinutes)} · {route.transfers} transbordos
@@ -511,8 +539,9 @@ function TransitRouteDetails({ route }: { route: TransitRoute }) {
       <Text style={styles.explanation}>
         Duración total estimada: {route.durationMinutes} min (espera {route.waitMinutes}{' '}
         min y viaje en autobús {route.rideMinutes} min, además de los tramos a pie).
-        Horario estático comprobado el {route.sourceCheckedAt}; puede no reflejar
-        cambios operativos.
+        Horario estático comprobado el{' '}
+        {formatTransitTimestampDate(route.sourceCheckedAt)}; puede no reflejar cambios
+        operativos.
       </Text>
     </View>
   );

@@ -875,4 +875,137 @@ describe('Sprint 11 transit contracts, GTFS staging validator and management', (
     assert.equal(health.hasPendingRetry, true);
     assert.equal(health.lastBlockingIssues.length, 1);
   });
+
+  it('aligns public pattern shapeDistances and trip stop times when stops are locally deactivated (HU-072.5)', async () => {
+    const publicService = new TransitManagementService(
+      makeMocks({
+        runtimeQuery: async (sql) => {
+          if (sql.includes('FROM unimovil.transit_active_snapshot')) {
+            return {
+              rows: [
+                {
+                  singletonKey: 'emt_gtfs',
+                  activeImportRunId: RUN_ID,
+                  archiveSha256: 'a'.repeat(64),
+                  sourceName: 'EMT Madrid',
+                  sourceUrl: 'https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid',
+                  license: 'Open Data Commons Attribution License',
+                  licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+                  providerUpdatedAt: '2026-11-25T04:01:25.000Z',
+                  lastImportedAt: '2026-12-02T10:00:00.000Z',
+                  lastCheckedAt: '2026-12-02T12:00:00.000Z',
+                  declaredServiceStart: '2026-11-01',
+                  declaredServiceEnd: '2027-12-31',
+                  revision: 2,
+                },
+              ],
+            };
+          }
+          if (sql.includes('FROM unimovil.public_transit_stops')) {
+            return {
+              rows: [
+                {
+                  id: '4514',
+                  sourceKind: 'gtfs_emt',
+                  name: 'Cristo Rey',
+                  reference: '4514',
+                  latitude: 40.4408,
+                  longitude: -3.7179,
+                  sourceUrl: '',
+                  manualQualityStatus: null,
+                },
+                {
+                  id: '1689',
+                  sourceKind: 'gtfs_emt',
+                  name: 'Paraninfo',
+                  reference: '1689',
+                  latitude: 40.448,
+                  longitude: -3.729,
+                  sourceUrl: '',
+                  manualQualityStatus: null,
+                },
+              ],
+            };
+          }
+          if (sql.includes('FROM unimovil.public_transit_lines')) {
+            return {
+              rows: [
+                {
+                  id: 'gtfs-route-082',
+                  sourceKind: 'gtfs_emt',
+                  reference: '82',
+                  name: 'Moncloa - Pitis',
+                  sourceUrl: 'https://www.emtmadrid.es',
+                  color: '#0178BC',
+                  textColor: '#FFFFFF',
+                  manualQualityStatus: null,
+                  patterns: [
+                    {
+                      id: '082-1',
+                      directionId: '0',
+                      headsign: 'Pitis',
+                      stopIds: ['4514', 'DEACTIVATED_STOP', '1689'],
+                      shapeDistances: [0, 450, 920],
+                      shapes: [],
+                      trips: [
+                        {
+                          serviceId: 'LA',
+                          arrivals: [28800, 29100, 29460],
+                          departures: [28800, 29130, 29460],
+                        },
+                      ],
+                    },
+                  ],
+                  services: [
+                    {
+                      id: 'LA',
+                      startDate: '20261101',
+                      endDate: '20271231',
+                      weekdays: [true, true, true, true, true, false, false],
+                    },
+                  ],
+                  serviceExceptions: [],
+                },
+                {
+                  id: 'manual-line-empty',
+                  sourceKind: 'manual',
+                  reference: 'M0',
+                  name: 'Línea con paradas desactivadas',
+                  sourceUrl: null,
+                  color: '#D52B1E',
+                  textColor: '#FFFFFF',
+                  manualQualityStatus: 'provisional',
+                  patterns: [
+                    {
+                      id: 'm0-1',
+                      directionId: '0',
+                      headsign: 'Norte',
+                      stopIds: ['DEACTIVATED_STOP'],
+                      shapeDistances: [null],
+                      shapes: [],
+                      trips: [],
+                    },
+                  ],
+                  services: [],
+                  serviceExceptions: [],
+                },
+              ],
+            };
+          }
+          return { rows: [] };
+        },
+      }).database,
+      makeMocks({}).audit,
+    );
+
+    const dataset = await publicService.getPublicTransitDataset();
+    assert.equal(dataset.lines.length, 1);
+    assert.equal(dataset.lines[0]?.id, 'gtfs-route-082');
+    assert.deepEqual(dataset.lines[0]?.stopIds, ['4514', '1689']);
+    const pattern = dataset.lines[0]?.patterns[0];
+    assert.deepEqual(pattern?.stopIds, ['4514', '1689']);
+    assert.deepEqual(pattern?.shapeDistances, [0, 920]);
+    assert.deepEqual(pattern?.trips[0]?.arrivals, [28800, 29460]);
+    assert.deepEqual(pattern?.trips[0]?.departures, [28800, 29460]);
+  });
 });

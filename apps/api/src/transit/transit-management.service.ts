@@ -365,32 +365,59 @@ export class TransitManagementService {
     >();
     const stopsById = new Set(stopsRes.rows.map((stop) => stop.id));
 
-    const lines = linesRes.rows.map((line) => {
+    const lines = linesRes.rows.flatMap((line) => {
+      const lineStops = new Set<string>();
+      const patterns = (line.patterns ?? []).flatMap((pattern) => {
+        const rawStopIds = pattern.stopIds ?? [];
+        const keptIndices: number[] = [];
+        const activeStopIds: string[] = [];
+        rawStopIds.forEach((id, idx) => {
+          if (stopsById.has(id)) {
+            keptIndices.push(idx);
+            activeStopIds.push(id);
+            lineStops.add(id);
+          }
+        });
+        if (activeStopIds.length === 0) {
+          return [];
+        }
+        const rawShapeDistances = pattern.shapeDistances ?? [];
+        const shapeDistances = keptIndices.map((idx) => rawShapeDistances[idx] ?? null);
+        const trips = (pattern.trips ?? []).map((trip) => ({
+          ...trip,
+          arrivals: keptIndices.map((idx) => trip.arrivals[idx] ?? 0),
+          departures: keptIndices.map((idx) => trip.departures[idx] ?? 0),
+        }));
+        return [
+          {
+            ...pattern,
+            stopIds: activeStopIds,
+            shapeDistances,
+            trips,
+          },
+        ];
+      });
+      if (patterns.length === 0) {
+        return [];
+      }
       for (const svc of line.services ?? []) servicesMap.set(svc.id, svc);
       for (const exc of line.serviceExceptions ?? []) {
         exceptionsMap.set(`${exc.serviceId}:${exc.date}`, exc);
       }
-      const lineStops = new Set<string>();
-      const patterns = (line.patterns ?? []).map((pattern) => {
-        const activeStopIds = (pattern.stopIds ?? []).filter((id) => stopsById.has(id));
-        for (const id of activeStopIds) lineStops.add(id);
-        return {
-          ...pattern,
-          stopIds: activeStopIds,
-        };
-      });
-      return {
-        id: line.id,
-        sourceKind: line.sourceKind,
-        reference: line.reference,
-        name: line.name,
-        url: line.sourceUrl ?? '',
-        color: line.color,
-        textColor: line.textColor,
-        manualQualityStatus: line.manualQualityStatus,
-        stopIds: [...lineStops],
-        patterns,
-      };
+      return [
+        {
+          id: line.id,
+          sourceKind: line.sourceKind,
+          reference: line.reference,
+          name: line.name,
+          url: line.sourceUrl ?? '',
+          color: line.color,
+          textColor: line.textColor,
+          manualQualityStatus: line.manualQualityStatus,
+          stopIds: [...lineStops],
+          patterns,
+        },
+      ];
     });
 
     return {

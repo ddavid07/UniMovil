@@ -3,6 +3,7 @@ import type { PublicNotice } from '@unimovil/contracts';
 import {
   CAMPUS_TRANSIT,
   calculateTransitRoute,
+  parseTransitDataset,
   transitStopAsPlace,
 } from '../domain/transit';
 import { RoutePlanner } from './RoutePlanner';
@@ -228,5 +229,188 @@ describe('RoutePlanner', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('surfaces manual provisional provenance, outdated GTFS warnings and deactivated transit exclusions', async () => {
+    const now = new Date('2026-12-02T07:50:00.000Z'); // 08:50 Europe/Madrid
+    const baseDataset = parseTransitDataset({
+      source: {
+        name: 'EMT Madrid',
+        datasetUrl: 'https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid',
+        license: 'Open Data Commons Attribution License',
+        licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+        checkedAt: '2026-12-02T12:00:00.000Z',
+        updatedAt: '2026-11-25T04:01:25.000Z',
+        lastImportedAt: '2026-12-01T09:00:00.000Z',
+        declaredServiceStart: '2026-11-01',
+        declaredServiceEnd: '2026-11-30',
+        validityState: 'outdated',
+        timeZone: 'Europe/Madrid',
+        archiveSha256: 'c'.repeat(64),
+        schedulesAreRealtime: false,
+      },
+      services: [
+        {
+          id: 'LA',
+          startDate: '20261101',
+          endDate: '20271231',
+          weekdays: [true, true, true, true, true, false, false],
+        },
+      ],
+      serviceExceptions: [],
+      stops: [
+        {
+          id: 'stop-farmacia',
+          sourceKind: 'gtfs_emt',
+          name: 'Parada Farmacia',
+          reference: '1688',
+          coordinates: { latitude: 40.4453085, longitude: -3.7263362 },
+          url: '',
+          manualQualityStatus: null,
+        },
+        {
+          id: 'stop-medicina',
+          sourceKind: 'gtfs_emt',
+          name: 'Parada Medicina',
+          reference: '1687',
+          coordinates: { latitude: 40.4439831, longitude: -3.7241701 },
+          url: '',
+          manualQualityStatus: null,
+        },
+      ],
+      lines: [
+        {
+          id: 'gtfs-outdated-u',
+          sourceKind: 'gtfs_emt',
+          reference: 'U',
+          name: 'Paraninfo - Medicina',
+          url: '',
+          color: '#0178BC',
+          textColor: '#FFFFFF',
+          manualQualityStatus: null,
+          stopIds: ['stop-farmacia', 'stop-medicina'],
+          patterns: [
+            {
+              id: 'u-p1',
+              directionId: '0',
+              headsign: 'Medicina',
+              stopIds: ['stop-farmacia', 'stop-medicina'],
+              shapeDistances: [null, null],
+              shapes: [],
+              trips: [
+                {
+                  serviceId: 'LA',
+                  arrivals: [32400, 32640],
+                  departures: [32400, 32640],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const origin = transitStopAsPlace(baseDataset.stops[0]!, baseDataset, now);
+    const destination = transitStopAsPlace(baseDataset.stops[1]!, baseDataset, now);
+
+    const view = await render(
+      <RoutePlanner
+        currentLocation={null}
+        destinationId={destination.id}
+        expandRequest={1}
+        mapSelectionTarget={null}
+        now={now}
+        onDestinationChange={jest.fn()}
+        onOriginChange={jest.fn()}
+        onPickOnMap={jest.fn()}
+        onRouteChange={jest.fn()}
+        onSelectStep={jest.fn()}
+        onSelectTransitLine={jest.fn()}
+        onUseCurrentLocation={jest.fn()}
+        originId={origin.id}
+        originUsesCurrentLocation={false}
+        places={[origin, destination]}
+        selectedStepIndex={null}
+        transitDataset={baseDataset}
+      />,
+    );
+
+    await fireEvent.press(view.getByText('Autobús'));
+    expect(
+      view.getByText(
+        'Horario GTFS desactualizado · el periodo de servicio declarado ha vencido.',
+      ),
+    ).toBeTruthy();
+
+    const manualProvisionalDataset = parseTransitDataset({
+      ...baseDataset,
+      lines: [
+        {
+          ...baseDataset.lines[0]!,
+          id: 'manual-m1',
+          sourceKind: 'manual',
+          reference: 'M1',
+          manualQualityStatus: 'provisional',
+        },
+      ],
+    });
+
+    await view.rerender(
+      <RoutePlanner
+        currentLocation={null}
+        destinationId={destination.id}
+        expandRequest={1}
+        mapSelectionTarget={null}
+        now={now}
+        onDestinationChange={jest.fn()}
+        onOriginChange={jest.fn()}
+        onPickOnMap={jest.fn()}
+        onRouteChange={jest.fn()}
+        onSelectStep={jest.fn()}
+        onSelectTransitLine={jest.fn()}
+        onUseCurrentLocation={jest.fn()}
+        originId={origin.id}
+        originUsesCurrentLocation={false}
+        places={[origin, destination]}
+        selectedStepIndex={null}
+        transitDataset={manualProvisionalDataset}
+      />,
+    );
+
+    expect(
+      view.getByText(
+        'Origen de la línea: Registro manual · Provisional (pendiente de confirmación).',
+      ),
+    ).toBeTruthy();
+
+    const deactivatedDataset = parseTransitDataset({
+      ...baseDataset,
+      lines: [],
+      stops: [],
+    });
+
+    await view.rerender(
+      <RoutePlanner
+        currentLocation={null}
+        destinationId={destination.id}
+        expandRequest={1}
+        mapSelectionTarget={null}
+        now={now}
+        onDestinationChange={jest.fn()}
+        onOriginChange={jest.fn()}
+        onPickOnMap={jest.fn()}
+        onRouteChange={jest.fn()}
+        onSelectStep={jest.fn()}
+        onSelectTransitLine={jest.fn()}
+        onUseCurrentLocation={jest.fn()}
+        originId={origin.id}
+        originUsesCurrentLocation={false}
+        places={[origin, destination]}
+        selectedStepIndex={null}
+        transitDataset={deactivatedDataset}
+      />,
+    );
+
+    expect(view.getByText('Sin combinación verificada en el horario')).toBeTruthy();
   });
 });

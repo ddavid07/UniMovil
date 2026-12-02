@@ -41,15 +41,17 @@ async function serveExport(route) {
   });
 }
 
+const rawTransitData = JSON.parse(readFileSync(transitDataPath, 'utf8'));
+
 function findSharedStopForLine44() {
-  const data = JSON.parse(readFileSync(transitDataPath, 'utf8'));
-  const line = data.lines.find((candidate) => candidate.reference === '44');
+  const line = rawTransitData.lines.find((candidate) => candidate.reference === '44');
   assert.ok(line, 'The exported transit dataset should include line 44.');
 
-  const sharedStop = data.stops.find(
+  const sharedStop = rawTransitData.stops.find(
     (stop) =>
       line.stopIds.includes(stop.id) &&
-      data.lines.filter((candidate) => candidate.stopIds.includes(stop.id)).length > 1,
+      rawTransitData.lines.filter((candidate) => candidate.stopIds.includes(stop.id))
+        .length > 1,
   );
   assert.ok(
     sharedStop,
@@ -57,6 +59,71 @@ function findSharedStopForLine44() {
   );
   return sharedStop;
 }
+
+const publicTransitDataset = {
+  source: {
+    name: rawTransitData.source.name,
+    datasetUrl: rawTransitData.source.datasetUrl,
+    license: rawTransitData.source.license,
+    licenseUrl: rawTransitData.source.licenseUrl,
+    checkedAt: '2026-12-02T12:00:00Z',
+    updatedAt: '2026-11-25T04:01:25Z',
+    lastImportedAt: '2026-12-01T10:30:00Z',
+    declaredServiceStart: '2026-11-01',
+    declaredServiceEnd: '2026-11-20',
+    validityState: 'outdated',
+    timeZone: 'Europe/Madrid',
+    archiveSha256: rawTransitData.source.archiveSha256,
+    schedulesAreRealtime: false,
+  },
+  services: rawTransitData.services,
+  serviceExceptions: rawTransitData.serviceExceptions,
+  stops: [
+    ...rawTransitData.stops.map((stop) => ({
+      ...stop,
+      sourceKind: 'gtfs_emt',
+      manualQualityStatus: null,
+    })),
+    {
+      id: 'smoke-manual-stop',
+      sourceKind: 'manual',
+      name: 'Parada lanzadera provisional',
+      reference: 'M-01',
+      coordinates: { latitude: 40.4455, longitude: -3.7262 },
+      url: '',
+      manualQualityStatus: 'provisional',
+    },
+  ],
+  lines: [
+    ...rawTransitData.lines.map((line) => ({
+      ...line,
+      sourceKind: 'gtfs_emt',
+      manualQualityStatus: null,
+    })),
+    {
+      id: 'smoke-manual-line-m1',
+      sourceKind: 'manual',
+      reference: 'M1',
+      name: 'Lanzadera provisional campus',
+      url: '',
+      color: '#D52B1E',
+      textColor: '#FFFFFF',
+      manualQualityStatus: 'provisional',
+      stopIds: ['smoke-manual-stop'],
+      patterns: [
+        {
+          id: 'm1-1',
+          directionId: '0',
+          headsign: 'Paraninfo Circular',
+          stopIds: ['smoke-manual-stop'],
+          shapeDistances: [null],
+          shapes: [],
+          trips: [],
+        },
+      ],
+    },
+  ],
+};
 
 const checkedAt = new Date().toISOString();
 const routePlaces = JSON.parse(
@@ -239,6 +306,10 @@ async function verifyViewport(browser, viewport) {
       (route) => route.fulfill({ json: { items } }),
     );
   }
+  await page.route(
+    (url) => url.pathname === '/api/transit/dataset',
+    (route) => route.fulfill({ json: publicTransitDataset }),
+  );
   try {
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: 'UniMovil' }).waitFor();
@@ -295,6 +366,16 @@ async function verifyViewport(browser, viewport) {
     await page.getByRole('heading', { name: 'Ruta a pie estimada' }).waitFor();
 
     await page.getByRole('button', { name: 'Autobuses y paradas' }).click();
+    await page
+      .getByText(
+        'Horario GTFS desactualizado · periodo de servicio vencido (2026-11-01 a 2026-11-20).',
+      )
+      .waitFor();
+    await page
+      .getByText(
+        'Actualización del proveedor: 2026-11-25 · Importación: 2026-12-01 · Última comprobación: 2026-12-02',
+      )
+      .waitFor();
     await page.getByLabel('Buscar línea de autobús').fill('44');
     await page.getByRole('button', { name: '44: Callao' }).click();
 
@@ -306,6 +387,11 @@ async function verifyViewport(browser, viewport) {
     await stopButton.click();
 
     await page.getByRole('heading', { name: /^Línea 44:/ }).waitFor();
+    await page
+      .getByText('Horario GTFS desactualizado · periodo de servicio vencido.', {
+        exact: true,
+      })
+      .waitFor();
     await page.getByRole('link', { name: 'Consultar avisos de EMT Madrid' }).waitFor();
     const hasScheduleOrEmptyNotice = await page
       .getByText(/Próximas salidas programadas|no contiene salidas próximas/i)
@@ -314,6 +400,10 @@ async function verifyViewport(browser, viewport) {
       hasScheduleOrEmptyNotice > 0,
       'The selected stop should show schedule data or its empty state.',
     );
+
+    await page.getByLabel('Buscar línea de autobús').fill('M1');
+    await page.getByRole('button', { name: 'M1: Paraninfo Circular' }).click();
+    await page.getByText('Origen: Registro manual · Provisional.').waitFor();
 
     await checkPageWidth(page, viewport);
     await verifyIncidents(page);

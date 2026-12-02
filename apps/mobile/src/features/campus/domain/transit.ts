@@ -1,3 +1,9 @@
+import {
+  evaluateGtfsServiceValidity,
+  type ManualTransitQualityStatus,
+  type TransitFeedValidityState,
+  type TransitSourceKind,
+} from '@unimovil/contracts';
 import transitData from '../data/campus-transit.json';
 import {
   calculateWalkingRoute,
@@ -12,6 +18,8 @@ export interface TransitStop {
   reference: string;
   coordinates: PlaceCoordinates;
   url: string;
+  sourceKind?: TransitSourceKind;
+  manualQualityStatus?: ManualTransitQualityStatus | null;
 }
 
 export interface TransitTripSchedule {
@@ -39,6 +47,8 @@ export interface TransitLine {
   textColor: string;
   stopIds: readonly string[];
   patterns: readonly TransitPattern[];
+  sourceKind?: TransitSourceKind;
+  manualQualityStatus?: ManualTransitQualityStatus | null;
 }
 
 export interface TransitService {
@@ -56,17 +66,21 @@ export interface TransitServiceException {
 
 export interface TransitDataset {
   source: {
-    name: 'EMT Madrid';
+    name: string;
     datasetUrl: string;
-    downloadUrl: string;
-    license: 'Open Data Commons Attribution License';
+    downloadUrl?: string;
+    license: string;
     licenseUrl: string;
-    checkedAt: string;
-    updatedAt: string;
+    checkedAt: string | null;
+    updatedAt: string | null;
+    lastImportedAt?: string | null;
+    declaredServiceStart?: string | null;
+    declaredServiceEnd?: string | null;
+    validityState?: TransitFeedValidityState;
     timeZone: string;
-    archiveSha256: string;
-    campusBoundarySource: string;
-    campusBoundaryLicense: 'ODbL-1.0';
+    archiveSha256: string | null;
+    campusBoundarySource?: string;
+    campusBoundaryLicense?: string;
     schedulesAreRealtime: false;
   };
   services: readonly TransitService[];
@@ -105,11 +119,64 @@ export interface TransitRoute {
   departureTime: string;
   arrivalTime: string;
   transfers: 0;
-  sourceCheckedAt: string;
+  sourceCheckedAt: string | null;
+  lineSourceKind?: TransitSourceKind;
+  lineManualQualityStatus?: ManualTransitQualityStatus | null;
+  feedValidityState?: TransitFeedValidityState;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isOptionalDateText(value: unknown): value is string | null {
+  return value === null || (typeof value === 'string' && value.trim().length > 0);
+}
+
+function isOptionalIsoDay(value: unknown): value is string | null | undefined {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+  );
+}
+
+function isSourceKind(value: unknown): value is TransitSourceKind | undefined {
+  return value === undefined || value === 'manual' || value === 'gtfs_emt';
+}
+
+function isManualQualityStatus(
+  value: unknown,
+): value is ManualTransitQualityStatus | null | undefined {
+  return (
+    value === undefined ||
+    value === null ||
+    value === 'provisional' ||
+    value === 'confirmed'
+  );
+}
+
+function compactDateToIso(compact: string): string {
+  return `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6, 8)}`;
+}
+
+function deriveServicePeriodFromServices(services: readonly TransitService[]): {
+  declaredServiceStart: string | null;
+  declaredServiceEnd: string | null;
+} {
+  if (services.length === 0) {
+    return { declaredServiceStart: null, declaredServiceEnd: null };
+  }
+  let minStart = services[0]!.startDate;
+  let maxEnd = services[0]!.endDate;
+  for (const service of services) {
+    if (service.startDate < minStart) minStart = service.startDate;
+    if (service.endDate > maxEnd) maxEnd = service.endDate;
+  }
+  return {
+    declaredServiceStart: compactDateToIso(minStart),
+    declaredServiceEnd: compactDateToIso(maxEnd),
+  };
 }
 
 function isCoordinates(value: unknown): value is PlaceCoordinates {
@@ -144,18 +211,32 @@ export function parseTransitDataset(value: unknown): TransitDataset {
   if (
     !isRecord(value) ||
     !isRecord(value.source) ||
-    value.source.name !== 'EMT Madrid' ||
-    value.source.license !== 'Open Data Commons Attribution License' ||
+    typeof value.source.name !== 'string' ||
+    value.source.name.trim().length === 0 ||
+    typeof value.source.license !== 'string' ||
+    value.source.license.trim().length === 0 ||
     typeof value.source.datasetUrl !== 'string' ||
-    typeof value.source.downloadUrl !== 'string' ||
+    (value.source.downloadUrl !== undefined &&
+      typeof value.source.downloadUrl !== 'string') ||
     typeof value.source.licenseUrl !== 'string' ||
-    typeof value.source.checkedAt !== 'string' ||
-    typeof value.source.updatedAt !== 'string' ||
+    !isOptionalDateText(value.source.checkedAt) ||
+    !isOptionalDateText(value.source.updatedAt) ||
+    (value.source.lastImportedAt !== undefined &&
+      !isOptionalDateText(value.source.lastImportedAt)) ||
+    !isOptionalIsoDay(value.source.declaredServiceStart) ||
+    !isOptionalIsoDay(value.source.declaredServiceEnd) ||
+    (value.source.validityState !== undefined &&
+      value.source.validityState !== 'valid' &&
+      value.source.validityState !== 'outdated' &&
+      value.source.validityState !== 'unknown') ||
     value.source.timeZone !== 'Europe/Madrid' ||
-    typeof value.source.archiveSha256 !== 'string' ||
-    !/^[a-f\d]{64}$/i.test(value.source.archiveSha256) ||
-    typeof value.source.campusBoundarySource !== 'string' ||
-    value.source.campusBoundaryLicense !== 'ODbL-1.0' ||
+    (value.source.archiveSha256 !== null &&
+      (typeof value.source.archiveSha256 !== 'string' ||
+        !/^[a-f\d]{64}$/i.test(value.source.archiveSha256))) ||
+    (value.source.campusBoundarySource !== undefined &&
+      typeof value.source.campusBoundarySource !== 'string') ||
+    (value.source.campusBoundaryLicense !== undefined &&
+      typeof value.source.campusBoundaryLicense !== 'string') ||
     value.source.schedulesAreRealtime !== false ||
     !Array.isArray(value.services) ||
     !Array.isArray(value.serviceExceptions) ||
@@ -191,7 +272,7 @@ export function parseTransitDataset(value: unknown): TransitDataset {
       if (
         !isRecord(item) ||
         typeof item.serviceId !== 'string' ||
-        !serviceIds.has(item.serviceId) ||
+        item.serviceId.trim().length === 0 ||
         typeof item.date !== 'string' ||
         !/^\d{8}$/.test(item.date) ||
         typeof item.active !== 'boolean'
@@ -201,6 +282,10 @@ export function parseTransitDataset(value: unknown): TransitDataset {
       return item as unknown as TransitServiceException;
     },
   );
+  const knownServiceIds = new Set<string>([
+    ...serviceIds,
+    ...serviceExceptions.map((exception) => exception.serviceId),
+  ]);
 
   const stops = value.stops.map((item): TransitStop => {
     if (
@@ -209,7 +294,9 @@ export function parseTransitDataset(value: unknown): TransitDataset {
       typeof item.name !== 'string' ||
       typeof item.reference !== 'string' ||
       !isCoordinates(item.coordinates) ||
-      typeof item.url !== 'string'
+      typeof item.url !== 'string' ||
+      !isSourceKind(item.sourceKind) ||
+      !isManualQualityStatus(item.manualQualityStatus)
     ) {
       throw new Error('El conjunto de transporte contiene una parada inválida.');
     }
@@ -231,6 +318,8 @@ export function parseTransitDataset(value: unknown): TransitDataset {
       !/^#[0-9a-f]{6}$/i.test(item.color) ||
       typeof item.textColor !== 'string' ||
       !/^#[0-9a-f]{6}$/i.test(item.textColor) ||
+      !isSourceKind(item.sourceKind) ||
+      !isManualQualityStatus(item.manualQualityStatus) ||
       !Array.isArray(item.stopIds) ||
       !item.stopIds.every((id) => typeof id === 'string' && stopIds.has(id)) ||
       !Array.isArray(item.patterns)
@@ -264,7 +353,7 @@ export function parseTransitDataset(value: unknown): TransitDataset {
           (trip) =>
             isRecord(trip) &&
             typeof trip.serviceId === 'string' &&
-            serviceIds.has(trip.serviceId) &&
+            knownServiceIds.has(trip.serviceId) &&
             Array.isArray(trip.arrivals) &&
             Array.isArray(trip.departures) &&
             trip.arrivals.length === patternStopCount &&
@@ -298,8 +387,29 @@ export function parseTransitDataset(value: unknown): TransitDataset {
     throw new Error('El conjunto de transporte contiene líneas duplicadas.');
   }
 
+  const hasDeclaredPeriodProp =
+    'declaredServiceStart' in value.source || 'declaredServiceEnd' in value.source;
+  const fallbackPeriod = hasDeclaredPeriodProp
+    ? { declaredServiceStart: null, declaredServiceEnd: null }
+    : deriveServicePeriodFromServices(services);
+  const declaredServiceStart = hasDeclaredPeriodProp
+    ? ((value.source.declaredServiceStart as string | null | undefined) ?? null)
+    : fallbackPeriod.declaredServiceStart;
+  const declaredServiceEnd = hasDeclaredPeriodProp
+    ? ((value.source.declaredServiceEnd as string | null | undefined) ?? null)
+    : fallbackPeriod.declaredServiceEnd;
+
+  const normalizedSource: TransitDataset['source'] = {
+    ...(value.source as unknown as TransitDataset['source']),
+    declaredServiceStart,
+    declaredServiceEnd,
+    validityState:
+      (value.source.validityState as TransitFeedValidityState | undefined) ??
+      evaluateGtfsServiceValidity(declaredServiceStart, declaredServiceEnd),
+  };
+
   return {
-    source: value.source as unknown as TransitDataset['source'],
+    source: normalizedSource,
     services,
     serviceExceptions,
     lines,
@@ -308,6 +418,43 @@ export function parseTransitDataset(value: unknown): TransitDataset {
 }
 
 export const CAMPUS_TRANSIT = parseTransitDataset(transitData);
+
+export function effectiveTransitValidityState(
+  dataset: TransitDataset,
+  now: Date = new Date(),
+): TransitFeedValidityState {
+  return evaluateGtfsServiceValidity(
+    dataset.source.declaredServiceStart ?? null,
+    dataset.source.declaredServiceEnd ?? null,
+    now,
+  );
+}
+
+export function formatTransitTimestampDate(value: string | null | undefined): string {
+  return value ? value.slice(0, 10) : 'No registrada';
+}
+
+export function formatTransitServicePeriod(source: TransitDataset['source']): string {
+  if (source.declaredServiceStart && source.declaredServiceEnd) {
+    return `${source.declaredServiceStart} a ${source.declaredServiceEnd}`;
+  }
+  return 'No declarado';
+}
+
+export function transitRecordProvenanceLabel(
+  item: {
+    sourceKind?: TransitSourceKind;
+    manualQualityStatus?: ManualTransitQualityStatus | null;
+  },
+  dataset: TransitDataset = CAMPUS_TRANSIT,
+): string {
+  if (item.sourceKind === 'manual') {
+    return item.manualQualityStatus === 'provisional'
+      ? 'Registro manual · Provisional'
+      : 'Registro manual · Confirmado';
+  }
+  return dataset.source.name;
+}
 
 export function getLineStops(
   line: TransitLine,
@@ -331,18 +478,29 @@ export function linesServingStop(
   return lines.filter((line) => line.stopIds.includes(stop.id));
 }
 
-export function transitStopAsPlace(stop: TransitStop): Place {
+export function transitStopAsPlace(
+  stop: TransitStop,
+  dataset: TransitDataset = CAMPUS_TRANSIT,
+  now: Date = new Date(),
+): Place {
+  const isManual = stop.sourceKind === 'manual';
+  const validity = effectiveTransitValidityState(dataset, now);
   return {
     id: `emt-stop-${stop.id}`,
     name: stop.name,
     category: 'transport',
     coordinates: stop.coordinates,
     aliases: [stop.reference],
+    isOutdated: !isManual && validity === 'outdated',
     source: {
-      name: 'EMT Madrid',
-      url: stop.url || CAMPUS_TRANSIT.source.datasetUrl,
-      license: CAMPUS_TRANSIT.source.license,
-      checkedAt: CAMPUS_TRANSIT.source.checkedAt,
+      name: isManual
+        ? stop.manualQualityStatus === 'provisional'
+          ? 'Registro manual UniMovil (Provisional)'
+          : 'Registro manual UniMovil (Confirmado)'
+        : dataset.source.name,
+      url: stop.url || (isManual ? '' : dataset.source.datasetUrl),
+      license: isManual ? 'Gestión interna UniMovil' : dataset.source.license,
+      checkedAt: formatTransitTimestampDate(dataset.source.checkedAt),
     },
   };
 }
@@ -714,6 +872,9 @@ export function calculateTransitRoute(
                   ),
                   transfers: 0,
                   sourceCheckedAt: dataset.source.checkedAt,
+                  lineSourceKind: line.sourceKind,
+                  lineManualQualityStatus: line.manualQualityStatus,
+                  feedValidityState: effectiveTransitValidityState(dataset, now),
                 },
                 arrivalDeltaSeconds: totalSeconds,
               });

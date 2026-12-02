@@ -49,8 +49,12 @@ import { TransitPanel } from './components/TransitPanel';
 import { MobilityResourcesPanel } from './components/MobilityResourcesPanel';
 import {
   CAMPUS_TRANSIT,
+  effectiveTransitValidityState,
+  formatTransitTimestampDate,
   linesServingStop,
+  transitRecordProvenanceLabel,
   transitStopAsPlace,
+  type TransitDataset,
   type TransitLine,
   type TransitRoute,
   type TransitStop,
@@ -65,21 +69,23 @@ import { API_BASE_URL } from '../account/api-config';
 import { locateActiveNotices } from '../notices/domain/notice-location';
 import { useActiveReferenceClock } from '../notices/useActiveReferenceClock';
 
-const TRANSIT_PLACES = CAMPUS_TRANSIT.stops.map(transitStopAsPlace);
-
-function transitStopForPlaceId(placeId: string | null): TransitStop | undefined {
+function transitStopForPlaceId(
+  placeId: string | null,
+  dataset: TransitDataset,
+): TransitStop | undefined {
   if (!placeId) return undefined;
   const stopId = placeId.startsWith('emt-stop-')
     ? placeId.slice('emt-stop-'.length)
     : placeId;
-  return CAMPUS_TRANSIT.stops.find((stop) => stop.id === stopId);
+  return dataset.stops.find((stop) => stop.id === stopId);
 }
 
 function servingTransitLine(
   stop: TransitStop,
   preferredLineId: string | null,
+  dataset: TransitDataset,
 ): TransitLine | undefined {
-  const lines = linesServingStop(stop, CAMPUS_TRANSIT.lines);
+  const lines = linesServingStop(stop, dataset.lines);
   return lines.find((line) => line.id === preferredLineId) ?? lines[0];
 }
 
@@ -113,6 +119,7 @@ export function CampusScreen({
   const [accessibility, setAccessibility] = useState<
     readonly PublicAccessibilityResource[]
   >([]);
+  const [transitDataset, setTransitDataset] = useState<TransitDataset>(CAMPUS_TRANSIT);
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlace = places.find((place) => place.id === selectedId);
@@ -148,11 +155,18 @@ export function CampusScreen({
     null,
   );
   const locationRequestInProgress = useRef(false);
+  const noticeClock = useActiveReferenceClock(publicNotices);
+  const transitPlaces = useMemo(
+    () =>
+      transitDataset.stops.map((stop) =>
+        transitStopAsPlace(stop, transitDataset, noticeClock),
+      ),
+    [noticeClock, transitDataset],
+  );
   const routeablePlaces = useMemo(() => {
     const placeIds = new Set(places.map((place) => place.id));
-    return [...places, ...TRANSIT_PLACES.filter((place) => !placeIds.has(place.id))];
-  }, [places]);
-  const noticeClock = useActiveReferenceClock(publicNotices);
+    return [...places, ...transitPlaces.filter((place) => !placeIds.has(place.id))];
+  }, [places, transitPlaces]);
   const locatedNotices = useMemo(
     () => locateActiveNotices(publicNotices, routeablePlaces, noticeClock),
     [noticeClock, publicNotices, routeablePlaces],
@@ -176,14 +190,22 @@ export function CampusScreen({
     () => filterPlacesByCategories(places, activeCategories),
     [activeCategories, places],
   );
-  const selectedTransitLine = CAMPUS_TRANSIT.lines.find(
+  const selectedTransitLine = transitDataset.lines.find(
     (line) => line.id === selectedTransitLineId,
   );
   const selectedTransitStops = selectedTransitLine
-    ? CAMPUS_TRANSIT.stops.filter((stop) =>
+    ? transitDataset.stops.filter((stop) =>
         selectedTransitLine.stopIds.includes(stop.id),
       )
     : [];
+  const activeSelectedTransitStop = useMemo(
+    () => transitStopForPlaceId(selectedId, transitDataset),
+    [selectedId, transitDataset],
+  );
+  const transitValidityState = useMemo(
+    () => effectiveTransitValidityState(transitDataset, noticeClock),
+    [noticeClock, transitDataset],
+  );
   const hasCategoryFilters = categories.some(
     (category) => !activeCategories.has(category.code),
   );
@@ -196,14 +218,26 @@ export function CampusScreen({
       repository.list(),
       repository.categories?.() ?? defaultCategories,
       repository.accessibility?.() ?? [],
+      repository.transit?.() ?? CAMPUS_TRANSIT,
     ])
-      .then(([catalog, publishedCategories, resources]) => {
+      .then(([catalog, publishedCategories, resources, publishedTransit]) => {
         if (!isCurrent) return;
         setCategories(publishedCategories);
         setActiveCategories(
           new Set(publishedCategories.map((category) => category.code)),
         );
         setAccessibility(resources);
+        setTransitDataset(publishedTransit);
+        setSelectedTransitLineId((current) =>
+          current && publishedTransit.lines.some((line) => line.id === current)
+            ? current
+            : null,
+        );
+        setSelectedTransitStopId((current) =>
+          current && publishedTransit.stops.some((stop) => stop.id === current)
+            ? current
+            : null,
+        );
         const categoryMap = new Map(
           publishedCategories.map((category) => [category.code, category]),
         );
@@ -286,9 +320,13 @@ export function CampusScreen({
     }
 
     setSelectedId(place.id);
-    const transitStop = transitStopForPlaceId(place.id);
+    const transitStop = transitStopForPlaceId(place.id, transitDataset);
     if (transitStop) {
-      const servingLine = servingTransitLine(transitStop, selectedTransitLineId);
+      const servingLine = servingTransitLine(
+        transitStop,
+        selectedTransitLineId,
+        transitDataset,
+      );
       setSelectedTransitStopId(transitStop.id);
       setSelectedTransitLineId(servingLine?.id ?? null);
     } else {
@@ -407,27 +445,27 @@ export function CampusScreen({
   function planRouteToPlace(place: Place): void {
     setRouteDestinationId(place.id);
     setSelectedId(place.id);
-    const transitStop = transitStopForPlaceId(place.id);
+    const transitStop = transitStopForPlaceId(place.id, transitDataset);
     setSelectedTransitStopId(transitStop?.id ?? null);
     setViewMode('map');
     setRouteExpandRequest((current) => current + 1);
     setMapSelectionTarget(null);
     const servingLine = transitStop
-      ? servingTransitLine(transitStop, selectedTransitLineId)
+      ? servingTransitLine(transitStop, selectedTransitLineId, transitDataset)
       : undefined;
     setSelectedTransitLineId(servingLine?.id ?? null);
   }
 
   function planRouteToStop(stop: TransitStop): void {
-    planRouteToPlace(transitStopAsPlace(stop));
+    planRouteToPlace(transitStopAsPlace(stop, transitDataset, noticeClock));
     setSelectedTransitStopId(stop.id);
   }
 
   function selectTransitStop(stop: TransitStop): void {
     setSelectedTransitStopId(stop.id);
-    const servingLine = servingTransitLine(stop, selectedTransitLineId);
+    const servingLine = servingTransitLine(stop, selectedTransitLineId, transitDataset);
     setSelectedTransitLineId(servingLine?.id ?? selectedTransitLineId);
-    const placeId = transitStopAsPlace(stop).id;
+    const placeId = transitStopAsPlace(stop, transitDataset, noticeClock).id;
     setSelectedId(placeId);
     if (mapSelectionTarget) {
       if (mapSelectionTarget === 'origin') {
@@ -540,7 +578,7 @@ export function CampusScreen({
     </View>
   );
 
-  const selectedPlaceCard = selectedPlace && (
+  const selectedPlaceCard = selectedPlace ? (
     <View style={styles.placeCard}>
       <Text style={styles.placeCardTitle}>{selectedPlace.name}</Text>
       <Text style={styles.placeCardMeta}>
@@ -556,7 +594,41 @@ export function CampusScreen({
         </View>
       )}
     </View>
-  );
+  ) : activeSelectedTransitStop ? (
+    <View style={styles.placeCard} testID="selected-transit-stop-card">
+      <Text style={styles.placeCardTitle}>
+        Parada {activeSelectedTransitStop.reference} · {activeSelectedTransitStop.name}
+      </Text>
+      <Text style={styles.placeCardMeta}>
+        Origen:{' '}
+        {transitRecordProvenanceLabel(activeSelectedTransitStop, transitDataset)} ·
+        Última comprobación:{' '}
+        {formatTransitTimestampDate(transitDataset.source.checkedAt)}
+      </Text>
+      {activeSelectedTransitStop.sourceKind === 'manual' &&
+      activeSelectedTransitStop.manualQualityStatus === 'provisional' ? (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Dato manual provisional · pendiente de confirmación.
+          </Text>
+        </View>
+      ) : activeSelectedTransitStop.sourceKind !== 'manual' &&
+        transitValidityState === 'outdated' ? (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Horario GTFS desactualizado · periodo de servicio vencido.
+          </Text>
+        </View>
+      ) : activeSelectedTransitStop.sourceKind !== 'manual' &&
+        transitValidityState === 'unknown' ? (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Vigencia del horario GTFS no declarada.
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  ) : null;
 
   const toolsStack = (
     <View style={styles.toolsStack}>
@@ -569,11 +641,12 @@ export function CampusScreen({
         notices={publicNotices}
         onDestinationChange={(placeId) => {
           setRouteDestinationId(placeId);
-          const transitStop = transitStopForPlaceId(placeId);
+          const transitStop = transitStopForPlaceId(placeId, transitDataset);
           if (transitStop) {
             setSelectedTransitStopId(transitStop.id);
             setSelectedTransitLineId(
-              servingTransitLine(transitStop, selectedTransitLineId)?.id ?? null,
+              servingTransitLine(transitStop, selectedTransitLineId, transitDataset)
+                ?.id ?? null,
             );
           }
         }}
@@ -598,6 +671,7 @@ export function CampusScreen({
         originUsesCurrentLocation={originUsesCurrentLocation}
         places={routeablePlaces}
         selectedStepIndex={selectedStepIndex}
+        transitDataset={transitDataset}
       />
 
       <NearbyPlaces
@@ -609,7 +683,7 @@ export function CampusScreen({
       />
 
       <TransitPanel
-        dataset={CAMPUS_TRANSIT}
+        dataset={transitDataset}
         onRouteToStop={planRouteToStop}
         onSelectLine={(line: TransitLine) => {
           setActiveTransitRoute(null);
