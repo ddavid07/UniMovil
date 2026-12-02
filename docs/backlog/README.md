@@ -14,7 +14,7 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 
 - La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–10 permanecen en las tablas de prioridad con su estado cerrado y evidencia para mantener la trazabilidad.
 - Los números expresan la ordenación del backlog. La prioridad orienta la importancia funcional, pero no reemplaza el orden que mantiene el Product Owner.
-- Los Sprints 8–10 están cerrados con aceptación de producto y sus límites de validación registrados. Sprint 10 está integrado en `main` (`#86`, `#87`, `#89`, `#92`); su excepción de validación nativa Android consta en el plan. Sprints 11–13 siguen como propuestas pendientes de refinamiento y decisión.
+- Los Sprints 8–10 están cerrados con aceptación de producto y sus límites de validación registrados. Sprint 10 está integrado en `main` (`#86`, `#87`, `#89`, `#92`); su excepción de validación nativa Android consta en el plan. Sprint 11 tiene refinamiento PO registrado, pendiente de Sprint Planning y selección; Sprints 12–13 siguen pendientes de refinamiento y decisión.
 - La columna Puntos usa un guion cuando el repositorio no registra un valor vigente para esa historia. No se heredan valores de un backlog anterior.
 
 ## Estados y evidencia

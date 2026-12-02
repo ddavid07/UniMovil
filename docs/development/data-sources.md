@@ -22,6 +22,8 @@ La red es cartografía comunitaria, no un plano certificado de circulación. No 
 
 `apps/mobile/src/features/campus/data/campus-transit.json` se generó el **25 de noviembre de 2026** desde el conjunto oficial [GTFS de EMT Madrid](https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid). La ficha identifica la licencia Open Data Commons Attribution License, el recurso descargado, SHA-256 del ZIP, zona horaria `Europe/Madrid`, última actualización indicada por el proveedor (**2026-11-25T04:01:25Z**) y la fecha de consulta. El snapshot incluye 25 líneas, 65 paradas del campus, sentidos, viajes, horarios y calendario de servicios; las geometrías se recortan con el polígono OSM y conservan esa segunda fuente/licencia en los metadatos.
 
+El 02/12/2026 se volvió a consultar la [ficha de datos](https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid) y la [ficha del recurso ZIP](https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid/resource/3cba2058-9833-422c-a704-bf992d31d2ee): EMT seguía publicando el recurso como activo bajo Open Data Commons Attribution License y mostraba actualización de datos/metadatos el 02/12/2026. Esta comprobación solo actualiza la referencia de disponibilidad y licencia; no se descargó ni regeneró el snapshot local, que sigue fechado el 25/11/2026. La atribución deberá acompañar los datos derivados conforme a la licencia ODC-By.
+
 El importador `scripts/import-transit-gtfs.py` recibe un ZIP descargado del recurso oficial y las fechas de consulta/actualización. Para regenerar el fichero:
 
 ```bash

@@ -21,13 +21,13 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 
 ## Sprint en preparación
 
-El Sprint 10 está cerrado con aceptación del Product Owner el 02/12/2026. La validación nativa Android queda como excepción documentada; los checks de CI y la integración de Supabase local pasaron en PR #92. Sprint 11 es el siguiente plan candidato y sigue pendiente de refinamiento, Sprint Planning y selección.
+El Sprint 10 está cerrado con aceptación del Product Owner el 02/12/2026. La validación nativa Android queda como excepción documentada; los checks de CI y la integración de Supabase local pasaron en PR #92. Sprint 11 tiene refinamiento del Product Owner registrado y sigue como candidato pendiente de Sprint Planning y selección.
 
 - [Sprint 11 — transporte, importación y salud de fuentes](sprint-11/README.md)
 
 ## Planes propuestos
 
-Los Sprints 11–13 siguen sujetos a refinamiento, Sprint Planning y selección antes de iniciar su implementación.
+Sprint 11 está refinado por el Product Owner, pero aún pendiente de Sprint Planning y selección. Sprints 12–13 siguen pendientes de refinamiento y decisión antes de iniciar su implementación.
 
 - [Sprint 11 — transporte, importación y salud de fuentes](sprint-11/README.md)
 - [Sprint 12 — preferencias, rutas guardadas y notificaciones](sprint-12/README.md)

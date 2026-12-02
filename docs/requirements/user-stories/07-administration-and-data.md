@@ -49,12 +49,13 @@
 - **Prioridad:** Alta
 - **Historia:** Como gestor, quiero mantener líneas, paradas y horarios, para ofrecer información fiable sobre los autobuses.
 - **Criterios de aceptación:**
-  - **HU-072.1** El gestor puede crear y editar líneas, paradas y recorridos.
-  - **HU-072.2** Puede asociar paradas a líneas y ordenar el recorrido.
-  - **HU-072.3** Puede registrar horarios y días de servicio.
-  - **HU-072.4** Puede marcar datos como provisionales, confirmados o desactualizados.
-  - **HU-072.5** Puede desactivar una línea o parada temporalmente.
-- **Reglas y dependencias:** Los datos importados deben conservar su fuente y fecha de actualización.
+  - **HU-072.1** El gestor puede consultar líneas, paradas, recorridos y calendarios del conjunto vigente, y crear o editar registros cuyo origen esté marcado como manual.
+  - **HU-072.2** En los registros manuales puede asociar paradas a líneas y ordenar el recorrido; en los registros GTFS el orden y las asociaciones proceden del conjunto importado.
+  - **HU-072.3** Puede registrar horarios y días de servicio para registros manuales; en los registros GTFS se muestran los horarios estáticos y calendarios recibidos de la fuente.
+  - **HU-072.4** Puede marcar datos manuales como provisionales o confirmados. En los registros GTFS, la vigencia se deriva de la fuente y el periodo de servicio; el gestor no puede declararlos vigentes manualmente.
+  - **HU-072.5** Puede desactivar temporalmente una línea o parada manual o importada y reactivarla explícitamente. La desactivación administrativa conserva registro, motivo e historial. Las entidades que desaparecen de un snapshot GTFS completo también se desactivan lógicamente al publicar la nueva versión.
+- **Refinamiento del Product Owner — Sprint 11 (02-12-2026):** El primer corte distingue campos de origen manual, campos derivados de GTFS y el estado administrativo local. Los campos que aporta EMT se actualizan desde un nuevo conjunto autorizado, no mediante edición manual campo a campo. El gestor puede aplicar una desactivación local con motivo a una línea/parada de cualquiera de los dos orígenes; esa decisión no altera los datos de EMT y persiste tras importaciones posteriores hasta una reactivación explícita. Si una corrección local de los campos fuente resulta necesaria, el equipo deberá refinarla como un flujo separado antes de implementarla.
+- **Reglas y dependencias:** Los datos importados conservan fuente, versión, hash y fechas de actualización/importación. No se presentan los horarios estáticos como llegadas en tiempo real; HU-028 queda fuera de este alcance.
 
 **Análisis INVEST:**
 
@@ -92,21 +93,23 @@
 - **Prioridad:** Media
 - **Historia:** Como administrador, quiero importar datos de fuentes autorizadas, para reducir la actualización manual de información de movilidad.
 - **Criterios de aceptación:**
-  - **HU-074.1** El administrador puede configurar una fuente y su formato.
-  - **HU-074.2** El sistema valida la estructura antes de aplicar los datos.
-  - **HU-074.3** Los errores de importación se muestran con información suficiente para corregirlos.
-  - **HU-074.4** La importación no elimina datos válidos por un error parcial.
-  - **HU-074.5** Se conserva la fuente, fecha y resultado de cada importación.
-- **Reglas y dependencias:** Solo se utilizarán fuentes cuyo uso esté permitido y sea trazable.
+  - **HU-074.1** El administrador puede iniciar una importación del archivo ZIP estático GTFS oficial de EMT Madrid aprobado para este corte; no se aceptan URL o formatos arbitrarios.
+  - **HU-074.2** Antes de aplicar datos, el sistema valida el archivo y sus relaciones y presenta una vista previa con versión/fechas disponibles, hash, conteos de altas/cambios/desactivaciones, advertencias y errores.
+  - **HU-074.3** Los errores indican el archivo y, cuando corresponda, fila, campo y causa de forma que el operador pueda corregir o sustituir el conjunto, sin exponer trazas internas.
+  - **HU-074.4** La importación se trata como un snapshot completo: solo se puede publicar si no hay errores bloqueantes; ante un error bloqueante no cambia ningún registro del snapshot activo. Los elementos omitidos en un snapshot válido se desactivan lógicamente, no se borran físicamente. Una desactivación administrativa local se conserva al actualizar el snapshot y solo se revierte mediante reactivación explícita.
+  - **HU-074.5** Se conservan fuente, versión/identificador disponible, hash del archivo, fechas de la fuente y de importación, resultado y operador. Reimportar el mismo archivo no duplica ni altera el resultado publicado.
+- **Reglas y dependencias:** La fuente inicial seleccionada es el recurso oficial estático de EMT Madrid documentado en [ADR-0013](../../adr/0013-emt-gtfs-and-transit-routing.md) y [Fuentes de datos](../../development/data-sources.md). El límite inicial es GTFS ZIP; GeoJSON, OSM, avisos operativos, ETA, importaciones incrementales y scraping quedan fuera. Las reglas técnicas para validar el estándar GTFS, aplicar el snapshot de forma atómica y generar el informe las concretan Developers.
+
+**Refinamiento del Product Owner — Sprint 11 (02-12-2026):** El uso del archivo y las decisiones de publicación son explícitos y supervisados: seleccionar archivo, validar, revisar la vista previa y confirmar. No se programa la descarga ni se publica automáticamente una actualización. La desaparición de entidades se interpreta como baja solo después de validar y confirmar el snapshot completo. Un conjunto con errores bloqueantes nunca sustituye datos activos ni elimina desactivaciones administrativas locales.
 
 **Análisis INVEST:**
 
-- **I · Independiente.** Aprovecha los importadores reproducibles existentes y el registro de auditoría/estado de fuentes.
-- **N · Negociable.** Se puede acordar la política de reconciliación frente a ediciones manuales previas y qué formatos se admiten inicialmente (GTFS/GeoJSON).
-- **V · Valiosa.** Evita carga manual propensa a errores al renovar snapshots autorizados de campus o EMT.
-- **E · Estimable.** Zona previa de validación, informe de errores, aplicación atómica/segura y log de ejecución acotan bien Sprint 11.
-- **S · Pequeña.** Validación previa con vista de errores antes de confirmar la importación forma un corte muy seguro.
-- **T · Comprobable.** Subir un conjunto con errores de formato comprobando que los datos vigentes siguen intactos; importar uno válido verificando fuente y fecha.
+- **I · Independiente.** Se limita al ciclo de actualización del conjunto GTFS; la interfaz de mantenimiento manual de HU-072 puede desarrollarse separadamente.
+- **N · Negociable.** La fuente y el formato inicial están acotados; los detalles del informe y las reglas técnicas de validación se concretan en diseño sin cambiar la conservación segura del snapshot.
+- **V · Valiosa.** Permite renovar los horarios con una fuente pública trazable y evita dejar el catálogo parcialmente actualizado.
+- **E · Estimable.** Archivo único, flujo manual de vista previa/confirmación, validación y publicación idempotente delimitan el primer corte.
+- **S · Pequeña.** No incluye otros formatos, fuentes, programación automática, ETA ni incidencias; la vista previa no se convierte en herramienta general de ETL.
+- **T · Comprobable.** Un ZIP corrupto o con error bloqueante deja activo el snapshot previo; un ZIP válido se previsualiza y publica una vez; repetirlo no crea duplicados.
 
 ## HU-075 — Consultar el estado de los datos
 
@@ -118,7 +121,8 @@
   - **HU-075.3** Al superar la fecha de revisión, el registro se marca como pendiente de revisión. Un lugar puede seguir visible con una advertencia de antigüedad; un atributo de accesibilidad vencido pasa a `unknown` y no respalda afirmaciones de accesibilidad. Un dato no se marca como resuelto o no disponible solo por haber caducado.
   - **HU-075.4** El gestor puede filtrar por revisión vencida, estado de certeza y error de actualización. Los errores internos de sincronización se limitan a la vista administrativa y no exponen detalles operativos a clientes públicos.
   - **HU-075.5** Los usuarios reciben una indicación comprensible de la fecha o antigüedad de la información publicada. Ningún cliente presenta un registro vencido como comprobación vigente.
-- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** Los umbrales iniciales de revisión del catálogo son 365 días para lugares y 90 días para accesibilidad. No son garantía de exactitud ni amplían una vigencia más corta indicada por una fuente. Las categorías son datos de configuración gestionados, no una observación física; su fecha y autoría se conservan, pero no se les asigna caducidad automática. Para conjuntos externos que se refinan en Sprint 11 se usará la vigencia declarada por la fuente; sin una vigencia evaluable no se afirmará que el conjunto está actualizado.
+- **Refinamiento del Product Owner — Sprint 10 (30-11-2026):** Los umbrales iniciales de revisión del catálogo son 365 días para lugares y 90 días para accesibilidad. No son garantía de exactitud ni amplían una vigencia más corta indicada por una fuente. Las categorías son datos de configuración gestionados, no una observación física; su fecha y autoría se conservan, pero no se les asigna caducidad automática.
+- **Refinamiento del Product Owner — Sprint 11 (02-12-2026):** Para un conjunto GTFS se distinguen la fecha de actualización declarada por el proveedor, la fecha de importación, la fecha de comprobación y el intervalo de servicio que declare el propio feed. La vigencia publicada por la fuente prevalece; no se infiere que un conjunto esté actualizado por el mero hecho de descargarlo. Si el feed no ofrece un intervalo de servicio evaluable, el panel lo muestra como vigencia no declarada y no lo etiqueta como actualizado. Un periodo vencido lo marca desactualizado sin borrar automáticamente el último snapshot válido.
 - **Reglas y dependencias:** El vencimiento expresa que hace falta revisar, no que el dato sea falso ni que el recurso haya dejado de estar disponible. Los cálculos usan la última comprobación, no una edición de formato que no haya verificado el contenido.
 
 **Análisis INVEST:**
@@ -129,6 +133,8 @@
 - **E · Estimable.** Panel de salud de conjuntos, cálculo de vencimiento, filtro de obsolescencia e indicador público acotan el alcance.
 - **S · Pequeña.** Vista de estado por conjunto en admin + etiqueta de vigencia en consulta pública cabe limpiamente entre Sprints 10 y 11.
 - **T · Comprobable.** Simular un conjunto cuya fecha supera el periodo de validez y comprobar el filtro en admin y el aviso al usuario.
+
+Para el corte de Sprint 11, HU-075 incluye también la fuente GTFS: se muestra el periodo de servicio cuando el feed lo declara, la fecha de actualización del proveedor, la importación y la última comprobación. La falta de un periodo evaluable se comunica como desconocido/no declarado; no se convierte en una fecha artificial de vencimiento ni en una afirmación de vigencia.
 
 ## HU-076 — Gestionar usuarios y roles
 
@@ -223,12 +229,13 @@
 - **Prioridad:** Alta
 - **Historia:** Como administrador, quiero recibir errores de actualización de fuentes externas, para evitar mostrar datos incorrectos sin advertencia.
 - **Criterios de aceptación:**
-  - **HU-080.1** El sistema registra fallos de conexión, formato o validación.
-  - **HU-080.2** El administrador puede consultar el error y su fecha.
-  - **HU-080.3** La aplicación marca la información afectada como desactualizada.
-  - **HU-080.4** Un error parcial no elimina automáticamente información válida.
-  - **HU-080.5** El sistema permite reintentar una actualización cuando proceda.
-- **Reglas y dependencias:** Debe existir una política para mantener, sustituir o retirar datos cuando una fuente deje de estar disponible.
+  - **HU-080.1** El sistema registra fallos de descarga, apertura del ZIP, formato, relaciones o validación del snapshot.
+  - **HU-080.2** El administrador puede consultar fecha, fuente/archivo y errores con contexto accionable —archivo, fila/campo y categoría cuando estén disponibles—, sin trazas internas ni contenido completo innecesario.
+  - **HU-080.3** Si falla una actualización, el último snapshot válido permanece disponible y se señala su estado como pendiente de actualización/desactualizado; un intento fallido no se presenta como fecha de actualización.
+  - **HU-080.4** Un error bloqueante o parcial impide publicar cualquier parte del snapshot nuevo y no elimina ni modifica los registros activos.
+  - **HU-080.5** El administrador puede iniciar un nuevo intento después de disponer de un archivo corregido o de recuperar la fuente. El sistema no reintenta ni publica automáticamente en este alcance.
+- **Refinamiento del Product Owner — Sprint 11 (02-12-2026):** Para el flujo GTFS aprobado, los errores bloqueantes cancelan la publicación completa. Se conserva el snapshot anterior, aunque su vigencia pueda aparecer vencida o desconocida. Los detalles operativos solo se muestran en administración; los clientes públicos reciben el estado de vigencia comprensible, no trazas ni errores internos.
+- **Reglas y dependencias:** El estado y la política de conservación se aplican al snapshot GTFS completo. El mecanismo de reintento, persistencia de errores, retención de archivos y transacciones requiere diseño de Developers; esta historia no autoriza automatización ni elimina datos previos por indisponibilidad de la fuente.
 
 **Análisis INVEST:**
 
@@ -238,3 +245,5 @@
 - **E · Estimable.** Registro de errores, conservación del snapshot válido previo, marcado como desactualizado y botón de reintento delimitan la historia.
 - **S · Pequeña.** Forma parte directa de la gestión de fallos y reintentos del importador de Sprint 11.
 - **T · Comprobable.** Provocar error de validación o conexión durante una importación comprobando conservación de datos previos, aviso y reintento posterior.
+
+Para las pruebas de aceptación de Sprint 11, comprobar al menos: ZIP ilegible; snapshot estructuralmente válido; claves estables repetidas; un feed válido que omite una entidad anterior; fecha de fin vencida; y feed sin periodo de servicio declarable. La política de cuáles advertencias no bloquean la publicación se documentará junto con las reglas de validación técnica antes de implementarlas.

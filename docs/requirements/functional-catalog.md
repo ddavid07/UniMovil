@@ -25,12 +25,12 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 ### 2.3. Gestor de movilidad
 
 - Revisar incidencias y mantener datos o avisos cuando exista autorización.
-- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad, salud del catálogo y permisos se implementó en Sprint 10 y fue aceptada por el Product Owner; la validación nativa Android queda como excepción documentada. La administración de fuentes sigue propuesta para Sprint 11.
+- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad, salud del catálogo y permisos se implementó en Sprint 10 y fue aceptada por el Product Owner; la validación nativa Android queda como excepción documentada. El alcance de administración de fuentes se refinó por PO para Sprint 11, pendiente de selección.
 
 ### 2.4. Administrador
 
 - Administrar roles, fuentes y configuración global.
-- **Estado:** el panel y las operaciones de gestión de incidencias/avisos, cuentas/roles y catálogo están implementados en los Sprints 8–10. La configuración e integración de fuentes se propone para Sprint 11 y todavía no está implementada.
+- **Estado:** el panel y las operaciones de gestión de incidencias/avisos, cuentas/roles y catálogo están implementados en los Sprints 8–10. El flujo de administración e integración de fuentes se ha refinado por PO para Sprint 11, pero aún no está seleccionado ni implementado.
 
 ## 3. Registro, acceso y cuenta
 
@@ -81,7 +81,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Filtrar categorías y abrir un punto como referencia o destino.
 - Consultar recursos cercanos desde una ubicación elegida; la distancia geográfica aproximada se distingue de la distancia de una ruta.
 - No se infieren operación, disponibilidad, horario, entrada o accesibilidad a partir de una geometría o etiqueta OSM.
-- La gestión editorial de lugares, categorías, accesibilidad, salud de vigencia y permisos se ha implementado en el Sprint 10 (`#86`, `#87`, `#89`); la integración e importación validada de fuentes externas se propone para Sprint 11.
+- La gestión editorial de lugares, categorías, accesibilidad, salud de vigencia y permisos se ha implementado en el Sprint 10 (`#86`, `#87`, `#89`); la integración e importación de GTFS está refinada por PO para Sprint 11, pendiente de selección e implementación.
 
 ## 7. Planificación de rutas
 
@@ -190,7 +190,7 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
 - La gestión de lugares, categorías, accesibilidad, salud de datos y cuentas/roles está implementada e integrada en `main` en el Sprint 10 (`#86`, `#87`, `#89`, `#92`); CI, incluida la prueba de Supabase local, pasó y el Product Owner aceptó el incremento el 02/12/2026. La validación nativa Android no se realizó y queda como excepción en el [cierre del Sprint](../iterations/sprint-10/README.md).
-- La importación y supervisión de fuentes y transporte se propone para Sprint 11 y todavía no está implementada.
+- La importación y supervisión de fuentes y transporte se ha refinado por PO para Sprint 11; todavía no está seleccionada ni implementada.
 - Ningún cliente público recibe borradores ni debe poder conceder roles de gestión.
 
 ## 17. Estadísticas y análisis
