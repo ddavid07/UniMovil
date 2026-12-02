@@ -20,14 +20,24 @@ import type {
   AdminNoticeQueueQuery,
   AdminNoticeSummary,
   AdminPlaceQuery,
+  AdminTransitEntitiesQuery,
+  AdminTransitLine,
+  AdminTransitStop,
+  ApplyGtfsImportInput,
   AuditEventRecord,
   AuditQueryInput,
   CreateAccessibilityResourceInput,
   CreateAdminNoticeInput,
   CreateCatalogCategoryInput,
   CreateCatalogPlaceInput,
+  CreateManualTransitLineInput,
+  CreateManualTransitStopInput,
   ManagerSummary,
   PublishAdminNoticeInput,
+  RecordTransitSourceCheckInput,
+  SetTransitLocalStatusInput,
+  TransitImportRunSummary,
+  TransitSourceHealthSummary,
   UpdateAccessibilityResourceInput,
   UpdateAccountRoleInput,
   UpdateAccountStatusInput,
@@ -35,6 +45,8 @@ import type {
   UpdateCatalogCategoryInput,
   UpdateCatalogPlaceInput,
   UpdateDataSourceStatusInput,
+  UpdateManualTransitLineInput,
+  UpdateManualTransitStopInput,
   WithdrawAdminNoticeInput,
 } from '@unimovil/contracts';
 
@@ -86,11 +98,12 @@ async function apiJson<T>(
   init: RequestInit = {},
   fetchImpl: typeof fetch = fetch,
 ): Promise<T> {
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
   const response = await fetchImpl(`${API_BASE_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(init.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
       ...init.headers,
     },
   });
@@ -614,6 +627,172 @@ export const adminApiClient = {
     return apiJson<{ account: AdminAccountSummary }>(
       `/admin/accounts/${encodeURIComponent(userId)}/status`,
       { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  listAdminTransitStops(
+    query: Partial<AdminTransitEntitiesQuery> = {},
+    fetchImpl?: typeof fetch,
+  ) {
+    const suffix = buildSearchParams({
+      sourceKind: query.sourceKind,
+      includeDeactivated: query.includeDeactivated,
+      includeMissing: query.includeMissing,
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      stops: AdminTransitStop[];
+      total: number;
+      page: number;
+      limit: number;
+    }>(`/admin/transit/stops${suffix}`, {}, fetchImpl);
+  },
+
+  createManualTransitStop(
+    payload: CreateManualTransitStopInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ stop: AdminTransitStop }>(
+      '/admin/transit/stops',
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  updateManualTransitStop(
+    stopId: string,
+    payload: UpdateManualTransitStopInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ stop: AdminTransitStop }>(
+      `/admin/transit/stops/${encodeURIComponent(stopId)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  setTransitStopLocalStatus(
+    stopId: string,
+    payload: SetTransitLocalStatusInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ stop: AdminTransitStop }>(
+      `/admin/transit/stops/${encodeURIComponent(stopId)}/local-status`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  listAdminTransitLines(
+    query: Partial<AdminTransitEntitiesQuery> = {},
+    fetchImpl?: typeof fetch,
+  ) {
+    const suffix = buildSearchParams({
+      sourceKind: query.sourceKind,
+      includeDeactivated: query.includeDeactivated,
+      includeMissing: query.includeMissing,
+      search: query.search,
+      page: query.page,
+      limit: query.limit,
+    });
+    return apiJson<{
+      lines: AdminTransitLine[];
+      total: number;
+      page: number;
+      limit: number;
+    }>(`/admin/transit/lines${suffix}`, {}, fetchImpl);
+  },
+
+  createManualTransitLine(
+    payload: CreateManualTransitLineInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ line: AdminTransitLine }>(
+      '/admin/transit/lines',
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  updateManualTransitLine(
+    lineId: string,
+    payload: UpdateManualTransitLineInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ line: AdminTransitLine }>(
+      `/admin/transit/lines/${encodeURIComponent(lineId)}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  setTransitLineLocalStatus(
+    lineId: string,
+    payload: SetTransitLocalStatusInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ line: AdminTransitLine }>(
+      `/admin/transit/lines/${encodeURIComponent(lineId)}/local-status`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  getTransitSourceHealth(fetchImpl?: typeof fetch) {
+    return apiJson<{ health: TransitSourceHealthSummary }>(
+      '/admin/transit/health',
+      {},
+      fetchImpl,
+    );
+  },
+
+  recordTransitSourceCheck(
+    payload: RecordTransitSourceCheckInput,
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ health: TransitSourceHealthSummary }>(
+      '/admin/transit/health/check',
+      { method: 'POST', body: JSON.stringify(payload) },
+      fetchImpl,
+    );
+  },
+
+  listGtfsImports(fetchImpl?: typeof fetch) {
+    return apiJson<{ imports: TransitImportRunSummary[] }>(
+      '/admin/transit/imports',
+      {},
+      fetchImpl,
+    );
+  },
+
+  previewGtfsImport(
+    file: File,
+    providerUpdatedAt?: string | null,
+    fetchImpl?: typeof fetch,
+  ) {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (providerUpdatedAt) {
+      formData.append('providerUpdatedAt', providerUpdatedAt);
+    }
+    return apiJson<{ importRun: TransitImportRunSummary }>(
+      '/admin/transit/imports/preview',
+      { method: 'POST', body: formData },
+      fetchImpl,
+    );
+  },
+
+  applyGtfsImport(
+    importRunId: string,
+    payload: ApplyGtfsImportInput = {},
+    fetchImpl?: typeof fetch,
+  ) {
+    return apiJson<{ importRun: TransitImportRunSummary }>(
+      `/admin/transit/imports/${encodeURIComponent(importRunId)}/apply`,
+      { method: 'POST', body: JSON.stringify(payload) },
       fetchImpl,
     );
   },

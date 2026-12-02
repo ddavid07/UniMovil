@@ -17,6 +17,7 @@ import {
 } from './components/IncidentQueueView';
 import { NoticesManagementView } from './components/NoticesManagementView';
 import { SignInView } from './components/SignInView';
+import { TransitManagementView } from './components/TransitManagementView';
 import { ACCOUNT_STATUS_LABELS } from './domain/catalog-admin';
 import {
   ROLE_LABELS,
@@ -25,7 +26,14 @@ import {
 } from './domain/incident-admin';
 
 type ActiveSection =
-  'queue' | 'notices' | 'catalog' | 'accessibility' | 'health' | 'accounts' | 'audit';
+  | 'queue'
+  | 'notices'
+  | 'catalog'
+  | 'accessibility'
+  | 'health'
+  | 'transit'
+  | 'accounts'
+  | 'audit';
 
 const INITIAL_FILTERS: QueueFiltersState = {
   status: '',
@@ -213,6 +221,14 @@ export function App() {
                 >
                   Estado de datos
                 </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  aria-pressed={section === 'transit'}
+                  onClick={() => setSection('transit')}
+                >
+                  Transporte y GTFS
+                </button>
               </>
             ) : null}
             {canAccessAuditLog(sessionUser.role) &&
@@ -306,6 +322,12 @@ export function App() {
               />
             ) : section === 'health' ? (
               <DataHealthView
+                onStatusNotice={setNotice}
+                onSessionExpired={() => setSessionUser(null)}
+              />
+            ) : section === 'transit' ? (
+              <TransitManagementView
+                role={sessionUser.role}
                 onStatusNotice={setNotice}
                 onSessionExpired={() => setSessionUser(null)}
               />
