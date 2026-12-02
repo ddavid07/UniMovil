@@ -11,6 +11,7 @@ export * from './account-governance';
 export * from './catalog';
 export * from './incident-management';
 export * from './notices';
+export * from './transit-admin';
 
 export const relationshipSchema = z.enum([
   'student',

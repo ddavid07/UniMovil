@@ -29,6 +29,12 @@ import {
   NoticesController,
 } from './notices/notices.controller';
 import { NoticesService } from './notices/notices.service';
+import { TransitImportService } from './transit/transit-import.service';
+import { TransitManagementService } from './transit/transit-management.service';
+import {
+  AdminTransitController,
+  TransitPublicController,
+} from './transit/transit.controller';
 
 @Module({
   controllers: [
@@ -43,6 +49,8 @@ import { NoticesService } from './notices/notices.service';
     AdminNoticesController,
     CatalogPublicController,
     AdminCatalogController,
+    TransitPublicController,
+    AdminTransitController,
   ],
   providers: [
     DatabaseService,
@@ -58,6 +66,8 @@ import { NoticesService } from './notices/notices.service';
     CatalogPlacesService,
     CatalogAccessibilityService,
     CatalogDataHealthService,
+    TransitManagementService,
+    TransitImportService,
   ],
 })
 export class AppModule {}
