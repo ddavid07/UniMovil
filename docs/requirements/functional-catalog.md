@@ -4,7 +4,7 @@
 
 UniMovil ofrece una experiencia pública para orientarse por el Campus de Moncloa y consultar lugares, rutas y transporte. El catálogo registra las capacidades del producto junto con su estado actual: implementado y publicado, parcialmente disponible, propuesto o no disponible por falta de fuente o verificación.
 
-Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los Sprints 8–9 también están integrados y sus resultados constan en sus planes. Las funcionalidades futuras no se consideran implementadas por aparecer en una historia o plan de Sprint.
+Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los Sprints 8–10 también están integrados y sus resultados y límites constan en sus planes. Las funcionalidades futuras no se consideran implementadas por aparecer en una historia o plan de Sprint.
 
 ## 2. Tipos de usuario
 
@@ -25,12 +25,12 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 ### 2.3. Gestor de movilidad
 
 - Revisar incidencias y mantener datos o avisos cuando exista autorización.
-- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad y permisos está decidida y planificada para Sprint 10, con refinamiento del Product Owner completado; la administración de fuentes se aborda en Sprint 11. Aún no está implementada.
+- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad, salud del catálogo y permisos se implementó en Sprint 10 y fue aceptada por el Product Owner; la validación nativa Android queda como excepción documentada. La administración de fuentes sigue propuesta para Sprint 11.
 
 ### 2.4. Administrador
 
 - Administrar roles, fuentes y configuración global.
-- **Estado:** el panel y las operaciones de gestión de incidencias/avisos están implementados. La administración de cuentas/roles y el catálogo están decididos y planificados para Sprint 10; la configuración e integración de fuentes se propone para Sprint 11. Aún no están implementados.
+- **Estado:** el panel y las operaciones de gestión de incidencias/avisos, cuentas/roles y catálogo están implementados en los Sprints 8–10. La configuración e integración de fuentes se propone para Sprint 11 y todavía no está implementada.
 
 ## 3. Registro, acceso y cuenta
 
@@ -189,8 +189,8 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
-- La gestión de lugares, categorías, accesibilidad, salud de datos y cuentas/roles está implementada e integrada en `main` en el Sprint 10 (`#86`, `#87`, `#89`), pendiente de aceptación formal de cierre (`T9`).
-- La importación y supervisión de fuentes y transporte se propone para Sprint 11.
+- La gestión de lugares, categorías, accesibilidad, salud de datos y cuentas/roles está implementada e integrada en `main` en el Sprint 10 (`#86`, `#87`, `#89`, `#92`); CI, incluida la prueba de Supabase local, pasó y el Product Owner aceptó el incremento el 02/12/2026. La validación nativa Android no se realizó y queda como excepción en el [cierre del Sprint](../iterations/sprint-10/README.md).
+- La importación y supervisión de fuentes y transporte se propone para Sprint 11 y todavía no está implementada.
 - Ningún cliente público recibe borradores ni debe poder conceder roles de gestión.
 
 ## 17. Estadísticas y análisis
