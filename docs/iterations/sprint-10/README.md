@@ -1,6 +1,6 @@
 # Sprint 10 — administración del catálogo y sus permisos
 
-- **Estado:** En curso (implementación y verificación local `T1`–`T8` completadas; pendiente cierre formal `T9`). Refinamiento funcional del PO ([PR #85](https://github.com/ddavid07/UniMovil/pull/85)), corte backend ([PR #86](https://github.com/ddavid07/UniMovil/pull/86)), panel administrativo ([PR #87](https://github.com/ddavid07/UniMovil/pull/87)) y consumo público móvil/web `T5` ([PR #89](https://github.com/ddavid07/UniMovil/pull/89)) integrados en `main` (`9c2d4d0`); ampliación de pruebas `T7`, revisión de accesibilidad, exportaciones de plataforma y sincronización de guías/trazabilidad `T8` completadas en la rama `test/sprint-10-qa-traceability-and-docs`. Quedan pendientes para el cierre (`T9`): la ejecución en CI Docker de `test:local-supabase`, la validación nativa Android (con decisión/excepción iOS documentada), la aceptación formal del Product Owner (`Sprint Review`) y el acta de `Sprint Retrospective` en `docs/meetings/` conforme al compromiso `M-02` de la RTF.
+- **Estado:** Cerrado el 02/12/2026 con aceptación del Product Owner y excepción registrada para la validación nativa Android. El refinamiento PO ([PR #85](https://github.com/ddavid07/UniMovil/pull/85)), backend ([PR #86](https://github.com/ddavid07/UniMovil/pull/86)), panel ([PR #87](https://github.com/ddavid07/UniMovil/pull/87)), consumo público ([PR #89](https://github.com/ddavid07/UniMovil/pull/89)) y cierre de calidad/documentación ([PR #92](https://github.com/ddavid07/UniMovil/pull/92)) están integrados en `main`. CI de PR #92 pasó análisis TypeScript, calidad, exportaciones de plataformas, migración/pruebas de Supabase local y smoke web; CI de PR #94 también pasó esos checks. No se realizó validación nativa Android; la exportación JavaScript de CI no la sustituye. La validación nativa iOS sigue siendo la excepción registrada en Sprints anteriores.
 
 ## Sprint Goal y valor
 
@@ -20,7 +20,7 @@ Un gestor autorizado puede mantener lugares, categorías y datos de accesibilida
 | HU-075 | [Consultar el estado de los datos](../../requirements/user-stories/07-administration-and-data.md) | Ver procedencia, actualización, vencimiento y errores por conjunto/registro.                     |
 | HU-076 | [Gestionar usuarios y roles](../../requirements/user-stories/07-administration-and-data.md)       | Administración de cuentas/roles con controles contra pérdida del último administrador.           |
 
-HU-077 y HU-097, trabajadas en el Sprint 8, son capacidades de soporte para los cambios de este Sprint. El refinamiento del Product Owner no significa que la implementación haya comenzado.
+HU-077 y HU-097, trabajadas en el Sprint 8, son capacidades de soporte para los cambios de este Sprint.
 
 ## Alcance, decisiones y dependencias
 
@@ -79,9 +79,9 @@ El modelo de persistencia/migraciones, contratos, proyección pública, concurre
 | T4  | Implementar panel conectado a la API para filtrar, crear, editar, previsualizar, publicar y desactivar registros.                                                                                        | T3                         | Admin                 | Integrado en `main` (`#87`: `CatalogManagementView`, `AccessibilityManagementView`, `AccountGovernanceView`)                                                                                                                          |
 | T5  | Integrar cambios publicados en catálogo, fichas y mapa de los clientes móvil y web; distinguir borrador, publicado, desactivado y desactualizado sin exponer borradores.                                 | T3, T4                     | Clientes públicos     | Integrado en `main` (`#89`: `catalogRepository`, pantallas de campus/cuenta/incidencias/avisos, `MobilityResourcesPanel`, `RoutePlanner` y `test-web.mjs`)                                                                            |
 | T6  | Implementar vista de salud con fuente, actualización, comprobación, estado y errores; aplicar los umbrales PO de 365 días (lugares) y 90 días (accesibilidad) respetando vigencias más cortas de origen. | T2, política PO de validez | API/admin             | Integrado en `main` (`#86`–`#87`: `CatalogDataHealthService` y `DataHealthView`)                                                                                                                                                      |
-| T7  | Probar permisos, integridad referencial, doble edición, último administrador, publicación y auditoría.                                                                                                   | T3–T6                      | Calidad               | Completado en unitarias/UI/smoke (`30/11/2026` sobre `9c2d4d0`): API `48/48`, admin `17/17`, Jest `108/108` (`25` suites, incl. `MobilityResourcesPanel.test.tsx` y multi-categoría) y `test:web`; pendiente `test:local-supabase` CI |
-| T8  | Revisar accesibilidad del panel y cliente web, build web, builds Android/iOS, documentación de operadores y CI; actualizar fuentes y ADR en la misma PR.                                                 | T7                         | Calidad/documentación | Completado en local (`export:web`, `export:android` `1905` mód., `export:ios` `1910` mód., accesibilidad en `apps/admin`, `docs/development/`, `testing-and-rtf-demo.md` y trazabilidad); pendientes CI PR y build nativo Android/iOS |
-| T9  | Inspeccionar el Incremento, adaptar backlog y registrar el estado de cada criterio con evidencia.                                                                                                        | T8                         | Scrum Team            | Pendiente de ejecutar cierre tras CI en verde, validación nativa Android (y excepción iOS), `Sprint Review` del PO y registro de `Sprint Retrospective` en `docs/meetings/` (`M-02`)                                                  |
+| T7  | Probar permisos, integridad referencial, doble edición, último administrador, publicación y auditoría.                                                                                                   | T3–T6                      | Calidad               | Completado en local y CI: API `48/48`, admin `17/17`, Jest `108/108` (`25` suites), `test:web` y `test:local-supabase` en CI de PR #92.                                                                                  |
+| T8  | Revisar accesibilidad del panel y cliente web, build web, builds Android/iOS, documentación de operadores y CI; actualizar fuentes y ADR en la misma PR.                                                 | T7                         | Calidad/documentación | Completado en local y CI: exports web/Android/iOS y checks de calidad/web en PR #92; la exportación no constituye validación nativa. No se hizo validación nativa Android; iOS conserva su excepción previa.             |
+| T9  | Inspeccionar el Incremento, adaptar backlog y registrar el estado de cada criterio con evidencia.                                                                                                        | T8                         | Scrum Team            | Completado el 02/12/2026: aceptación del Product Owner registrada abajo, backlog, matriz de trazabilidad e índice de iteraciones actualizados. La verificación nativa Android queda como excepción explícita.             |
 
 ### Archivos previstos
 
@@ -110,7 +110,7 @@ El DoD requiere datos operativos persistidos, contratos/migraciones reproducible
 - **Fuentes y vigencia (`HU-073`, `HU-075`, [ADR-0017](../../adr/0017-accessibility-data-confidence.md)):** las etiquetas comunitarias de OpenStreetMap (`community_osm`) no permiten publicar un recurso de accesibilidad como `confirmed`; sin fuente UCM autorizada ni evidencia referenciada, el recurso permanece `unknown`.
 - **Cuentas de servicio y entorno gestionado ([Plan RSGR · RG-06](../../risks/risk-management-plan.md#rg-06--operaci%C3%B3n-de-cuentas-e-incidencias-con-datos-reales)):** no existe proyecto Supabase alojado, cuenta de servicio de producción ni SMTP gestionado. La adaptación acordada opera con Supabase local, datos sintéticos (`scripts/seed-local-incidents.mjs`), degradación automática a `unknown` al vencer la vigencia y respaldo sin conexión (`Modo A`) en cliente móvil/web.
 
-### Avance registrado del incremento (`T1`–`T8` completados en local; `T9` pendiente de cierre formal)
+### Avance registrado del incremento
 
 - **Decisiones, API y panel administrativo integrados en `main` (`#86`, `#87`):** [ADR-0020](../../adr/0020-catalog-accessibility-health-and-account-governance.md), contratos en [catalog.ts](../../../packages/contracts/src/catalog.ts) y [account-governance.ts](../../../packages/contracts/src/account-governance.ts), migración Drizzle [0006_catalog_accessibility_health_and_roles.sql](../../../apps/api/drizzle/0006_catalog_accessibility_health_and_roles.sql), vistas públicas (`public_catalog_categories`, `public_catalog_places`, `public_accessibility_resources`), servicios en `apps/api/src/catalog/` y `apps/api/src/accounts/`, y vistas de administración en `apps/admin/src/components/` (con etiquetas accesibles `scope="col"`, `aria-expanded` y traducción en español de `effectiveCertaintyStatus` completadas en `T8`).
 - **Consumo público móvil y web integrado en `main` (`#89`, `T5`) y ampliación de pruebas (`T7`):**
@@ -124,7 +124,20 @@ El DoD requiere datos operativos persistidos, contratos/migraciones reproducible
   - `npm run test:ci`: **25 suites / 108 pruebas** Jest pasando en `apps/mobile` (`0` fallos, `0` snapshots).
   - `npm run check:expo`, `npm run export:android` (**1.905 módulos** en bundle Hermes), `npm run export:ios` (**1.910 módulos** en bundle Hermes) y `npm run export:web` (**8 rutas estáticas**, `1.550` módulos cliente / `1.608` SSR).
   - `npm run test:web`: smoke test con Chromium en `1280 × 800` y `390 × 844` para `/`, `/incidents` y `/notices`, verificando orden DOM de tres categorías publicadas, avisos de revisión pendiente en lugar y accesibilidad, restricciones activas, rutas y transporte.
-- **Lista de comprobación restante para el cierre formal (`T9` + compromisos RTF `M-02` / `L-03`):**
-  1. Verificar en GitHub Actions la ejecución real de `npm run test:local-supabase` contra PostgreSQL/PostGIS/Auth/Storage en Docker (`ci.yml`, dado que el entorno Windows local actual carece de Docker) y anotar PR/SHA de cierre.
-  2. Completar la validación manual en emulador Android API 36 sobre el development build nativo y registrar la decisión de excepción nativa iOS para Sprint 10 si persiste la ausencia de macOS/Xcode.
-  3. Celebrar la `Sprint Review` con aceptación formal del Product Owner y añadir las secciones `Incremento y cierre`, `Sprint Review` y `Sprint Retrospective` en este documento, registrando el acta real de retrospectiva en `docs/meetings/` y pasando el Sprint 10 a **Sprints completados** en `docs/iterations/README.md`.
+
+## Incremento y cierre
+
+El incremento implementado para HU-070, HU-071, HU-073, HU-075 y HU-076 quedó integrado en `main` mediante los PR #86, #87 y #89. Las pruebas automatizadas locales y los checks de CI de PR #92 pasaron, incluida la migración y prueba de integración contra Supabase local en Docker. Los checks equivalentes de calidad, bundles de plataforma y smoke web de PR #94 también pasaron; PR #94 fue una mejora adicional de mapa y transporte posterior al cierre del alcance funcional de este Sprint.
+
+### Excepción de verificación nativa Android
+
+- **Criterio afectado:** validación en ejecución nativa Android del incremento móvil, prevista en T8 y en la Definition of Done.
+- **Causa:** el Product Owner decidió cerrar el Sprint sin ejecutar la validación nativa ni abrir un emulador.
+- **Evidencia disponible:** CI pasó `export:android`, `export:ios`, pruebas automatizadas y smoke web; la exportación Hermes verifica el bundle JavaScript, no la compilación/instalación/ejecución nativa Android.
+- **Riesgo:** no se descartan defectos específicos del runtime, permisos o integración nativa Android.
+- **Aceptación:** el Product Owner acepta cerrar el incremento con esta limitación registrada (02/12/2026).
+- **Trabajo pendiente:** realizar la validación nativa Android antes de afirmar que esa plataforma quedó validada; no bloquea la aceptación funcional registrada aquí.
+
+### Sprint Review — aceptación del Product Owner
+
+El 02/12/2026, el Product Owner, Daniel David (`ddavid07`), inspeccionó el incremento publicado en `main` y aceptó el resultado de Sprint 10: HU-070, HU-071, HU-073, HU-075 y HU-076. La aceptación incorpora la excepción de verificación nativa Android descrita arriba. Este registro documenta la decisión del Product Owner y no atribuye la aceptación a una reunión de equipo.
