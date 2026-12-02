@@ -11,11 +11,17 @@ import {
   type CatalogCategory,
   type Place,
 } from '../domain/places';
+import {
+  CAMPUS_TRANSIT,
+  parseTransitDataset,
+  type TransitDataset,
+} from '../domain/transit';
 
 export interface PlacesRepository {
   list(): Promise<readonly Place[]>;
   categories?(): Promise<readonly CatalogCategory[]>;
   accessibility?(): Promise<readonly PublicAccessibilityResource[]>;
+  transit?(): Promise<TransitDataset>;
 }
 
 async function listPublished<T>(collection: string): Promise<T[]> {
@@ -31,6 +37,20 @@ async function listPublished<T>(collection: string): Promise<T[]> {
     return items.filter(
       (item) => item && (!('status' in item) || item.status === 'published'),
     );
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function fetchPublicTransitDataset(): Promise<TransitDataset> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch(`${API_BASE_URL}/transit/dataset`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) throw new Error('Transporte público no disponible');
+    return parseTransitDataset(await response.json());
   } finally {
     clearTimeout(timeout);
   }
@@ -73,6 +93,13 @@ export const catalogRepository = {
       return await listPublished<PublicAccessibilityResource>('accessibility');
     } catch {
       return [];
+    }
+  },
+  async transit() {
+    try {
+      return await fetchPublicTransitDataset();
+    } catch {
+      return CAMPUS_TRANSIT;
     }
   },
 } satisfies PlacesRepository;

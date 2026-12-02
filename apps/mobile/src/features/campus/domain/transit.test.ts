@@ -1,9 +1,12 @@
 import {
   CAMPUS_TRANSIT,
   calculateTransitRoute,
+  effectiveTransitValidityState,
+  formatTransitServicePeriod,
   getLineStops,
   linesServingStop,
   parseTransitDataset,
+  transitRecordProvenanceLabel,
   transitStopAsPlace,
   upcomingDeparturesForStop,
 } from './transit';
@@ -214,5 +217,142 @@ describe('campus transit data', () => {
       new Date('2026-12-05T09:52:00.000Z'),
     );
     expect(saturdayMorning).toBeNull();
+  });
+
+  it('parses API transit datasets with nullable dates, calendar exceptions, manual provenance and empty states', () => {
+    const emptyApiDataset = parseTransitDataset({
+      source: {
+        name: 'EMT Madrid',
+        datasetUrl: 'https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid',
+        license: 'Open Data Commons Attribution License',
+        licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+        checkedAt: null,
+        updatedAt: null,
+        lastImportedAt: null,
+        declaredServiceStart: null,
+        declaredServiceEnd: null,
+        validityState: 'unknown',
+        timeZone: 'Europe/Madrid',
+        archiveSha256: null,
+        schedulesAreRealtime: false,
+      },
+      services: [],
+      serviceExceptions: [],
+      lines: [],
+      stops: [],
+    });
+
+    expect(emptyApiDataset.lines).toEqual([]);
+    expect(emptyApiDataset.stops).toEqual([]);
+    expect(formatTransitServicePeriod(emptyApiDataset.source)).toBe('No declarado');
+    expect(
+      effectiveTransitValidityState(
+        emptyApiDataset,
+        new Date('2026-12-02T10:00:00.000Z'),
+      ),
+    ).toBe('unknown');
+
+    const manualDataset = parseTransitDataset({
+      source: {
+        ...emptyApiDataset.source,
+        checkedAt: '2026-12-02T12:00:00.000Z',
+        updatedAt: '2026-11-25T04:01:25.000Z',
+        lastImportedAt: '2026-12-01T09:00:00.000Z',
+        declaredServiceStart: '2026-11-01',
+        declaredServiceEnd: '2026-11-30',
+        validityState: 'outdated',
+      },
+      services: [],
+      serviceExceptions: [{ serviceId: 'EXC-ONLY', date: '20261202', active: true }],
+      stops: [
+        {
+          id: 'manual-stop-1',
+          sourceKind: 'manual',
+          name: 'Lanzadera Norte',
+          reference: 'M-01',
+          coordinates: { latitude: 40.4453, longitude: -3.7263 },
+          url: '',
+          manualQualityStatus: 'provisional',
+        },
+        {
+          id: 'gtfs-stop-2',
+          sourceKind: 'gtfs_emt',
+          name: 'Facultad de Medicina',
+          reference: '1687',
+          coordinates: { latitude: 40.444, longitude: -3.7242 },
+          url: '',
+          manualQualityStatus: null,
+        },
+      ],
+      lines: [
+        {
+          id: 'manual-line-1',
+          sourceKind: 'manual',
+          reference: 'M1',
+          name: 'Lanzadera Farmacia - Medicina',
+          url: '',
+          color: '#D52B1E',
+          textColor: '#FFFFFF',
+          manualQualityStatus: 'provisional',
+          stopIds: ['manual-stop-1', 'gtfs-stop-2'],
+          patterns: [
+            {
+              id: 'm1-p1',
+              directionId: '0',
+              headsign: 'Medicina',
+              stopIds: ['manual-stop-1', 'gtfs-stop-2'],
+              shapeDistances: [null, null],
+              shapes: [],
+              trips: [
+                {
+                  serviceId: 'EXC-ONLY',
+                  arrivals: [32400, 32700],
+                  departures: [32400, 32700],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const refNow = new Date('2026-12-02T07:50:00.000Z'); // 08:50 Europe/Madrid
+    expect(effectiveTransitValidityState(manualDataset, refNow)).toBe('outdated');
+    expect(transitRecordProvenanceLabel(manualDataset.lines[0]!, manualDataset)).toBe(
+      'Registro manual · Provisional',
+    );
+
+    const manualPlace = transitStopAsPlace(
+      manualDataset.stops[0]!,
+      manualDataset,
+      refNow,
+    );
+    const gtfsPlace = transitStopAsPlace(
+      manualDataset.stops[1]!,
+      manualDataset,
+      refNow,
+    );
+    expect(manualPlace.isOutdated).toBe(false);
+    expect(manualPlace.source.name).toBe('Registro manual UniMovil (Provisional)');
+    expect(gtfsPlace.isOutdated).toBe(true);
+
+    const route = calculateTransitRoute(
+      manualDataset.stops[0]!.coordinates,
+      manualDataset.stops[1]!.coordinates,
+      refNow,
+      manualDataset,
+    );
+    expect(route).not.toBeNull();
+    expect(route?.lineSourceKind).toBe('manual');
+    expect(route?.lineManualQualityStatus).toBe('provisional');
+    expect(route?.feedValidityState).toBe('outdated');
+
+    const afterCalendarExpiry = new Date('2028-01-10T09:00:00.000Z');
+    expect(effectiveTransitValidityState(CAMPUS_TRANSIT, afterCalendarExpiry)).toBe(
+      'outdated',
+    );
+    expect(
+      upcomingDeparturesForStop('4514', afterCalendarExpiry, CAMPUS_TRANSIT),
+    ).toEqual([]);
   });
 });

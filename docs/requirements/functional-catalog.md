@@ -190,7 +190,7 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
 - La gestión de lugares, categorías, accesibilidad, salud de datos y cuentas/roles está implementada e integrada en `main` en el Sprint 10 (`#86`, `#87`, `#89`, `#92`); CI, incluida la prueba de Supabase local, pasó y el Product Owner aceptó el incremento el 02/12/2026. La validación nativa Android no se realizó y queda como excepción en el [cierre del Sprint](../iterations/sprint-10/README.md).
-- La importación y supervisión de fuentes y transporte se ha refinado por PO para Sprint 11; todavía no está seleccionada ni implementada.
+- La gestión de transporte manual, importación atómica GTFS EMT y visualización de vigencia con cuatro fechas separadas (`Sprint 11`, `ADR-0021`) cuenta con API/migración `0007` (`#97`), panel administrativo (`#98`) y consumo público móvil/web (`T7`); queda pendiente la ampliación e2e en `test:local-supabase` y el cierre de aceptación PO.
 - Ningún cliente público recibe borradores ni debe poder conceder roles de gestión.
 
 ## 17. Estadísticas y análisis
