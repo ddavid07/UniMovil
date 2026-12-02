@@ -36,7 +36,7 @@ try {
     'REVOKE UPDATE, DELETE ON unimovil.incident_audit_events FROM unimovil_runtime',
   );
   await client.query(
-    'REVOKE DELETE ON unimovil.notices, unimovil.account_roles, unimovil.catalog_categories, unimovil.catalog_places, unimovil.accessibility_resources, unimovil.catalog_data_sources FROM unimovil_runtime',
+    'REVOKE DELETE ON unimovil.notices, unimovil.account_roles, unimovil.catalog_categories, unimovil.catalog_places, unimovil.accessibility_resources, unimovil.catalog_data_sources, unimovil.transit_import_runs, unimovil.transit_active_snapshot, unimovil.transit_stops, unimovil.transit_lines FROM unimovil_runtime',
   );
   await client.query(
     'GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA unimovil TO unimovil_runtime',
