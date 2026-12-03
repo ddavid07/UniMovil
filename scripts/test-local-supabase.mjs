@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
+import { deflateRawSync } from 'node:zlib';
 import { Client } from 'pg';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
@@ -1058,6 +1059,566 @@ async function run() {
   console.log(
     '✓ Sprint 10 catalog lifecycle, accessibility certainty, data health, and last-admin protection',
   );
+
+  // Sprint 11: GTFS import, manual transit stops/lines, RBAC, local deactivation survival & health dates
+  const reactivateManagerRes = await api(`/admin/accounts/${manager.id}/status`, {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(administrator.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      expectedRevision: managerAccountRow.revision + 1,
+      accountStatus: 'active',
+      reason: 'Reactivación temporal para validar Sprint 11.',
+    }),
+  });
+  assert.equal(
+    reactivateManagerRes.status,
+    200,
+    'admin reactivates manager for Sprint 11',
+  );
+
+  const initialTransitPublic = await api('/transit/dataset');
+  assert.equal(
+    initialTransitPublic.status,
+    200,
+    'public transit dataset is accessible anonymously',
+  );
+  const initialTransitPublicBody = await json(initialTransitPublic);
+  assert.equal(initialTransitPublicBody.source?.name, 'EMT Madrid');
+
+  const anonHealthAttempt = await api('/admin/transit/health');
+  assert.equal(
+    anonHealthAttempt.status,
+    401,
+    'anonymous cannot inspect transit health',
+  );
+
+  const userCreateStopAttempt = await api('/admin/transit/stops', {
+    method: 'POST',
+    headers: {
+      ...authHeaders(second.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      externalStopId: 'M-USER-DENIED',
+      name: 'Parada Prohibida',
+      reference: 'M00',
+      coordinates: { latitude: 40.4486, longitude: -3.7262 },
+    }),
+  });
+  assert.equal(
+    userCreateStopAttempt.status,
+    403,
+    'ordinary user cannot create transit stops',
+  );
+
+  const managerImportsDenied = await api('/admin/transit/imports', {
+    headers: authHeaders(manager.accessToken),
+  });
+  assert.equal(
+    managerImportsDenied.status,
+    403,
+    'manager cannot list or execute GTFS imports (admin-only)',
+  );
+
+  function buildTestGtfsZip(files) {
+    const localChunks = [];
+    const cdChunks = [];
+    let offset = 0;
+
+    for (const [name, content] of Object.entries(files)) {
+      const nameBuf = Buffer.from(name, 'utf8');
+      const rawBuf = Buffer.from(content, 'utf8');
+      const payload = deflateRawSync(rawBuf);
+
+      const localHeader = Buffer.alloc(30);
+      localHeader.writeUInt32LE(0x04034b50, 0);
+      localHeader.writeUInt16LE(20, 4);
+      localHeader.writeUInt16LE(0, 6);
+      localHeader.writeUInt16LE(8, 8);
+      localHeader.writeUInt32LE(0, 14);
+      localHeader.writeUInt32LE(payload.length, 18);
+      localHeader.writeUInt32LE(rawBuf.length, 22);
+      localHeader.writeUInt16LE(nameBuf.length, 26);
+      localHeader.writeUInt16LE(0, 28);
+      localChunks.push(localHeader, nameBuf, payload);
+
+      const cdEntry = Buffer.alloc(46);
+      cdEntry.writeUInt32LE(0x02014b50, 0);
+      cdEntry.writeUInt16LE(20, 4);
+      cdEntry.writeUInt16LE(20, 6);
+      cdEntry.writeUInt16LE(0, 8);
+      cdEntry.writeUInt16LE(8, 10);
+      cdEntry.writeUInt32LE(0, 16);
+      cdEntry.writeUInt32LE(payload.length, 20);
+      cdEntry.writeUInt32LE(rawBuf.length, 24);
+      cdEntry.writeUInt16LE(nameBuf.length, 28);
+      cdEntry.writeUInt16LE(0, 30);
+      cdEntry.writeUInt16LE(0, 32);
+      cdEntry.writeUInt32LE(offset, 42);
+      cdChunks.push(cdEntry, nameBuf);
+
+      offset += localHeader.length + nameBuf.length + payload.length;
+    }
+
+    const cdBuffer = Buffer.concat(cdChunks);
+    const eocd = Buffer.alloc(22);
+    eocd.writeUInt32LE(0x06054b50, 0);
+    eocd.writeUInt16LE(Object.keys(files).length, 8);
+    eocd.writeUInt16LE(Object.keys(files).length, 10);
+    eocd.writeUInt32LE(cdBuffer.length, 12);
+    eocd.writeUInt32LE(offset, 16);
+    eocd.writeUInt16LE(0, 20);
+    return Buffer.concat([...localChunks, cdBuffer, eocd]);
+  }
+
+  const corruptForm = new FormData();
+  corruptForm.set(
+    'file',
+    new File([Buffer.from('not-a-valid-gtfs-zip', 'utf8')], 'corrupt.zip', {
+      type: 'application/zip',
+    }),
+  );
+  const managerPreviewDenied = await api('/admin/transit/imports/preview', {
+    method: 'POST',
+    headers: authHeaders(manager.accessToken),
+    body: corruptForm,
+  });
+  assert.equal(
+    managerPreviewDenied.status,
+    403,
+    'manager cannot preview GTFS ZIP uploads',
+  );
+
+  const preExistingSnapshot = await database.query(
+    `SELECT active_import_run_id AS "activeImportRunId",
+            archive_sha256 AS "archiveSha256",
+            provider_updated_at AS "providerUpdatedAt",
+            last_imported_at AS "lastImportedAt",
+            last_checked_at AS "lastCheckedAt",
+            declared_service_start AS "declaredServiceStart",
+            declared_service_end AS "declaredServiceEnd",
+            revision
+     FROM unimovil.transit_active_snapshot
+     WHERE singleton_key = 'emt_gtfs'`,
+  );
+  const initialHealthBody = await json(
+    await api('/admin/transit/health', {
+      headers: authHeaders(manager.accessToken),
+    }),
+  );
+
+  const createdImportRunIds = [];
+  const createdManualStopIds = [];
+  const createdManualLineIds = [];
+
+  try {
+    const corruptAdminForm = new FormData();
+    corruptAdminForm.set(
+      'file',
+      new File([Buffer.from('not-a-valid-gtfs-zip', 'utf8')], 'corrupt.zip', {
+        type: 'application/zip',
+      }),
+    );
+    const corruptPreviewRes = await api('/admin/transit/imports/preview', {
+      method: 'POST',
+      headers: authHeaders(administrator.accessToken),
+      body: corruptAdminForm,
+    });
+    assert.equal(corruptPreviewRes.status, 201);
+    const corruptRun = (await json(corruptPreviewRes)).importRun;
+    createdImportRunIds.push(corruptRun.id);
+    assert.equal(corruptRun.status, 'preview_blocked');
+    assert.ok(corruptRun.blockingCount >= 1);
+    assert.equal(corruptRun.activeSnapshotPreserved, true);
+
+    const applyBlockedRes = await api(`/admin/transit/imports/${corruptRun.id}/apply`, {
+      method: 'POST',
+      headers: {
+        ...authHeaders(administrator.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(applyBlockedRes.status, 409, 'blocking preview cannot be applied');
+
+    const snapshot1Zip = buildTestGtfsZip({
+      'stops.txt': [
+        'stop_id,stop_code,stop_name,stop_lat,stop_lon',
+        'QA4514,QA4514,Cristo Rey QA,40.4408,-3.7179',
+        'QA1688,QA1688,Ciudad Universitaria QA,40.4445,-3.7269',
+      ].join('\n'),
+      'routes.txt': [
+        'route_id,route_short_name,route_long_name,route_color,route_text_color',
+        'QA044,QA44,Callao - UCM QA,0178BC,FFFFFF',
+      ].join('\n'),
+      'calendar.txt': [
+        'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+        'LA,1,1,1,1,1,0,0,20261101,20271231',
+      ].join('\n'),
+      'trips.txt': [
+        'route_id,service_id,trip_id,trip_headsign,direction_id',
+        'QA044,LA,qa-trip-1,Ciudad Universitaria QA,0',
+      ].join('\n'),
+      'stop_times.txt': [
+        'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
+        'qa-trip-1,08:00:00,08:00:00,QA4514,1',
+        'qa-trip-1,08:06:00,08:06:00,QA1688,2',
+      ].join('\n'),
+    });
+
+    const providerTs = '2026-12-01T08:30:00.000Z';
+    const preview1Form = new FormData();
+    preview1Form.set(
+      'file',
+      new File([snapshot1Zip], 'gtfs_qa_v1.zip', { type: 'application/zip' }),
+    );
+    preview1Form.set('providerUpdatedAt', providerTs);
+    const preview1Res = await api('/admin/transit/imports/preview', {
+      method: 'POST',
+      headers: authHeaders(administrator.accessToken),
+      body: preview1Form,
+    });
+    assert.equal(preview1Res.status, 201);
+    const preview1Run = (await json(preview1Res)).importRun;
+    createdImportRunIds.push(preview1Run.id);
+    assert.equal(preview1Run.status, 'preview_ready');
+    assert.equal(preview1Run.blockingCount, 0);
+    assert.equal(preview1Run.validityState, 'valid');
+
+    const apply1Res = await api(`/admin/transit/imports/${preview1Run.id}/apply`, {
+      method: 'POST',
+      headers: {
+        ...authHeaders(administrator.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedActiveSnapshotRevision: initialHealthBody.health.activeSnapshotRevision,
+      }),
+    });
+    assert.equal(apply1Res.status, 200);
+    const applied1Run = (await json(apply1Res)).importRun;
+    assert.equal(applied1Run.status, 'applied');
+
+    const datasetAfterApply1 = await json(await api('/transit/dataset'));
+    assert.ok(datasetAfterApply1.stops.some((stop) => stop.id === 'QA4514'));
+    assert.ok(datasetAfterApply1.stops.some((stop) => stop.id === 'QA1688'));
+    assert.ok(datasetAfterApply1.lines.some((line) => line.id === 'QA044'));
+
+    const idempotentForm = new FormData();
+    idempotentForm.set(
+      'file',
+      new File([snapshot1Zip], 'gtfs_qa_v1.zip', { type: 'application/zip' }),
+    );
+    const idempotentPreviewRes = await api('/admin/transit/imports/preview', {
+      method: 'POST',
+      headers: authHeaders(administrator.accessToken),
+      body: idempotentForm,
+    });
+    assert.equal(idempotentPreviewRes.status, 201);
+    const idempotentRun = (await json(idempotentPreviewRes)).importRun;
+    createdImportRunIds.push(idempotentRun.id);
+    assert.equal(idempotentRun.status, 'noop_idempotent');
+    assert.equal(idempotentRun.isDuplicateOfActiveSnapshot, true);
+
+    const stopsListRes = await json(
+      await api('/admin/transit/stops?sourceKind=gtfs_emt&search=QA1688', {
+        headers: authHeaders(manager.accessToken),
+      }),
+    );
+    const stop1688 = stopsListRes.items.find(
+      (item) => item.externalStopId === 'QA1688',
+    );
+    assert.ok(stop1688, 'imported GTFS stop is listed in admin directory');
+
+    const patchGtfsStopDenied = await api(`/admin/transit/stops/${stop1688.id}`, {
+      method: 'PATCH',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedRevision: stop1688.revision,
+        name: 'Intento editar GTFS',
+      }),
+    });
+    assert.equal(
+      patchGtfsStopDenied.status,
+      409,
+      'GTFS-managed stops reject manual field edits with 409',
+    );
+
+    const deactivateStopRes = await api(
+      `/admin/transit/stops/${stop1688.id}/local-status`,
+      {
+        method: 'POST',
+        headers: {
+          ...authHeaders(manager.accessToken),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          expectedRevision: stop1688.revision,
+          deactivated: true,
+          reason: 'Obras temporales junto a parada QA1688.',
+        }),
+      },
+    );
+    assert.equal(deactivateStopRes.status, 200);
+    assert.equal((await json(deactivateStopRes)).stop.localDeactivated, true);
+
+    const datasetAfterLocalDeactivate = await json(await api('/transit/dataset'));
+    assert.ok(
+      !datasetAfterLocalDeactivate.stops.some((stop) => stop.id === 'QA1688'),
+      'locally deactivated GTFS stop disappears from public feed',
+    );
+
+    const manualStop1Res = await api('/admin/transit/stops', {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        externalStopId: 'M_QA_STOP_A',
+        name: 'Lanzadera Rectorado QA',
+        reference: 'MQA1',
+        coordinates: { latitude: 40.4492, longitude: -3.7267 },
+        manualQualityStatus: 'confirmed',
+      }),
+    });
+    assert.equal(manualStop1Res.status, 201);
+    const manualStop1 = (await json(manualStop1Res)).stop;
+    createdManualStopIds.push(manualStop1.id);
+
+    const manualStop2Res = await api('/admin/transit/stops', {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        externalStopId: 'M_QA_STOP_B',
+        name: 'Lanzadera Paraninfo QA',
+        reference: 'MQA2',
+        coordinates: { latitude: 40.4468, longitude: -3.7282 },
+        manualQualityStatus: 'provisional',
+      }),
+    });
+    assert.equal(manualStop2Res.status, 201);
+    const manualStop2 = (await json(manualStop2Res)).stop;
+    createdManualStopIds.push(manualStop2.id);
+
+    const manualLineRes = await api('/admin/transit/lines', {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        externalLineId: 'M_QA_LINE',
+        reference: 'LQA',
+        name: 'Circular Campus QA',
+        manualQualityStatus: 'confirmed',
+        patterns: [
+          {
+            id: 'qa-pat-0',
+            directionId: '0',
+            headsign: 'Paraninfo QA',
+            stopIds: ['M_QA_STOP_A', 'M_QA_STOP_B'],
+            departures: ['08:15:00'],
+            serviceId: 'LAB',
+            startDate: '2026-10-01',
+            endDate: '2027-06-30',
+            weekdays: [true, true, true, true, true, false, false],
+          },
+        ],
+      }),
+    });
+    assert.equal(manualLineRes.status, 201);
+    const manualLine = (await json(manualLineRes)).line;
+    createdManualLineIds.push(manualLine.id);
+
+    const snapshot2Zip = buildTestGtfsZip({
+      'stops.txt': [
+        'stop_id,stop_code,stop_name,stop_lat,stop_lon',
+        'QA4514,QA4514,Cristo Rey QA,40.4408,-3.7179',
+        'QA1688,QA1688,Ciudad Universitaria QA,40.4445,-3.7269',
+        'QA1689,QA1689,Paraninfo Norte QA,40.4480,-3.7290',
+      ].join('\n'),
+      'routes.txt': [
+        'route_id,route_short_name,route_long_name,route_color,route_text_color',
+        'QA082,QA82,Moncloa - Pitis QA,0178BC,FFFFFF',
+      ].join('\n'),
+      'calendar.txt': [
+        'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+        'LA,1,1,1,1,1,0,0,20261101,20271231',
+      ].join('\n'),
+      'trips.txt': [
+        'route_id,service_id,trip_id,trip_headsign,direction_id',
+        'QA082,LA,qa-trip-2,Paraninfo Norte QA,0',
+      ].join('\n'),
+      'stop_times.txt': [
+        'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
+        'qa-trip-2,08:10:00,08:10:00,QA4514,1',
+        'qa-trip-2,08:16:00,08:16:00,QA1689,2',
+      ].join('\n'),
+    });
+
+    const preview2Form = new FormData();
+    preview2Form.set(
+      'file',
+      new File([snapshot2Zip], 'gtfs_qa_v2.zip', { type: 'application/zip' }),
+    );
+    const preview2Run = (
+      await json(
+        await api('/admin/transit/imports/preview', {
+          method: 'POST',
+          headers: authHeaders(administrator.accessToken),
+          body: preview2Form,
+        }),
+      )
+    ).importRun;
+    createdImportRunIds.push(preview2Run.id);
+
+    const healthBeforeApply2 = await json(
+      await api('/admin/transit/health', {
+        headers: authHeaders(administrator.accessToken),
+      }),
+    );
+    const apply2Res = await api(`/admin/transit/imports/${preview2Run.id}/apply`, {
+      method: 'POST',
+      headers: {
+        ...authHeaders(administrator.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedActiveSnapshotRevision:
+          healthBeforeApply2.health.activeSnapshotRevision,
+      }),
+    });
+    assert.equal(apply2Res.status, 200);
+
+    const stopsAfterApply2 = await json(
+      await api(
+        '/admin/transit/stops?sourceKind=gtfs_emt&includeDeactivated=true&search=QA1688',
+        {
+          headers: authHeaders(manager.accessToken),
+        },
+      ),
+    );
+    const reimported1688 = stopsAfterApply2.items.find(
+      (item) => item.externalStopId === 'QA1688',
+    );
+    assert.equal(
+      reimported1688?.localDeactivated,
+      true,
+      'local deactivation survives subsequent GTFS re-imports',
+    );
+
+    const datasetAfterApply2 = await json(await api('/transit/dataset'));
+    assert.ok(!datasetAfterApply2.stops.some((stop) => stop.id === 'QA1688'));
+    assert.ok(datasetAfterApply2.stops.some((stop) => stop.id === 'QA1689'));
+    assert.ok(
+      !datasetAfterApply2.lines.some((line) => line.id === 'QA044'),
+      'omitted GTFS route is logically deactivated',
+    );
+    assert.ok(
+      datasetAfterApply2.lines.some((line) => line.id === 'QA082'),
+      'new GTFS route appears publicly',
+    );
+    assert.ok(
+      datasetAfterApply2.lines.some((line) => line.id === 'M_QA_LINE'),
+      'manual line stays active alongside GTFS updates',
+    );
+
+    const healthBeforeCheck = (
+      await json(
+        await api('/admin/transit/health', {
+          headers: authHeaders(manager.accessToken),
+        }),
+      )
+    ).health;
+    const checkRes = await api('/admin/transit/health/check', {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        expectedRevision: healthBeforeCheck.activeSnapshotRevision,
+      }),
+    });
+    assert.equal(checkRes.status, 200);
+    const healthAfterCheck = (await json(checkRes)).health;
+    assert.ok(healthAfterCheck.lastCheckedAt, 'check updates lastCheckedAt');
+    assert.equal(
+      healthAfterCheck.lastImportedAt,
+      healthBeforeCheck.lastImportedAt,
+      'health check does not falsify lastImportedAt',
+    );
+    assert.equal(healthAfterCheck.declaredServiceEnd, '2027-12-31');
+    assert.equal(healthAfterCheck.validityState, 'valid');
+
+    const transitAuditRes = await json(
+      await api('/admin/audit-events?entityType=transit_import', {
+        headers: authHeaders(administrator.accessToken),
+      }),
+    );
+    assert.ok(
+      transitAuditRes.events.some((event) => event.action === 'fail_gtfs_import') &&
+        transitAuditRes.events.some((event) => event.action === 'apply_gtfs_import') &&
+        transitAuditRes.events.some(
+          (event) => event.action === 'check_transit_source_health',
+        ),
+      'transit governance audit log records failures, applies and source checks',
+    );
+    console.log(
+      '✓ Sprint 11 RBAC, hostile GTFS guard, atomic apply, idempotency, local deactivation survival, and health check',
+    );
+  } finally {
+    await database.query(
+      `DELETE FROM unimovil.transit_active_snapshot WHERE singleton_key = 'emt_gtfs'`,
+    );
+    await database.query(
+      `DELETE FROM unimovil.transit_lines
+       WHERE id = ANY($1::uuid[])
+          OR (source_kind = 'gtfs_emt' AND last_snapshot_run_id = ANY($2::uuid[]))`,
+      [createdManualLineIds, createdImportRunIds],
+    );
+    await database.query(
+      `DELETE FROM unimovil.transit_stops
+       WHERE id = ANY($1::uuid[])
+          OR (source_kind = 'gtfs_emt' AND last_snapshot_run_id = ANY($2::uuid[]))`,
+      [createdManualStopIds, createdImportRunIds],
+    );
+    if (createdImportRunIds.length > 0) {
+      await database.query(
+        `DELETE FROM unimovil.transit_import_runs WHERE id = ANY($1::uuid[])`,
+        [createdImportRunIds],
+      );
+    }
+    const prev = preExistingSnapshot.rows[0];
+    if (prev) {
+      await database.query(
+        `INSERT INTO unimovil.transit_active_snapshot
+           (singleton_key, active_import_run_id, archive_sha256, provider_updated_at,
+            last_imported_at, last_checked_at, declared_service_start, declared_service_end, revision)
+         VALUES ('emt_gtfs', $1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          prev.activeImportRunId,
+          prev.archiveSha256,
+          prev.providerUpdatedAt,
+          prev.lastImportedAt,
+          prev.lastCheckedAt,
+          prev.declaredServiceStart,
+          prev.declaredServiceEnd,
+          prev.revision,
+        ],
+      );
+    }
+  }
 
   const deleted = await api('/me', {
     method: 'DELETE',
