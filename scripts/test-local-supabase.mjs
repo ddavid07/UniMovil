@@ -1346,7 +1346,7 @@ async function run() {
         headers: authHeaders(manager.accessToken),
       }),
     );
-    const stop1688 = stopsListRes.items.find(
+    const stop1688 = stopsListRes.stops.find(
       (item) => item.externalStopId === 'QA1688',
     );
     assert.ok(stop1688, 'imported GTFS stop is listed in admin directory');
@@ -1526,7 +1526,7 @@ async function run() {
         },
       ),
     );
-    const reimported1688 = stopsAfterApply2.items.find(
+    const reimported1688 = stopsAfterApply2.stops.find(
       (item) => item.externalStopId === 'QA1688',
     );
     assert.equal(

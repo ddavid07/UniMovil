@@ -295,7 +295,7 @@ describe('AdminTransitController & TransitPublicController security and validati
       listAdminStops: async (query: unknown) => {
         managementCalls += 1;
         forwardedBodies.push({ method: 'listAdminStops', body: query });
-        return { items: [], total: 0, page: 1, limit: 50 };
+        return { stops: [], total: 0, page: 1, limit: 50 };
       },
       createManualStop: async (_actor: AuthenticatedUser, body: unknown) => {
         managementCalls += 1;
@@ -312,7 +312,7 @@ describe('AdminTransitController & TransitPublicController security and validati
       },
       listAdminLines: async () => {
         managementCalls += 1;
-        return { items: [], total: 0, page: 1, limit: 50 };
+        return { lines: [], total: 0, page: 1, limit: 50 };
       },
       createManualLine: async () => {
         managementCalls += 1;
