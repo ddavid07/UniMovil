@@ -1265,7 +1265,7 @@ async function run() {
     const snapshot1Zip = buildTestGtfsZip({
       'stops.txt': [
         'stop_id,stop_code,stop_name,stop_lat,stop_lon',
-        'QA4514,QA4514,Cristo Rey QA,40.4408,-3.7179',
+        'QA4514,QA4514,Ciudad Universitaria Enfermeria QA,40.4435,-3.7247',
         'QA1688,QA1688,Ciudad Universitaria QA,40.4445,-3.7269',
       ].join('\n'),
       'routes.txt': [
@@ -1461,7 +1461,7 @@ async function run() {
     const snapshot2Zip = buildTestGtfsZip({
       'stops.txt': [
         'stop_id,stop_code,stop_name,stop_lat,stop_lon',
-        'QA4514,QA4514,Cristo Rey QA,40.4408,-3.7179',
+        'QA4514,QA4514,Ciudad Universitaria Enfermeria QA,40.4435,-3.7247',
         'QA1688,QA1688,Ciudad Universitaria QA,40.4445,-3.7269',
         'QA1689,QA1689,Paraninfo Norte QA,40.4480,-3.7290',
       ].join('\n'),
