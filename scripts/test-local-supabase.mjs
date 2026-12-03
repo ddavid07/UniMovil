@@ -1204,6 +1204,24 @@ async function run() {
      FROM unimovil.transit_active_snapshot
      WHERE singleton_key = 'emt_gtfs'`,
   );
+  const preExistingGtfsStops = await database.query(
+    `SELECT id,
+            source_missing_in_latest_snapshot AS missing,
+            last_snapshot_run_id AS run_id
+     FROM unimovil.transit_stops
+     WHERE source_kind = 'gtfs_emt'
+       AND NOT (external_stop_id = ANY($1::text[]))`,
+    [['QA4514', 'QA1688', 'QA1689']],
+  );
+  const preExistingGtfsLines = await database.query(
+    `SELECT id,
+            source_missing_in_latest_snapshot AS missing,
+            last_snapshot_run_id AS run_id
+     FROM unimovil.transit_lines
+     WHERE source_kind = 'gtfs_emt'
+       AND NOT (external_line_id = ANY($1::text[]))`,
+    [['QA044', 'QA082']],
+  );
   const initialHealthBody = await json(
     await api('/admin/transit/health', {
       headers: authHeaders(manager.accessToken),
@@ -1584,15 +1602,35 @@ async function run() {
     await database.query(
       `DELETE FROM unimovil.transit_lines
        WHERE id = ANY($1::uuid[])
-          OR (source_kind = 'gtfs_emt' AND last_snapshot_run_id = ANY($2::uuid[]))`,
-      [createdManualLineIds, createdImportRunIds],
+          OR (source_kind = 'gtfs_emt' AND external_line_id = ANY($2::text[]))`,
+      [createdManualLineIds, ['QA044', 'QA082']],
     );
     await database.query(
       `DELETE FROM unimovil.transit_stops
        WHERE id = ANY($1::uuid[])
-          OR (source_kind = 'gtfs_emt' AND last_snapshot_run_id = ANY($2::uuid[]))`,
-      [createdManualStopIds, createdImportRunIds],
+          OR (source_kind = 'gtfs_emt' AND external_stop_id = ANY($2::text[]))`,
+      [createdManualStopIds, ['QA4514', 'QA1688', 'QA1689']],
     );
+    if (preExistingGtfsStops.rows.length > 0) {
+      await database.query(
+        `UPDATE unimovil.transit_stops AS target
+         SET source_missing_in_latest_snapshot = src.missing,
+             last_snapshot_run_id = src.run_id
+         FROM jsonb_to_recordset($1::jsonb) AS src(id uuid, missing boolean, run_id uuid)
+         WHERE target.id = src.id`,
+        [JSON.stringify(preExistingGtfsStops.rows)],
+      );
+    }
+    if (preExistingGtfsLines.rows.length > 0) {
+      await database.query(
+        `UPDATE unimovil.transit_lines AS target
+         SET source_missing_in_latest_snapshot = src.missing,
+             last_snapshot_run_id = src.run_id
+         FROM jsonb_to_recordset($1::jsonb) AS src(id uuid, missing boolean, run_id uuid)
+         WHERE target.id = src.id`,
+        [JSON.stringify(preExistingGtfsLines.rows)],
+      );
+    }
     if (createdImportRunIds.length > 0) {
       await database.query(
         `DELETE FROM unimovil.transit_import_runs WHERE id = ANY($1::uuid[])`,
