@@ -24,6 +24,7 @@ Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–
 18. [Visibilidad y moderación de incidencias](0018-incident-visibility-and-moderation.md): informes privados por defecto y publicación bajo revisión autorizada.
 19. [Ciclo de vida y vigencia de avisos oficiales](0019-official-notices-lifecycle-and-routing-bounds.md): borradores, programación temporal, retirada con trazabilidad, fuentes y límites sobre rutas (`Sprint 9`).
 20. [Gobierno editorial del catálogo, accesibilidad, salud de datos y roles](0020-catalog-accessibility-health-and-account-governance.md): proyección doble borrador/publicado, certeza ADR-0017 con degradación por vencimiento, salud de conjuntos y protección transaccional del último administrador (`Sprint 10`).
+21. [Gestión manual de transporte e importación atómica GTFS EMT](0021-transit-management-and-gtfs-import.md): separación `manual`/`gtfs_emt`, desactivación local persistente, validación defensiva ZIP/CSV, staging y reconciliación atómica idempotente (`Sprint 11`).
 
 ## Convención
 

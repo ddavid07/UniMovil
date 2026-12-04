@@ -76,6 +76,55 @@ describe('walking route domain', () => {
     expect(result).toEqual({ status: 'no-connection' });
   });
 
+  it('prefers a connected node within snap distance over a slightly closer orphan node', () => {
+    const withCloseOrphan: RoutingNetwork = {
+      ...network,
+      nodes: [
+        ...network.nodes,
+        { id: 'orphan', latitude: 40.00103, longitude: -2.999 },
+      ],
+    };
+
+    const result = calculateWalkingRoute(
+      network.nodes[0]!,
+      { latitude: 40.00102, longitude: -2.999 },
+      withCloseOrphan,
+    );
+
+    expect(result.status).toBe('found');
+  });
+
+  it('skips a steps-only node within snap distance when avoidStairs is enabled', () => {
+    const withStairsNode: RoutingNetwork = {
+      ...network,
+      nodes: [
+        ...network.nodes,
+        { id: 'stairs-top', latitude: 40.00102, longitude: -2.99905 },
+        { id: 'stairs-bottom', latitude: 40.00103, longitude: -2.99906 },
+      ],
+      ways: [
+        ...network.ways,
+        {
+          id: 'way-steps',
+          version: '1',
+          updatedAt: '2026-11-25T00:00:00Z',
+          properties: { highway: 'steps', name: 'Escaleras aisladas' },
+          nodes: ['stairs-top', 'stairs-bottom'],
+        },
+      ],
+    };
+
+    const result = calculateWalkingRoute(
+      network.nodes[0]!,
+      { latitude: 40.00102, longitude: -2.99905 },
+      withStairsNode,
+      undefined,
+      { avoidStairs: true },
+    );
+
+    expect(result.status).toBe('found');
+  });
+
   it('rejects coordinates too far from the mapped network', () => {
     const result = calculateWalkingRoute(
       { latitude: 41, longitude: -3 },

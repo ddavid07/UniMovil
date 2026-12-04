@@ -1,3 +1,4 @@
+import { CAMPUS_TRANSIT } from '../domain/transit';
 import { catalogRepository } from './repository';
 
 jest.mock('../../account/api-config', () => ({
@@ -74,5 +75,45 @@ describe('public catalog repository', () => {
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue({ ok: true, json: async () => ({ items: [] }) } as Response);
     expect(await catalogRepository.list()).toEqual([]);
+  });
+
+  it('fetches public transit dataset, preserves deactivated empty feeds, and falls back to CAMPUS_TRANSIT in Modo A', async () => {
+    const emptyTransitPayload = {
+      source: {
+        name: 'EMT Madrid',
+        datasetUrl: 'https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid',
+        license: 'Open Data Commons Attribution License',
+        licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+        checkedAt: '2026-12-02T12:00:00.000Z',
+        updatedAt: '2026-11-25T04:01:25.000Z',
+        lastImportedAt: '2026-12-01T10:00:00.000Z',
+        declaredServiceStart: '2026-11-24',
+        declaredServiceEnd: '2027-12-31',
+        validityState: 'valid',
+        timeZone: 'Europe/Madrid',
+        archiveSha256: 'a'.repeat(64),
+        schedulesAreRealtime: false,
+      },
+      services: [],
+      serviceExceptions: [],
+      lines: [],
+      stops: [],
+    };
+
+    jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      json: async () => emptyTransitPayload,
+    } as Response);
+
+    const publishedEmpty = await catalogRepository.transit();
+    expect(publishedEmpty.lines).toEqual([]);
+    expect(publishedEmpty.stops).toEqual([]);
+    expect(publishedEmpty.source.lastImportedAt).toBe('2026-12-01T10:00:00.000Z');
+    expect(publishedEmpty.source.declaredServiceEnd).toBe('2027-12-31');
+
+    jest.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('offline'));
+    const fallback = await catalogRepository.transit();
+    expect(fallback).toBe(CAMPUS_TRANSIT);
+    expect(fallback.lines.length).toBeGreaterThan(20);
   });
 });

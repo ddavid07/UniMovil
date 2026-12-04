@@ -21,7 +21,7 @@ import {
   OSM_TILE_USER_AGENT,
 } from './map-style';
 import type { WalkingRoute } from '../domain/routing';
-import type { TransitLine, TransitStop } from '../domain/transit';
+import type { TransitLine, TransitRoute, TransitStop } from '../domain/transit';
 import type { PublicIncident } from '@unimovil/contracts';
 import type { LocatedNotice } from '../../notices/domain/notice-location';
 import {
@@ -54,6 +54,7 @@ interface CampusMapProps {
   route?: WalkingRoute | null;
   highlightedStepIndex?: number | null;
   selectedTransitLine?: TransitLine | null;
+  transitRoute?: TransitRoute | null;
   transitStops?: readonly TransitStop[];
   onSelectTransitStop?: (stop: TransitStop) => void;
   incidents?: readonly PublicIncident[];
@@ -74,6 +75,7 @@ export function CampusMap({
   route = null,
   highlightedStepIndex = null,
   selectedTransitLine = null,
+  transitRoute = null,
   transitStops = [],
   onSelectTransitStop = () => undefined,
   incidents = [],
@@ -131,6 +133,37 @@ export function CampusMap({
           coordinates: selectedTransitLine.patterns.flatMap((pattern) =>
             pattern.shapes.map((shape) => [...shape]),
           ) as [number, number][][],
+        },
+      }
+    : null;
+  const transitRideFeature: Feature<MultiLineString> | null = transitRoute
+    ? {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'MultiLineString',
+          coordinates: transitRoute.rideSegments.map((segment) =>
+            segment.map((point) => [point.longitude, point.latitude]),
+          ),
+        },
+      }
+    : null;
+  const transitWalkFeature: Feature<MultiLineString> | null = transitRoute
+    ? {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'MultiLineString',
+          coordinates: [
+            transitRoute.walkingToStop.coordinates.map((point) => [
+              point.longitude,
+              point.latitude,
+            ]),
+            transitRoute.walkingFromStop.coordinates.map((point) => [
+              point.longitude,
+              point.latitude,
+            ]),
+          ],
         },
       }
     : null;
@@ -266,6 +299,33 @@ export function CampusMap({
                   'line-color': selectedTransitLine.color,
                   'line-opacity': 0.8,
                   'line-width': 4,
+                }}
+                type="line"
+              />
+            </GeoJSONSource>
+          )}
+          {transitWalkFeature && (
+            <GeoJSONSource data={transitWalkFeature} id="transit-walk-legs">
+              <Layer
+                id="transit-walk-legs-line"
+                paint={{
+                  'line-color': colors.muted,
+                  'line-dasharray': [2, 2],
+                  'line-opacity': 0.9,
+                  'line-width': 4,
+                }}
+                type="line"
+              />
+            </GeoJSONSource>
+          )}
+          {transitRideFeature && transitRoute && (
+            <GeoJSONSource data={transitRideFeature} id="transit-ride-segment">
+              <Layer
+                id="transit-ride-segment-line"
+                paint={{
+                  'line-color': transitRoute.lineColor || colors.googleBlue,
+                  'line-opacity': 0.95,
+                  'line-width': 5,
                 }}
                 type="line"
               />

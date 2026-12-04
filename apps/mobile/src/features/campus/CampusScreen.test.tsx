@@ -5,7 +5,12 @@ import catalog from './data/campus-places.json';
 import { parsePlaces, PLACE_CATEGORIES, type Place } from './domain/places';
 import type { PlacesRepository } from './data/repository';
 import type { LocationGateway } from './domain/location';
-import { CAMPUS_TRANSIT, type TransitLine, type TransitStop } from './domain/transit';
+import {
+  CAMPUS_TRANSIT,
+  parseTransitDataset,
+  type TransitLine,
+  type TransitStop,
+} from './domain/transit';
 
 const mockSearchParams: { noticeId?: string | string[] } = {};
 
@@ -47,7 +52,9 @@ jest.mock('./map/CampusMap', () => {
       selectedId,
       currentLocation,
       selectedTransitLine,
+      transitRoute,
       transitStops,
+      route,
       onSelectTransitStop,
       notices,
       selectedNoticeId,
@@ -58,7 +65,9 @@ jest.mock('./map/CampusMap', () => {
       selectedId: string | null;
       currentLocation?: { latitude: number; longitude: number } | null;
       selectedTransitLine?: TransitLine | null;
+      transitRoute?: { lineId: string } | null;
       transitStops?: readonly TransitStop[];
+      route?: unknown;
       onSelectTransitStop?: (stop: TransitStop) => void;
       notices?: readonly {
         notice: { publicId: string; title: string };
@@ -78,6 +87,12 @@ jest.mock('./map/CampusMap', () => {
           { testID: 'selected-transit-line' },
           selectedTransitLine?.id ?? '',
         ),
+        createElement(
+          Text,
+          { testID: 'active-transit-route' },
+          transitRoute?.lineId ?? '',
+        ),
+        createElement(Text, { testID: 'active-walking-route' }, route ? 'present' : ''),
         createElement(
           Text,
           { testID: 'current-location-marker' },
@@ -581,5 +596,142 @@ describe('campus screen', () => {
       addListenerSpy.mockRestore();
       jest.useRealTimers();
     }
+  });
+
+  it('isolates bus route stops without leaking walking or full-line state and unmounts cleanly', async () => {
+    jest.useFakeTimers({ doNotFake: ['setImmediate', 'nextTick'] });
+    try {
+      jest.setSystemTime(new Date('2026-12-01T09:52:00.000Z'));
+      const repository: PlacesRepository = { list: async () => places };
+      const screen = await render(<CampusScreen repository={repository} />);
+
+      await fireEvent.press(screen.getByText('Planificar ruta'));
+      await fireEvent.changeText(
+        screen.getByLabelText('Origen de la ruta'),
+        'Parking de la Facultad de Bellas Artes',
+      );
+      const originMatches = screen.getAllByText(
+        'Parking de la Facultad de Bellas Artes',
+      );
+      await fireEvent.press(originMatches[originMatches.length - 1]!);
+      await fireEvent.changeText(
+        screen.getByLabelText('Destino de la ruta'),
+        'bicicum',
+      );
+      const destinationMatches = screen.getAllByText('bicicum');
+      await fireEvent.press(destinationMatches[destinationMatches.length - 1]!);
+
+      expect(screen.getByTestId('active-walking-route').props.children).toBe('present');
+      expect(screen.getByTestId('active-transit-route').props.children).toBe('');
+
+      await fireEvent.press(screen.getByText('Autobús'));
+      expect(screen.getByTestId('active-transit-route').props.children).toBeTruthy();
+      expect(screen.getByTestId('active-walking-route').props.children).toBe('');
+      expect(screen.getByTestId('selected-transit-line').props.children).toBe('');
+      expect(screen.getAllByTestId(/^mock-transit-stop-/).length).toBe(2);
+
+      await fireEvent.press(screen.getByText('A pie'));
+      expect(screen.getByTestId('active-transit-route').props.children).toBe('');
+      expect(screen.getByTestId('active-walking-route').props.children).toBe('present');
+      expect(screen.queryAllByTestId(/^mock-transit-stop-/)).toHaveLength(0);
+
+      await screen.unmount();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('reflects dynamic transit datasets on the map and stop card and excludes deactivated stops and lines', async () => {
+    const customTransit = parseTransitDataset({
+      source: {
+        name: 'EMT Madrid',
+        datasetUrl: 'https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid',
+        license: 'Open Data Commons Attribution License',
+        licenseUrl: 'https://opendatacommons.org/licenses/by/1-0/',
+        checkedAt: '2026-12-02T12:00:00.000Z',
+        updatedAt: '2026-11-25T04:01:25.000Z',
+        lastImportedAt: '2026-12-01T10:00:00.000Z',
+        declaredServiceStart: '2026-11-01',
+        declaredServiceEnd: '2026-11-20',
+        validityState: 'outdated',
+        timeZone: 'Europe/Madrid',
+        archiveSha256: 'd'.repeat(64),
+        schedulesAreRealtime: false,
+      },
+      services: [],
+      serviceExceptions: [],
+      stops: [
+        {
+          id: 'active-gtfs-stop',
+          sourceKind: 'gtfs_emt',
+          name: 'Parada Activa Campus',
+          reference: '9001',
+          coordinates: { latitude: 40.445, longitude: -3.726 },
+          url: '',
+          manualQualityStatus: null,
+        },
+        {
+          id: 'manual-provisional-stop',
+          sourceKind: 'manual',
+          name: 'Parada Manual Provisional',
+          reference: 'M-90',
+          coordinates: { latitude: 40.446, longitude: -3.727 },
+          url: '',
+          manualQualityStatus: 'provisional',
+        },
+      ],
+      lines: [
+        {
+          id: 'line-active-1',
+          sourceKind: 'gtfs_emt',
+          reference: 'U1',
+          name: 'Campus Circular Activa',
+          url: '',
+          color: '#0178BC',
+          textColor: '#FFFFFF',
+          manualQualityStatus: null,
+          stopIds: ['active-gtfs-stop', 'manual-provisional-stop'],
+          patterns: [
+            {
+              id: 'u1-p1',
+              directionId: '0',
+              headsign: 'Paraninfo',
+              stopIds: ['active-gtfs-stop', 'manual-provisional-stop'],
+              shapeDistances: [null, null],
+              shapes: [],
+              trips: [],
+            },
+          ],
+        },
+      ],
+    });
+
+    const repository: PlacesRepository = {
+      list: async () => places,
+      transit: async () => customTransit,
+    };
+
+    const screen = await render(<CampusScreen repository={repository} />);
+
+    await fireEvent.press(screen.getByText('Autobuses y paradas'));
+    expect(screen.queryByLabelText('44: Callao')).toBeNull();
+    expect(screen.getByLabelText('U1: Paraninfo')).toBeTruthy();
+
+    await fireEvent.press(screen.getByLabelText('U1: Paraninfo'));
+    expect(screen.getByTestId('mock-transit-stop-active-gtfs-stop')).toBeTruthy();
+    expect(screen.queryByTestId('mock-transit-stop-4514')).toBeNull();
+
+    await fireEvent.press(screen.getByTestId('mock-transit-stop-active-gtfs-stop'));
+    expect(screen.getByTestId('selected-transit-stop-card')).toBeTruthy();
+    expect(
+      screen.getByText('Horario GTFS desactualizado · periodo de servicio vencido.'),
+    ).toBeTruthy();
+
+    await fireEvent.press(
+      screen.getByTestId('mock-transit-stop-manual-provisional-stop'),
+    );
+    expect(
+      screen.getByText('Dato manual provisional · pendiente de confirmación.'),
+    ).toBeTruthy();
   });
 });

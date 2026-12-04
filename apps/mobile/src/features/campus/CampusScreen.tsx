@@ -10,6 +10,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -48,9 +49,14 @@ import { TransitPanel } from './components/TransitPanel';
 import { MobilityResourcesPanel } from './components/MobilityResourcesPanel';
 import {
   CAMPUS_TRANSIT,
+  effectiveTransitValidityState,
+  formatTransitTimestampDate,
   linesServingStop,
+  transitRecordProvenanceLabel,
   transitStopAsPlace,
+  type TransitDataset,
   type TransitLine,
+  type TransitRoute,
   type TransitStop,
 } from './domain/transit';
 import type { RouteResult } from './domain/routing';
@@ -63,21 +69,23 @@ import { API_BASE_URL } from '../account/api-config';
 import { locateActiveNotices } from '../notices/domain/notice-location';
 import { useActiveReferenceClock } from '../notices/useActiveReferenceClock';
 
-const TRANSIT_PLACES = CAMPUS_TRANSIT.stops.map(transitStopAsPlace);
-
-function transitStopForPlaceId(placeId: string | null): TransitStop | undefined {
+function transitStopForPlaceId(
+  placeId: string | null,
+  dataset: TransitDataset,
+): TransitStop | undefined {
   if (!placeId) return undefined;
   const stopId = placeId.startsWith('emt-stop-')
     ? placeId.slice('emt-stop-'.length)
     : placeId;
-  return CAMPUS_TRANSIT.stops.find((stop) => stop.id === stopId);
+  return dataset.stops.find((stop) => stop.id === stopId);
 }
 
 function servingTransitLine(
   stop: TransitStop,
   preferredLineId: string | null,
+  dataset: TransitDataset,
 ): TransitLine | undefined {
-  const lines = linesServingStop(stop, CAMPUS_TRANSIT.lines);
+  const lines = linesServingStop(stop, dataset.lines);
   return lines.find((line) => line.id === preferredLineId) ?? lines[0];
 }
 
@@ -90,6 +98,12 @@ export function CampusScreen({
   repository = catalogRepository,
   locationGateway = expoLocationGateway,
 }: CampusScreenProps) {
+  const { width: viewportWidth } = useWindowDimensions();
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+  const isWide = hasMounted && viewportWidth >= 900;
   const { noticeId: rawNoticeId } = useLocalSearchParams<{
     noticeId?: string | string[];
   }>();
@@ -105,6 +119,7 @@ export function CampusScreen({
   const [accessibility, setAccessibility] = useState<
     readonly PublicAccessibilityResource[]
   >([]);
+  const [transitDataset, setTransitDataset] = useState<TransitDataset>(CAMPUS_TRANSIT);
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedPlace = places.find((place) => place.id === selectedId);
@@ -128,6 +143,9 @@ export function CampusScreen({
     'origin' | 'destination' | null
   >(null);
   const [routeResult, setRouteResult] = useState<RouteResult | null>(null);
+  const [activeTransitRoute, setActiveTransitRoute] = useState<TransitRoute | null>(
+    null,
+  );
   const [selectedStepIndex, setSelectedStepIndex] = useState<number | null>(null);
   const [routeExpandRequest, setRouteExpandRequest] = useState(0);
   const [selectedTransitLineId, setSelectedTransitLineId] = useState<string | null>(
@@ -137,11 +155,18 @@ export function CampusScreen({
     null,
   );
   const locationRequestInProgress = useRef(false);
+  const noticeClock = useActiveReferenceClock(publicNotices);
+  const transitPlaces = useMemo(
+    () =>
+      transitDataset.stops.map((stop) =>
+        transitStopAsPlace(stop, transitDataset, noticeClock),
+      ),
+    [noticeClock, transitDataset],
+  );
   const routeablePlaces = useMemo(() => {
     const placeIds = new Set(places.map((place) => place.id));
-    return [...places, ...TRANSIT_PLACES.filter((place) => !placeIds.has(place.id))];
-  }, [places]);
-  const noticeClock = useActiveReferenceClock(publicNotices);
+    return [...places, ...transitPlaces.filter((place) => !placeIds.has(place.id))];
+  }, [places, transitPlaces]);
   const locatedNotices = useMemo(
     () => locateActiveNotices(publicNotices, routeablePlaces, noticeClock),
     [noticeClock, publicNotices, routeablePlaces],
@@ -165,14 +190,22 @@ export function CampusScreen({
     () => filterPlacesByCategories(places, activeCategories),
     [activeCategories, places],
   );
-  const selectedTransitLine = CAMPUS_TRANSIT.lines.find(
+  const selectedTransitLine = transitDataset.lines.find(
     (line) => line.id === selectedTransitLineId,
   );
   const selectedTransitStops = selectedTransitLine
-    ? CAMPUS_TRANSIT.stops.filter((stop) =>
+    ? transitDataset.stops.filter((stop) =>
         selectedTransitLine.stopIds.includes(stop.id),
       )
     : [];
+  const activeSelectedTransitStop = useMemo(
+    () => transitStopForPlaceId(selectedId, transitDataset),
+    [selectedId, transitDataset],
+  );
+  const transitValidityState = useMemo(
+    () => effectiveTransitValidityState(transitDataset, noticeClock),
+    [noticeClock, transitDataset],
+  );
   const hasCategoryFilters = categories.some(
     (category) => !activeCategories.has(category.code),
   );
@@ -185,14 +218,26 @@ export function CampusScreen({
       repository.list(),
       repository.categories?.() ?? defaultCategories,
       repository.accessibility?.() ?? [],
+      repository.transit?.() ?? CAMPUS_TRANSIT,
     ])
-      .then(([catalog, publishedCategories, resources]) => {
+      .then(([catalog, publishedCategories, resources, publishedTransit]) => {
         if (!isCurrent) return;
         setCategories(publishedCategories);
         setActiveCategories(
           new Set(publishedCategories.map((category) => category.code)),
         );
         setAccessibility(resources);
+        setTransitDataset(publishedTransit);
+        setSelectedTransitLineId((current) =>
+          current && publishedTransit.lines.some((line) => line.id === current)
+            ? current
+            : null,
+        );
+        setSelectedTransitStopId((current) =>
+          current && publishedTransit.stops.some((stop) => stop.id === current)
+            ? current
+            : null,
+        );
         const categoryMap = new Map(
           publishedCategories.map((category) => [category.code, category]),
         );
@@ -275,9 +320,13 @@ export function CampusScreen({
     }
 
     setSelectedId(place.id);
-    const transitStop = transitStopForPlaceId(place.id);
+    const transitStop = transitStopForPlaceId(place.id, transitDataset);
     if (transitStop) {
-      const servingLine = servingTransitLine(transitStop, selectedTransitLineId);
+      const servingLine = servingTransitLine(
+        transitStop,
+        selectedTransitLineId,
+        transitDataset,
+      );
       setSelectedTransitStopId(transitStop.id);
       setSelectedTransitLineId(servingLine?.id ?? null);
     } else {
@@ -396,27 +445,27 @@ export function CampusScreen({
   function planRouteToPlace(place: Place): void {
     setRouteDestinationId(place.id);
     setSelectedId(place.id);
-    const transitStop = transitStopForPlaceId(place.id);
+    const transitStop = transitStopForPlaceId(place.id, transitDataset);
     setSelectedTransitStopId(transitStop?.id ?? null);
     setViewMode('map');
     setRouteExpandRequest((current) => current + 1);
     setMapSelectionTarget(null);
     const servingLine = transitStop
-      ? servingTransitLine(transitStop, selectedTransitLineId)
+      ? servingTransitLine(transitStop, selectedTransitLineId, transitDataset)
       : undefined;
     setSelectedTransitLineId(servingLine?.id ?? null);
   }
 
   function planRouteToStop(stop: TransitStop): void {
-    planRouteToPlace(transitStopAsPlace(stop));
+    planRouteToPlace(transitStopAsPlace(stop, transitDataset, noticeClock));
     setSelectedTransitStopId(stop.id);
   }
 
   function selectTransitStop(stop: TransitStop): void {
     setSelectedTransitStopId(stop.id);
-    const servingLine = servingTransitLine(stop, selectedTransitLineId);
+    const servingLine = servingTransitLine(stop, selectedTransitLineId, transitDataset);
     setSelectedTransitLineId(servingLine?.id ?? selectedTransitLineId);
-    const placeId = transitStopAsPlace(stop).id;
+    const placeId = transitStopAsPlace(stop, transitDataset, noticeClock).id;
     setSelectedId(placeId);
     if (mapSelectionTarget) {
       if (mapSelectionTarget === 'origin') {
@@ -434,399 +483,532 @@ export function CampusScreen({
     if (result?.status !== 'found') setSelectedStepIndex(null);
   }
 
-  return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.content}>
-        <View style={styles.header}>
-          <Image
-            accessibilityLabel="Marca de la Universidad Complutense de Madrid"
-            accessible
-            resizeMode="contain"
-            source={UcmLogo}
-            style={styles.logo}
-          />
-          <View style={styles.titleGroup}>
-            <Text style={styles.eyebrow}>CAMPUS DE MONCLOA</Text>
-            <Text accessibilityRole="header" style={styles.title}>
-              UniMovil
-            </Text>
-            <Text style={styles.subtitle}>Explora la Complutense</Text>
-          </View>
-          <View style={styles.headerActions}>
-            <Link href="/account" asChild>
-              <Pressable accessibilityRole="button" style={styles.headerAction}>
-                <Text style={styles.headerActionText}>Cuenta</Text>
-              </Pressable>
-            </Link>
-            <Link href="/incidents" asChild>
-              <Pressable accessibilityRole="button" style={styles.headerAction}>
-                <Text style={styles.headerActionText}>Incidencias</Text>
-              </Pressable>
-            </Link>
-            <Link href={'/notices' as Href} asChild>
-              <Pressable accessibilityRole="button" style={styles.headerAction}>
-                <Text style={styles.headerActionText}>Avisos</Text>
-              </Pressable>
-            </Link>
-          </View>
-        </View>
+  const headerBar = (
+    <View style={styles.header}>
+      <Image
+        accessibilityLabel="Marca de la Universidad Complutense de Madrid"
+        accessible
+        resizeMode="contain"
+        source={UcmLogo}
+        style={styles.logo}
+      />
+      <View style={styles.titleGroup}>
+        <Text accessibilityRole="header" style={styles.title}>
+          UniMovil
+        </Text>
+        <Text numberOfLines={1} style={styles.subtitle}>
+          Campus de Moncloa
+        </Text>
+      </View>
+      <View style={styles.headerActions}>
+        <Link href="/account" asChild>
+          <Pressable accessibilityRole="button" style={styles.headerAction}>
+            <Text style={styles.headerActionText}>Cuenta</Text>
+          </Pressable>
+        </Link>
+        <Link href="/incidents" asChild>
+          <Pressable accessibilityRole="button" style={styles.headerAction}>
+            <Text style={styles.headerActionText}>Incidencias</Text>
+          </Pressable>
+        </Link>
+        <Link href={'/notices' as Href} asChild>
+          <Pressable accessibilityRole="button" style={styles.headerAction}>
+            <Text style={styles.headerActionText}>Avisos</Text>
+          </Pressable>
+        </Link>
+      </View>
+    </View>
+  );
 
-        <View style={styles.intro}>
-          <Text style={styles.introTitle}>Encuentra tu próximo destino</Text>
-          <Text style={styles.introText}>
-            Busca facultades, bibliotecas, paradas y otros lugares del campus.
+  const searchBox =
+    catalogState === 'ready' ? (
+      <PlaceSearch
+        onClear={clearSearch}
+        onQueryChange={(value) => {
+          setQuery(value);
+          setSelectedId(null);
+          setCategoryAnnouncement('');
+        }}
+        onSelect={selectPlace}
+        places={routeablePlaces}
+        query={query}
+      />
+    ) : (
+      <View style={styles.searchPlaceholder}>
+        {catalogState === 'loading' ? (
+          <>
+            <ActivityIndicator color={colors.googleBlue} size="small" />
+            <Text style={styles.statusText}>Cargando lugares…</Text>
+          </>
+        ) : (
+          <View style={styles.catalogError}>
+            <Text accessibilityRole="alert" style={styles.errorText}>
+              No se pudo cargar el catálogo de lugares.
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={retryCatalog}
+              style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.retryText}>Reintentar catálogo</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    );
+
+  const categoryFiltersBar = catalogState === 'ready' && (
+    <PlaceCategoryFilters
+      categories={categories}
+      activeCategories={activeCategories}
+      onReset={resetCategories}
+      onToggle={toggleCategory}
+    />
+  );
+
+  const announcementBanner = categoryAnnouncement.length > 0 && (
+    <View style={styles.announcementPill}>
+      <Text
+        accessibilityLiveRegion="polite"
+        style={styles.categoryAnnouncement}
+        testID="category-announcement"
+      >
+        {categoryAnnouncement}
+      </Text>
+    </View>
+  );
+
+  const selectedPlaceCard = selectedPlace ? (
+    <View style={styles.placeCard}>
+      <Text style={styles.placeCardTitle}>{selectedPlace.name}</Text>
+      <Text style={styles.placeCardMeta}>
+        {selectedPlace.name} · Fuente: {selectedPlace.source.name ?? 'OpenStreetMap'} ·{' '}
+        {selectedPlace.source.url} {selectedPlace.source.license} · Fecha de
+        comprobación: {selectedPlace.source.checkedAt}
+      </Text>
+      {selectedPlace.isOutdated && (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Información antigua · revisión pendiente.
           </Text>
         </View>
+      )}
+    </View>
+  ) : activeSelectedTransitStop ? (
+    <View style={styles.placeCard} testID="selected-transit-stop-card">
+      <Text style={styles.placeCardTitle}>
+        Parada {activeSelectedTransitStop.reference} · {activeSelectedTransitStop.name}
+      </Text>
+      <Text style={styles.placeCardMeta}>
+        Origen:{' '}
+        {transitRecordProvenanceLabel(activeSelectedTransitStop, transitDataset)} ·
+        Última comprobación:{' '}
+        {formatTransitTimestampDate(transitDataset.source.checkedAt)}
+      </Text>
+      {activeSelectedTransitStop.sourceKind === 'manual' &&
+      activeSelectedTransitStop.manualQualityStatus === 'provisional' ? (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Dato manual provisional · pendiente de confirmación.
+          </Text>
+        </View>
+      ) : activeSelectedTransitStop.sourceKind !== 'manual' &&
+        transitValidityState === 'outdated' ? (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Horario GTFS desactualizado · periodo de servicio vencido.
+          </Text>
+        </View>
+      ) : activeSelectedTransitStop.sourceKind !== 'manual' &&
+        transitValidityState === 'unknown' ? (
+        <View style={styles.outdatedBadge}>
+          <Text style={styles.outdatedText}>
+            Vigencia del horario GTFS no declarada.
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  ) : null;
 
-        {catalogState === 'ready' ? (
-          <PlaceSearch
-            onClear={clearSearch}
-            onQueryChange={(value) => {
-              setQuery(value);
-              setSelectedId(null);
-              setCategoryAnnouncement('');
-            }}
-            onSelect={selectPlace}
-            places={routeablePlaces}
-            query={query}
-          />
-        ) : (
-          <View style={styles.searchPlaceholder}>
-            {catalogState === 'loading' ? (
+  const toolsStack = (
+    <View style={styles.toolsStack}>
+      <RoutePlanner
+        accessibility={accessibility}
+        currentLocation={currentLocation}
+        destinationId={routeDestinationId}
+        expandRequest={routeExpandRequest}
+        mapSelectionTarget={mapSelectionTarget}
+        notices={publicNotices}
+        onDestinationChange={(placeId) => {
+          setRouteDestinationId(placeId);
+          const transitStop = transitStopForPlaceId(placeId, transitDataset);
+          if (transitStop) {
+            setSelectedTransitStopId(transitStop.id);
+            setSelectedTransitLineId(
+              servingTransitLine(transitStop, selectedTransitLineId, transitDataset)
+                ?.id ?? null,
+            );
+          }
+        }}
+        onOriginChange={(placeId) => {
+          setRouteOriginId(placeId);
+          setOriginUsesCurrentLocation(false);
+        }}
+        onSelectTransitLine={(lineId) => {
+          setSelectedTransitLineId(lineId);
+          setSelectedTransitStopId(null);
+        }}
+        onPickOnMap={setMapSelectionTarget}
+        onRouteChange={handleRouteChange}
+        onTransitRouteChange={setActiveTransitRoute}
+        onSelectStep={setSelectedStepIndex}
+        onUseCurrentLocation={() => {
+          setRouteOriginId(null);
+          setOriginUsesCurrentLocation(true);
+          showLocationDisclosure();
+        }}
+        originId={routeOriginId}
+        originUsesCurrentLocation={originUsesCurrentLocation}
+        places={routeablePlaces}
+        selectedStepIndex={selectedStepIndex}
+        transitDataset={transitDataset}
+      />
+
+      <NearbyPlaces
+        currentLocation={currentLocation}
+        onRequestLocation={showLocationDisclosure}
+        onRouteToPlace={planRouteToPlace}
+        onViewPlace={selectPlace}
+        places={routeablePlaces}
+      />
+
+      <TransitPanel
+        dataset={transitDataset}
+        onRouteToStop={planRouteToStop}
+        onSelectLine={(line: TransitLine) => {
+          setActiveTransitRoute(null);
+          setSelectedTransitLineId(line.id);
+          setSelectedTransitStopId(null);
+          setViewMode('map');
+        }}
+        onSelectStop={selectTransitStop}
+        selectedLineId={selectedTransitLineId}
+        selectedStopId={selectedTransitStopId}
+      />
+
+      <MobilityResourcesPanel
+        accessibility={accessibility}
+        currentLocation={currentLocation}
+        onRequestLocation={showLocationDisclosure}
+        onRouteToPlace={planRouteToPlace}
+        onViewPlace={selectPlace}
+        places={routeablePlaces}
+      />
+    </View>
+  );
+
+  const mapActionButtons = (
+    <View style={styles.mapActions}>
+      <Pressable
+        accessibilityHint={
+          currentLocation
+            ? 'Vuelve a centrar el mapa en la posición guardada en memoria.'
+            : 'Muestra información sobre el uso antes de solicitar permiso.'
+        }
+        accessibilityLabel={
+          currentLocation
+            ? 'Centrar el mapa en tu ubicación'
+            : 'Mostrar mi ubicación aproximada'
+        }
+        accessibilityRole="button"
+        accessibilityState={{ disabled: locationStatus === 'loading' }}
+        disabled={locationStatus === 'loading'}
+        onPress={showLocationDisclosure}
+        style={({ pressed }) => [
+          styles.locationButton,
+          locationStatus === 'loading' && styles.disabled,
+          pressed && styles.pressed,
+        ]}
+        testID="show-current-location"
+      >
+        <Text accessibilityElementsHidden style={styles.locationButtonIcon}>
+          ◎
+        </Text>
+        <Text style={styles.locationButtonText}>Ubicación</Text>
+      </Pressable>
+      <Pressable
+        accessibilityLabel={
+          viewMode === 'map' ? 'Mostrar lista de lugares' : 'Mostrar mapa del campus'
+        }
+        accessibilityRole="button"
+        accessibilityState={{ disabled: catalogState !== 'ready' }}
+        disabled={catalogState !== 'ready'}
+        onPress={() => setViewMode(viewMode === 'map' ? 'list' : 'map')}
+        style={({ pressed }) => [
+          styles.viewToggle,
+          catalogState !== 'ready' && styles.disabled,
+          pressed && styles.pressed,
+        ]}
+        testID="toggle-map-list"
+      >
+        <Text style={styles.viewToggleText}>
+          {viewMode === 'map' ? 'Lista' : 'Mapa'}
+        </Text>
+      </Pressable>
+    </View>
+  );
+
+  const locationOverlay = (locationStatus !== 'idle' || locationDisclosureOpen) && (
+    <View style={styles.locationOverlayStack}>
+      {locationStatus !== 'idle' && (
+        <View style={styles.locationFeedback} testID="location-feedback">
+          {locationStatus === 'loading' && (
+            <ActivityIndicator color={colors.googleBlue} size="small" />
+          )}
+          <Text
+            accessibilityLiveRegion={
+              locationStatus === 'loading' || locationStatus === 'located'
+                ? 'polite'
+                : 'assertive'
+            }
+            accessibilityRole={
+              locationStatus === 'permission-denied' ||
+              locationStatus === 'services-disabled' ||
+              locationStatus === 'unavailable' ||
+              locationStatus === 'error'
+                ? 'alert'
+                : undefined
+            }
+            style={styles.locationMessage}
+          >
+            {locationStatus === 'loading'
+              ? 'Buscando una posición aproximada…'
+              : locationStatus === 'located'
+                ? 'Se muestra tu ubicación aproximada en el mapa.'
+                : locationStatus === 'permission-denied'
+                  ? locationCanAskAgain
+                    ? 'No se concedió el permiso. Puedes seguir usando el mapa manualmente.'
+                    : 'El permiso está bloqueado. Puedes activarlo en Ajustes.'
+                  : locationStatus === 'services-disabled'
+                    ? 'La ubicación del dispositivo está desactivada. El mapa manual sigue disponible.'
+                    : locationStatus === 'unavailable'
+                      ? 'No se obtuvo una posición ahora. Puedes volver a intentarlo.'
+                      : 'No se pudo consultar la ubicación. Puedes volver a intentarlo.'}
+          </Text>
+          {locationStatus !== 'loading' && locationStatus !== 'located' && (
+            <Pressable
+              accessibilityRole="button"
+              onPress={retryLocation}
+              style={({ pressed }) => [styles.locationRetry, pressed && styles.pressed]}
+              testID="retry-location"
+            >
+              <Text style={styles.locationRetryText}>
+                {locationStatus === 'permission-denied' && !locationCanAskAgain
+                  ? 'Abrir Ajustes'
+                  : 'Reintentar'}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+
+      {locationDisclosureOpen && (
+        <View accessibilityRole="alert" style={styles.locationDisclosure}>
+          <Text style={styles.locationDisclosureTitle}>Usar tu ubicación</Text>
+          <Text style={styles.locationMessage}>
+            UniMovil pedirá permiso para obtener una posición aproximada y centrar el
+            mapa. La posición se conserva solo en memoria. El proveedor cartográfico
+            recibe las teselas del área visible y puede inferir la zona consultada; la
+            aplicación no envía directamente tus coordenadas.
+          </Text>
+          <View style={styles.disclosureActions}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setLocationDisclosureOpen(false)}
+              style={styles.locationRetry}
+            >
+              <Text style={styles.locationRetryText}>Ahora no</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setLocationDisclosureOpen(false);
+                void locateCurrentPosition();
+              }}
+              style={styles.locationConfirm}
+            >
+              <Text style={styles.locationConfirmText}>Continuar</Text>
+            </Pressable>
+          </View>
+        </View>
+      )}
+    </View>
+  );
+
+  const mapNode = (
+    <CampusMap
+      onSelect={(placeId) => {
+        selectMapPlace(placeId);
+      }}
+      currentLocation={currentLocation}
+      locationCenterRequest={locationCenterRequest}
+      onResetFilters={resetCategories}
+      onSelectTransitStop={selectTransitStop}
+      places={mapPlaces}
+      selectedId={selectedId}
+      selectedTransitLine={activeTransitRoute ? null : (selectedTransitLine ?? null)}
+      transitRoute={activeTransitRoute}
+      transitStops={
+        activeTransitRoute
+          ? [activeTransitRoute.originStop, activeTransitRoute.destinationStop]
+          : selectedTransitStops
+      }
+      incidents={publicIncidents}
+      onSelectIncident={(publicId) =>
+        router.push(`/incidents?incidentId=${encodeURIComponent(publicId)}`)
+      }
+      notices={locatedNotices}
+      selectedNoticeId={activeSelectedNoticeId}
+      onSelectNotice={(publicId) =>
+        router.push(`/notices?noticeId=${encodeURIComponent(publicId)}` as Href)
+      }
+      route={
+        activeTransitRoute
+          ? null
+          : routeResult?.status === 'found'
+            ? routeResult.route
+            : null
+      }
+      highlightedStepIndex={activeTransitRoute ? null : selectedStepIndex}
+      showEmptyState={
+        catalogState === 'ready' &&
+        mapPlaces.length === 0 &&
+        !activeTransitRoute &&
+        selectedTransitStops.length === 0
+      }
+    />
+  );
+
+  const listNode = catalogState === 'ready' && (
+    <ScrollView
+      contentContainerStyle={styles.listContent}
+      keyboardShouldPersistTaps="handled"
+      style={styles.listViewport}
+    >
+      <PlaceResults
+        onClear={clearSearch}
+        onSelect={selectPlace}
+        onResetFilters={resetCategories}
+        places={visiblePlaces}
+        query={query}
+        selectedId={selectedId}
+        hasCategoryFilters={hasCategoryFilters}
+      />
+      {!isWide && <MapAttribution />}
+    </ScrollView>
+  );
+
+  if (isWide) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.wideLayout}>
+          <View style={styles.sidebar}>
+            <View style={styles.sidebarTop}>
+              {headerBar}
+              {searchBox}
+            </View>
+            <ScrollView
+              contentContainerStyle={styles.sidebarScrollContent}
+              keyboardShouldPersistTaps="handled"
+              style={styles.sidebarScroll}
+            >
+              {selectedPlaceCard}
+              {toolsStack}
+            </ScrollView>
+            <View style={styles.sidebarFooter}>
+              <MapAttribution />
+            </View>
+          </View>
+
+          <View style={styles.mapStage}>
+            {viewMode === 'map' ? (
               <>
-                <ActivityIndicator color={colors.universityRed} size="small" />
-                <Text style={styles.statusText}>Cargando lugares…</Text>
+                {mapNode}
+                <View pointerEvents="box-none" style={styles.floatingTopWide}>
+                  {categoryFiltersBar}
+                  {announcementBanner}
+                </View>
+                <View pointerEvents="box-none" style={styles.floatingBottomRight}>
+                  {mapActionButtons}
+                </View>
+                {locationOverlay && (
+                  <View pointerEvents="box-none" style={styles.floatingBottomLeft}>
+                    {locationOverlay}
+                  </View>
+                )}
               </>
             ) : (
-              <View style={styles.catalogError}>
-                <Text accessibilityRole="alert" style={styles.errorText}>
-                  No se pudo cargar el catálogo de lugares.
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={retryCatalog}
-                  style={({ pressed }) => [
-                    styles.retryButton,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={styles.retryText}>Reintentar catálogo</Text>
-                </Pressable>
+              <View style={styles.listStage}>
+                <View style={styles.listStageTop}>
+                  <View style={styles.listStageFilterRow}>
+                    <View style={styles.listFilterFlex}>{categoryFiltersBar}</View>
+                    {mapActionButtons}
+                  </View>
+                  {announcementBanner}
+                  {locationOverlay}
+                </View>
+                <View style={styles.listStageBody}>{listNode}</View>
               </View>
             )}
           </View>
-        )}
+        </View>
+      </SafeAreaView>
+    );
+  }
 
-        {catalogState === 'ready' && (
-          <PlaceCategoryFilters
-            categories={categories}
-            activeCategories={activeCategories}
-            onReset={resetCategories}
-            onToggle={toggleCategory}
-          />
-        )}
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.mobileLayout}>
+        <View style={styles.mobileTopBar}>
+          {headerBar}
+          <View style={styles.searchSlot}>{searchBox}</View>
+          {categoryFiltersBar}
+          {announcementBanner}
+          {viewMode === 'list' && (
+            <View style={styles.mobileListBar}>{mapActionButtons}</View>
+          )}
+          {locationOverlay}
+        </View>
 
-        {categoryAnnouncement.length > 0 && (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={styles.categoryAnnouncement}
-            testID="category-announcement"
-          >
-            {categoryAnnouncement}
-          </Text>
-        )}
-
-        {selectedPlace && (
-          <View>
-            <Text>
-              {selectedPlace.name} · Fuente:{' '}
-              {selectedPlace.source.name ?? 'OpenStreetMap'} ·{' '}
-              {selectedPlace.source.url} {selectedPlace.source.license} · Fecha de
-              comprobación: {selectedPlace.source.checkedAt}
-            </Text>
-            {selectedPlace.isOutdated && (
-              <Text>Información antigua · revisión pendiente.</Text>
-            )}
-          </View>
-        )}
-        <RoutePlanner
-          accessibility={accessibility}
-          currentLocation={currentLocation}
-          destinationId={routeDestinationId}
-          expandRequest={routeExpandRequest}
-          mapSelectionTarget={mapSelectionTarget}
-          notices={publicNotices}
-          onDestinationChange={(placeId) => {
-            setRouteDestinationId(placeId);
-            const transitStop = transitStopForPlaceId(placeId);
-            if (transitStop) {
-              setSelectedTransitStopId(transitStop.id);
-              setSelectedTransitLineId(
-                servingTransitLine(transitStop, selectedTransitLineId)?.id ?? null,
-              );
-            }
-          }}
-          onOriginChange={(placeId) => {
-            setRouteOriginId(placeId);
-            setOriginUsesCurrentLocation(false);
-          }}
-          onSelectTransitLine={(lineId) => {
-            setSelectedTransitLineId(lineId);
-            setSelectedTransitStopId(null);
-          }}
-          onPickOnMap={setMapSelectionTarget}
-          onRouteChange={handleRouteChange}
-          onSelectStep={setSelectedStepIndex}
-          onUseCurrentLocation={() => {
-            setRouteOriginId(null);
-            setOriginUsesCurrentLocation(true);
-            showLocationDisclosure();
-          }}
-          originId={routeOriginId}
-          originUsesCurrentLocation={originUsesCurrentLocation}
-          places={routeablePlaces}
-          selectedStepIndex={selectedStepIndex}
-        />
-
-        <NearbyPlaces
-          currentLocation={currentLocation}
-          onRequestLocation={showLocationDisclosure}
-          onRouteToPlace={planRouteToPlace}
-          onViewPlace={selectPlace}
-          places={routeablePlaces}
-        />
-
-        <TransitPanel
-          dataset={CAMPUS_TRANSIT}
-          onRouteToStop={planRouteToStop}
-          onSelectLine={(line: TransitLine) => {
-            setSelectedTransitLineId(line.id);
-            setSelectedTransitStopId(null);
-            setViewMode('map');
-          }}
-          onSelectStop={selectTransitStop}
-          selectedLineId={selectedTransitLineId}
-          selectedStopId={selectedTransitStopId}
-        />
-
-        <MobilityResourcesPanel
-          accessibility={accessibility}
-          currentLocation={currentLocation}
-          onRequestLocation={showLocationDisclosure}
-          onRouteToPlace={planRouteToPlace}
-          onViewPlace={selectPlace}
-          places={routeablePlaces}
-        />
-
-        <View style={[styles.mapHeading, viewMode === 'list' && styles.listHeading]}>
-          {viewMode === 'map' && (
-            <View style={styles.mapHeadingCopy}>
-              <Text accessibilityRole="header" style={styles.sectionTitle}>
-                Mapa del campus
-              </Text>
+        <View style={styles.mobileMapViewport}>
+          {viewMode === 'map' ? (
+            <>
+              {mapNode}
+              <View pointerEvents="box-none" style={styles.floatingBottomRightMobile}>
+                {mapActionButtons}
+              </View>
+            </>
+          ) : (
+            <View style={styles.mobileListBody}>
+              {selectedPlaceCard}
+              {listNode}
             </View>
           )}
-          <View style={styles.mapActions}>
-            <Pressable
-              accessibilityHint={
-                currentLocation
-                  ? 'Vuelve a centrar el mapa en la posición guardada en memoria.'
-                  : 'Muestra información sobre el uso antes de solicitar permiso.'
-              }
-              accessibilityLabel={
-                currentLocation
-                  ? 'Centrar el mapa en tu ubicación'
-                  : 'Mostrar mi ubicación aproximada'
-              }
-              accessibilityRole="button"
-              accessibilityState={{ disabled: locationStatus === 'loading' }}
-              disabled={locationStatus === 'loading'}
-              onPress={showLocationDisclosure}
-              style={({ pressed }) => [
-                styles.locationButton,
-                locationStatus === 'loading' && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-              testID="show-current-location"
-            >
-              <Text accessibilityElementsHidden style={styles.locationButtonIcon}>
-                ◎
-              </Text>
-              <Text style={styles.locationButtonText}>Ubicación</Text>
-            </Pressable>
-            <Pressable
-              accessibilityLabel={
-                viewMode === 'map'
-                  ? 'Mostrar lista de lugares'
-                  : 'Mostrar mapa del campus'
-              }
-              accessibilityRole="button"
-              accessibilityState={{ disabled: catalogState !== 'ready' }}
-              disabled={catalogState !== 'ready'}
-              onPress={() => setViewMode(viewMode === 'map' ? 'list' : 'map')}
-              style={({ pressed }) => [
-                styles.viewToggle,
-                catalogState !== 'ready' && styles.disabled,
-                pressed && styles.pressed,
-              ]}
-              testID="toggle-map-list"
-            >
-              <Text style={styles.viewToggleText}>
-                {viewMode === 'map' ? 'Lista' : 'Mapa'}
-              </Text>
-            </Pressable>
-          </View>
         </View>
 
         {viewMode === 'map' && (
-          <Text style={styles.sectionDescription}>
-            Arrastra el mapa o utiliza los controles para orientarte.
-          </Text>
-        )}
-
-        {locationStatus !== 'idle' && (
-          <View style={styles.locationFeedback} testID="location-feedback">
-            {locationStatus === 'loading' && (
-              <ActivityIndicator color={colors.universityRed} size="small" />
-            )}
-            <Text
-              accessibilityLiveRegion={
-                locationStatus === 'loading' || locationStatus === 'located'
-                  ? 'polite'
-                  : 'assertive'
-              }
-              accessibilityRole={
-                locationStatus === 'permission-denied' ||
-                locationStatus === 'services-disabled' ||
-                locationStatus === 'unavailable' ||
-                locationStatus === 'error'
-                  ? 'alert'
-                  : undefined
-              }
-              style={styles.locationMessage}
+          <View style={styles.bottomSheet}>
+            <View style={styles.sheetHandle} />
+            <ScrollView
+              contentContainerStyle={styles.sheetContent}
+              keyboardShouldPersistTaps="handled"
             >
-              {locationStatus === 'loading'
-                ? 'Buscando una posición aproximada…'
-                : locationStatus === 'located'
-                  ? 'Se muestra tu ubicación aproximada en el mapa.'
-                  : locationStatus === 'permission-denied'
-                    ? locationCanAskAgain
-                      ? 'No se concedió el permiso. Puedes seguir usando el mapa manualmente.'
-                      : 'El permiso está bloqueado. Puedes activarlo en Ajustes.'
-                    : locationStatus === 'services-disabled'
-                      ? 'La ubicación del dispositivo está desactivada. El mapa manual sigue disponible.'
-                      : locationStatus === 'unavailable'
-                        ? 'No se obtuvo una posición ahora. Puedes volver a intentarlo.'
-                        : 'No se pudo consultar la ubicación. Puedes volver a intentarlo.'}
-            </Text>
-            {locationStatus !== 'loading' && locationStatus !== 'located' && (
-              <Pressable
-                accessibilityRole="button"
-                onPress={retryLocation}
-                style={({ pressed }) => [
-                  styles.locationRetry,
-                  pressed && styles.pressed,
-                ]}
-                testID="retry-location"
-              >
-                <Text style={styles.locationRetryText}>
-                  {locationStatus === 'permission-denied' && !locationCanAskAgain
-                    ? 'Abrir Ajustes'
-                    : 'Reintentar'}
-                </Text>
-              </Pressable>
-            )}
-          </View>
-        )}
-
-        {locationDisclosureOpen && (
-          <View accessibilityRole="alert" style={styles.locationDisclosure}>
-            <Text style={styles.locationDisclosureTitle}>Usar tu ubicación</Text>
-            <Text style={styles.locationMessage}>
-              UniMovil pedirá permiso para obtener una posición aproximada y centrar el
-              mapa. La posición se conserva solo en memoria. El proveedor cartográfico
-              recibe las teselas del área visible y puede inferir la zona consultada; la
-              aplicación no envía directamente tus coordenadas.
-            </Text>
-            <View style={styles.disclosureActions}>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setLocationDisclosureOpen(false)}
-                style={styles.locationRetry}
-              >
-                <Text style={styles.locationRetryText}>Ahora no</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  setLocationDisclosureOpen(false);
-                  void locateCurrentPosition();
-                }}
-                style={styles.locationRetry}
-              >
-                <Text style={styles.locationRetryText}>Continuar</Text>
-              </Pressable>
-            </View>
-          </View>
-        )}
-
-        <View style={styles.viewport}>
-          {viewMode === 'map' ? (
-            <>
-              <CampusMap
-                onSelect={(placeId) => {
-                  selectMapPlace(placeId);
-                }}
-                currentLocation={currentLocation}
-                locationCenterRequest={locationCenterRequest}
-                onResetFilters={resetCategories}
-                onSelectTransitStop={selectTransitStop}
-                places={mapPlaces}
-                selectedId={selectedId}
-                selectedTransitLine={selectedTransitLine ?? null}
-                transitStops={selectedTransitStops}
-                incidents={publicIncidents}
-                onSelectIncident={(publicId) =>
-                  router.push(`/incidents?incidentId=${encodeURIComponent(publicId)}`)
-                }
-                notices={locatedNotices}
-                selectedNoticeId={activeSelectedNoticeId}
-                onSelectNotice={(publicId) =>
-                  router.push(
-                    `/notices?noticeId=${encodeURIComponent(publicId)}` as Href,
-                  )
-                }
-                route={routeResult?.status === 'found' ? routeResult.route : null}
-                highlightedStepIndex={selectedStepIndex}
-                showEmptyState={
-                  catalogState === 'ready' &&
-                  mapPlaces.length === 0 &&
-                  selectedTransitStops.length === 0
-                }
-              />
+              {selectedPlaceCard}
+              {toolsStack}
               <MapAttribution />
-            </>
-          ) : (
-            catalogState === 'ready' && (
-              <ScrollView
-                contentContainerStyle={styles.listContent}
-                keyboardShouldPersistTaps="handled"
-                style={styles.listViewport}
-              >
-                <PlaceResults
-                  onClear={clearSearch}
-                  onSelect={selectPlace}
-                  onResetFilters={resetCategories}
-                  places={visiblePlaces}
-                  query={query}
-                  selectedId={selectedId}
-                  hasCategoryFilters={hasCategoryFilters}
-                />
-                <MapAttribution />
-              </ScrollView>
-            )
-          )}
-        </View>
+            </ScrollView>
+          </View>
+        )}
       </View>
     </SafeAreaView>
   );
@@ -837,81 +1019,216 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.canvas,
   },
-  content: {
+  wideLayout: {
     flex: 1,
-    gap: 9,
-    paddingHorizontal: 20,
+    flexDirection: 'row',
+    backgroundColor: colors.canvas,
+  },
+  sidebar: {
+    width: 400,
+    backgroundColor: colors.surface,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+    zIndex: 25,
+    elevation: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 2, height: 0 },
+  },
+  sidebarTop: {
+    gap: 10,
+    paddingHorizontal: 14,
     paddingTop: 12,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
+    backgroundColor: colors.surface,
+    zIndex: 40,
+  },
+  sidebarScroll: {
+    flex: 1,
+  },
+  sidebarScrollContent: {
+    gap: 10,
+    padding: 14,
+  },
+  sidebarFooter: {
+    paddingHorizontal: 14,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairline,
+    backgroundColor: colors.surfaceAlt,
+  },
+  mapStage: {
+    flex: 1,
+    position: 'relative',
+    minWidth: 0,
+  },
+  floatingTopWide: {
+    position: 'absolute',
+    top: 14,
+    left: 16,
+    right: 16,
+    gap: 8,
+    zIndex: 15,
+  },
+  floatingBottomRight: {
+    position: 'absolute',
+    bottom: 24,
+    right: 64,
+    zIndex: 15,
+  },
+  floatingBottomLeft: {
+    position: 'absolute',
+    bottom: 24,
+    left: 16,
+    maxWidth: 380,
+    zIndex: 20,
+  },
+  searchSlot: {
+    zIndex: 40,
+  },
+  listStage: {
+    flex: 1,
+    backgroundColor: colors.canvas,
+  },
+  listStageTop: {
+    gap: 8,
+    padding: 16,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  listStageFilterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  listFilterFlex: {
+    flex: 1,
+    minWidth: 0,
+  },
+  listStageBody: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingTop: 12,
+  },
+  mobileLayout: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  mobileTopBar: {
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingTop: 8,
     paddingBottom: 8,
+    backgroundColor: colors.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
+    zIndex: 30,
+  },
+  mobileListBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  mobileMapViewport: {
+    flex: 1,
+    minHeight: 240,
+    position: 'relative',
+  },
+  mobileListBody: {
+    flex: 1,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    backgroundColor: colors.canvas,
+  },
+  floatingBottomRightMobile: {
+    position: 'absolute',
+    bottom: 14,
+    right: 64,
+    zIndex: 15,
+  },
+  bottomSheet: {
+    maxHeight: '42%',
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    elevation: 12,
+    shadowColor: '#000000',
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 },
+  },
+  sheetHandle: {
+    width: 36,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.border,
+    alignSelf: 'center',
+    marginTop: 8,
+    marginBottom: 4,
+  },
+  sheetContent: {
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingTop: 6,
+    paddingBottom: 14,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 13,
-    paddingBottom: 2,
+    gap: 8,
   },
   logo: {
-    width: 61,
-    height: 56,
+    width: 32,
+    height: 32,
     borderRadius: 8,
     backgroundColor: '#FFFFFF',
   },
   titleGroup: {
     flex: 1,
-    gap: 1,
+    minWidth: 0,
   },
-  headerActions: { gap: 5 },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 0,
+  },
   headerAction: {
-    minHeight: 36,
+    minHeight: 32,
     justifyContent: 'center',
-    paddingHorizontal: 9,
-    borderRadius: 10,
-    backgroundColor: colors.surface,
+    paddingHorizontal: 8,
+    borderRadius: 999,
+    backgroundColor: colors.canvas,
   },
   headerActionText: {
-    color: colors.universityRedDark,
+    color: colors.ink,
     fontSize: 11,
-    fontWeight: '700',
-  },
-  eyebrow: {
-    color: colors.universityRedDark,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.15,
+    fontWeight: '600',
   },
   title: {
     color: colors.ink,
-    fontSize: 23,
-    fontWeight: '800',
-    letterSpacing: -0.4,
+    fontSize: 17,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   },
   subtitle: {
     color: colors.muted,
-    fontSize: 12,
-  },
-  intro: {
-    gap: 4,
-    paddingTop: 5,
-  },
-  introTitle: {
-    color: colors.ink,
-    fontSize: 19,
-    fontWeight: '700',
-  },
-  introText: {
-    color: colors.muted,
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 11,
   },
   searchPlaceholder: {
-    minHeight: 58,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: 28,
     backgroundColor: colors.surface,
   },
   statusText: {
@@ -932,100 +1249,143 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   retryButton: {
-    minHeight: 48,
+    minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: '#F5E6EA',
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: colors.googleBlueSoft,
   },
   retryText: {
-    color: colors.universityRedDark,
-    fontSize: 13,
+    color: colors.googleBlueDark,
+    fontSize: 12,
     fontWeight: '700',
   },
   pressed: {
     opacity: 0.78,
   },
+  announcementPill: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    elevation: 2,
+    shadowColor: '#000000',
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+  },
   categoryAnnouncement: {
-    color: colors.universityRedDark,
+    color: colors.googleBlueDark,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  placeCard: {
+    gap: 6,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: colors.surfaceAlt,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.googleBlue,
+  },
+  placeCardTitle: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  placeCardMeta: {
+    color: colors.muted,
     fontSize: 12,
     lineHeight: 17,
   },
-  mapHeading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 10,
-    paddingTop: 1,
+  outdatedBadge: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: '#FEF3C7',
   },
-  listHeading: {
-    justifyContent: 'flex-end',
+  outdatedText: {
+    color: '#92400E',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  toolsStack: {
+    gap: 8,
   },
   mapActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-  },
-  mapHeadingCopy: {
-    flex: 1,
-    minWidth: 0,
-  },
-  sectionTitle: {
-    color: colors.ink,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  sectionDescription: {
-    color: colors.muted,
-    fontSize: 12,
-    lineHeight: 16,
+    gap: 8,
   },
   locationButton: {
-    minWidth: 82,
-    minHeight: 44,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    borderRadius: 14,
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: colors.border,
     backgroundColor: colors.surface,
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
   locationButtonIcon: {
-    color: colors.mapMarker,
-    fontSize: 20,
+    color: colors.googleBlue,
+    fontSize: 18,
     fontWeight: '700',
   },
   locationButtonText: {
     color: colors.ink,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
   },
   viewToggle: {
-    minWidth: 60,
-    minHeight: 44,
+    minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    backgroundColor: '#F2E3E7',
+    paddingHorizontal: 16,
+    borderRadius: 999,
+    backgroundColor: colors.googleBlue,
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
   },
   viewToggleText: {
-    color: colors.universityRedDark,
+    color: colors.surface,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
+  },
+  locationOverlayStack: {
+    gap: 8,
   },
   locationFeedback: {
-    minHeight: 44,
+    minHeight: 42,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 13,
+    borderRadius: 14,
     backgroundColor: colors.surface,
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOpacity: 0.12,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
   },
   locationMessage: {
     flex: 1,
@@ -1035,37 +1395,58 @@ const styles = StyleSheet.create({
   },
   locationDisclosure: {
     gap: 8,
-    padding: 12,
+    padding: 14,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 13,
+    borderRadius: 16,
     backgroundColor: colors.surface,
+    elevation: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
   },
-  locationDisclosureTitle: { color: colors.ink, fontSize: 13, fontWeight: '800' },
-  disclosureActions: { flexDirection: 'row', gap: 8, justifyContent: 'flex-end' },
+  locationDisclosureTitle: {
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  disclosureActions: {
+    flexDirection: 'row',
+    gap: 8,
+    justifyContent: 'flex-end',
+  },
   locationRetry: {
-    minHeight: 40,
+    minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: 8,
-    borderRadius: 10,
-    backgroundColor: '#F2E3E7',
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: colors.canvas,
   },
   locationRetryText: {
-    color: colors.universityRedDark,
+    color: colors.ink,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
+  },
+  locationConfirm: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: colors.googleBlue,
+  },
+  locationConfirmText: {
+    color: colors.surface,
+    fontSize: 12,
+    fontWeight: '600',
   },
   disabled: {
     opacity: 0.55,
-  },
-  viewport: {
-    flex: 1,
-    minHeight: 0,
   },
   listViewport: {
     flex: 1,
   },
   listContent: {
-    paddingBottom: 12,
+    paddingBottom: 16,
   },
 });

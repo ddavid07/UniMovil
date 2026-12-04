@@ -15,7 +15,13 @@ import {
   type RouteResult,
 } from '../domain/routing';
 import { assessAccessibleRoute, effectiveCertaintyStatus } from '../domain/mobility';
-import { calculateTransitRoute, type TransitRoute } from '../domain/transit';
+import {
+  CAMPUS_TRANSIT,
+  calculateTransitRoute,
+  formatTransitTimestampDate,
+  type TransitDataset,
+  type TransitRoute,
+} from '../domain/transit';
 import {
   isNoticeActive,
   type PublicNotice,
@@ -30,6 +36,7 @@ interface RoutePlannerProps {
   places: readonly Place[];
   accessibility?: readonly PublicAccessibilityResource[];
   notices?: readonly PublicNotice[];
+  transitDataset?: TransitDataset;
   originId: string | null;
   destinationId: string | null;
   originUsesCurrentLocation: boolean;
@@ -40,6 +47,7 @@ interface RoutePlannerProps {
   onPickOnMap: (endpoint: Endpoint) => void;
   mapSelectionTarget: Endpoint | null;
   onRouteChange: (result: RouteResult | null) => void;
+  onTransitRouteChange?: (route: TransitRoute | null) => void;
   onSelectStep: (stepIndex: number | null) => void;
   onSelectTransitLine: (lineId: string | null) => void;
   selectedStepIndex: number | null;
@@ -53,6 +61,7 @@ export function RoutePlanner({
   places,
   notices,
   accessibility = [],
+  transitDataset = CAMPUS_TRANSIT,
   originId,
   destinationId,
   originUsesCurrentLocation,
@@ -63,6 +72,7 @@ export function RoutePlanner({
   onPickOnMap,
   mapSelectionTarget,
   onRouteChange,
+  onTransitRouteChange,
   onSelectStep,
   onSelectTransitLine,
   selectedStepIndex,
@@ -113,8 +123,9 @@ export function RoutePlanner({
       originCoordinates,
       destination.coordinates,
       now ?? clock,
+      transitDataset,
     );
-  }, [clock, destination, now, originCoordinates]);
+  }, [clock, destination, now, originCoordinates, transitDataset]);
 
   const routeAffectingNotices = useMemo(() => {
     if (!notices || notices.length === 0) return [];
@@ -132,6 +143,10 @@ export function RoutePlanner({
   useEffect(() => {
     onRouteChange(result);
   }, [onRouteChange, result]);
+
+  useEffect(() => {
+    onTransitRouteChange?.(selectedMode === 'transit' ? transitRoute : null);
+  }, [onTransitRouteChange, selectedMode, transitRoute]);
 
   useEffect(() => {
     if (expandRequest > 0) setExpanded(true);
@@ -181,6 +196,8 @@ export function RoutePlanner({
         <Text style={styles.endpointLabel}>{isOrigin ? 'Origen' : 'Destino'}</Text>
         <TextInput
           accessibilityLabel={isOrigin ? 'Origen de la ruta' : 'Destino de la ruta'}
+          autoCorrect={false}
+          spellCheck={false}
           onChangeText={(value) => {
             setSelectedMode('walking');
             onSelectTransitLine(null);
@@ -482,11 +499,30 @@ export function RoutePlanner({
 }
 
 function TransitRouteDetails({ route }: { route: TransitRoute }) {
+  const isManual = route.lineSourceKind === 'manual';
   return (
     <View accessibilityLabel="Detalles de la ruta en autobús" style={styles.resultCard}>
       <Text accessibilityRole="header" style={styles.resultTitle}>
         Autobús {route.lineReference} · {route.headsign}
       </Text>
+      {isManual ? (
+        <Text style={styles.explanation}>
+          Origen de la línea:{' '}
+          {route.lineManualQualityStatus === 'provisional'
+            ? 'Registro manual · Provisional (pendiente de confirmación).'
+            : 'Registro manual · Confirmado.'}
+        </Text>
+      ) : route.feedValidityState === 'outdated' ? (
+        <View accessibilityRole="alert" style={styles.noticeAlertCard}>
+          <Text style={styles.noticeAlertTitle}>
+            Horario GTFS desactualizado · el periodo de servicio declarado ha vencido.
+          </Text>
+        </View>
+      ) : route.feedValidityState === 'unknown' ? (
+        <Text style={styles.explanation}>
+          Vigencia del horario GTFS no declarada; verifica el servicio antes de viajar.
+        </Text>
+      ) : null}
       <Text style={styles.resultSummary}>
         {formatRouteDistance(route.totalDistanceMeters)} ·{' '}
         {formatRouteDuration(route.durationMinutes)} · {route.transfers} transbordos
@@ -503,8 +539,9 @@ function TransitRouteDetails({ route }: { route: TransitRoute }) {
       <Text style={styles.explanation}>
         Duración total estimada: {route.durationMinutes} min (espera {route.waitMinutes}{' '}
         min y viaje en autobús {route.rideMinutes} min, además de los tramos a pie).
-        Horario estático comprobado el {route.sourceCheckedAt}; puede no reflejar
-        cambios operativos.
+        Horario estático comprobado el{' '}
+        {formatTransitTimestampDate(route.sourceCheckedAt)}; puede no reflejar cambios
+        operativos.
       </Text>
     </View>
   );
@@ -535,58 +572,63 @@ function PreferenceButton({
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
+    elevation: 1,
+    shadowColor: '#000000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
   },
   heading: {
-    minHeight: 56,
+    minHeight: 52,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
     gap: 8,
   },
   headingCopy: { flex: 1, gap: 2 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '800' },
+  title: { color: colors.ink, fontSize: 14, fontWeight: '700' },
   subtitle: { color: colors.muted, fontSize: 11 },
-  expandIcon: { color: colors.universityRedDark, fontSize: 24, fontWeight: '700' },
-  content: { gap: 10, paddingHorizontal: 12, paddingBottom: 12 },
+  expandIcon: { color: colors.googleBlue, fontSize: 22, fontWeight: '600' },
+  content: { gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
   endpoint: { gap: 4 },
-  endpointLabel: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  endpointLabel: { color: colors.ink, fontSize: 12, fontWeight: '600' },
   input: {
-    minHeight: 42,
+    minHeight: 40,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 10,
+    borderRadius: 12,
+    paddingHorizontal: 12,
     color: colors.ink,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.surfaceAlt,
   },
   suggestions: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
+    borderRadius: 12,
     overflow: 'hidden',
   },
   suggestion: {
     minHeight: 40,
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     backgroundColor: colors.surface,
   },
   suggestionText: { color: colors.ink, fontSize: 13 },
   endpointActions: { flexDirection: 'row', gap: 8 },
   smallAction: {
-    minHeight: 36,
+    minHeight: 34,
     justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderRadius: 9,
-    backgroundColor: '#F2E3E7',
+    paddingHorizontal: 12,
+    borderRadius: 999,
+    backgroundColor: colors.googleBlueSoft,
   },
-  actionText: { color: colors.universityRedDark, fontSize: 11, fontWeight: '700' },
-  mapHint: { color: colors.universityRedDark, fontSize: 12, fontWeight: '700' },
-  modeHeading: { marginTop: 2, color: colors.ink, fontSize: 12, fontWeight: '800' },
+  actionText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
+  mapHint: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
+  modeHeading: { marginTop: 2, color: colors.ink, fontSize: 12, fontWeight: '700' },
   modeRow: { flexDirection: 'row', gap: 6 },
   modeCard: {
     flex: 1,
@@ -595,42 +637,53 @@ const styles = StyleSheet.create({
     padding: 8,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    backgroundColor: colors.canvas,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceAlt,
   },
-  modeSelected: { borderColor: colors.universityRed, backgroundColor: '#FFF8F9' },
-  modeTitle: { color: colors.ink, fontSize: 11, fontWeight: '800' },
+  modeSelected: {
+    borderColor: colors.googleBlue,
+    backgroundColor: colors.googleBlueSoft,
+  },
+  modeTitle: { color: colors.ink, fontSize: 11, fontWeight: '700' },
   modeDetail: { color: colors.muted, fontSize: 10, lineHeight: 14 },
   preferenceRow: { flexDirection: 'row', gap: 8 },
   accessibilityPreference: {
-    minHeight: 42,
+    minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 8,
-    borderRadius: 9,
-    backgroundColor: colors.canvas,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    backgroundColor: colors.surfaceAlt,
   },
   accessibilityCheckbox: {
-    color: colors.universityRedDark,
+    color: colors.googleBlue,
     fontSize: 18,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   preference: {
-    minHeight: 38,
+    minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
+    borderRadius: 999,
   },
-  preferenceSelected: { borderColor: colors.universityRed, backgroundColor: '#F2E3E7' },
+  preferenceSelected: {
+    borderColor: colors.googleBlue,
+    backgroundColor: colors.googleBlueSoft,
+  },
   preferenceText: { color: colors.muted, fontSize: 11 },
-  preferenceTextSelected: { color: colors.universityRedDark, fontWeight: '700' },
+  preferenceTextSelected: { color: colors.googleBlueDark, fontWeight: '700' },
   explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
-  resultCard: { gap: 7, padding: 10, borderRadius: 12, backgroundColor: colors.canvas },
-  resultTitle: { color: colors.ink, fontSize: 13, fontWeight: '800' },
-  resultSummary: { color: colors.universityRedDark, fontSize: 14, fontWeight: '800' },
+  resultCard: {
+    gap: 7,
+    padding: 12,
+    borderRadius: 14,
+    backgroundColor: colors.surfaceAlt,
+  },
+  resultTitle: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  resultSummary: { color: colors.googleBlueDark, fontSize: 14, fontWeight: '700' },
   steps: { maxHeight: 180 },
   step: {
     minHeight: 44,
@@ -638,9 +691,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 9,
     paddingHorizontal: 7,
-    borderRadius: 9,
+    borderRadius: 10,
   },
-  selectedStep: { backgroundColor: '#E7EDF9' },
+  selectedStep: { backgroundColor: colors.googleBlueSoft },
   stepNumber: {
     width: 24,
     height: 24,
@@ -649,9 +702,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: 'hidden',
     color: colors.surface,
-    backgroundColor: colors.universityRedDark,
+    backgroundColor: colors.googleBlue,
     fontSize: 12,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   stepCopy: { flex: 1, gap: 2 },
   stepText: { color: colors.ink, fontSize: 12 },
