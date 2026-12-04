@@ -283,7 +283,10 @@ function readParamValue(
 }
 
 function appendShareOrigin(baseUrl: string, searchParams: URLSearchParams): string {
-  const trimmed = baseUrl.trim().replace(/\/+$/, '');
+  let trimmed = baseUrl.trim();
+  while (trimmed.endsWith('/')) {
+    trimmed = trimmed.slice(0, -1);
+  }
   return `${trimmed}/?${searchParams.toString()}`;
 }
 
