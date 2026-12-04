@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AccountController } from './account/account.controller';
+import { PersonalizationController } from './account/personalization.controller';
+import { PersonalizationService } from './account/personalization.service';
 import { AccountsGovernanceController } from './accounts/accounts-governance.controller';
 import { AccountsGovernanceService } from './accounts/accounts-governance.service';
 import { AuthController } from './auth/auth.controller';
@@ -41,6 +43,7 @@ import {
     HealthController,
     AuthController,
     AccountController,
+    PersonalizationController,
     AccountsGovernanceController,
     IncidentsController,
     OwnIncidentsController,
@@ -57,6 +60,7 @@ import {
     AuthService,
     AuthGuard,
     RolesGuard,
+    PersonalizationService,
     AccountsGovernanceService,
     IncidentsService,
     IncidentAuditService,

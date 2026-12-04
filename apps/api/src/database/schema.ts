@@ -1,6 +1,7 @@
 import {
   boolean,
   customType,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -509,3 +510,86 @@ export const catalogDataSources = appSchema.table('catalog_data_sources', {
   }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const userPreferences = appSchema.table('user_preferences', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => authUsers.id, { onDelete: 'cascade' }),
+  preferredModes: text('preferred_modes')
+    .array()
+    .notNull()
+    .default(['walking', 'transit']),
+  mobilityPriority: text('mobility_priority').notNull().default('fastest'),
+  notifyFavorites: boolean('notify_favorites').notNull().default(true),
+  notifyOwnIncidents: boolean('notify_own_incidents').notNull().default(true),
+  notifyGeneralAlerts: boolean('notify_general_alerts').notNull().default(false),
+  quietHoursEnabled: boolean('quiet_hours_enabled').notNull().default(false),
+  quietHoursStart: text('quiet_hours_start').default('22:00'),
+  quietHoursEnd: text('quiet_hours_end').default('08:00'),
+  language: text('language').notNull().default('es'),
+  distanceUnit: text('distance_unit').notNull().default('metric'),
+  timeFormat: text('time_format').notNull().default('24h'),
+  saveRecentHistory: boolean('save_recent_history').notNull().default(true),
+  revision: integer('revision').notNull().default(1),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const savedRoutes = appSchema.table(
+  'saved_routes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    label: text('label').notNull(),
+    originKind: text('origin_kind').notNull(),
+    originRef: text('origin_ref'),
+    originLabel: text('origin_label').notNull(),
+    originLatitude: doublePrecision('origin_latitude'),
+    originLongitude: doublePrecision('origin_longitude'),
+    destinationKind: text('destination_kind').notNull(),
+    destinationRef: text('destination_ref'),
+    destinationLabel: text('destination_label').notNull(),
+    destinationLatitude: doublePrecision('destination_latitude'),
+    destinationLongitude: doublePrecision('destination_longitude'),
+    preferredMode: text('preferred_mode').notNull().default('walking'),
+    revision: integer('revision').notNull().default(1),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('saved_routes_owner_updated_idx').on(table.userId, table.updatedAt, table.id),
+  ],
+);
+
+export const recentHistory = appSchema.table(
+  'recent_history',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    entryType: text('entry_type').notNull(),
+    queryText: text('query_text'),
+    originKind: text('origin_kind'),
+    originRef: text('origin_ref'),
+    originLabel: text('origin_label'),
+    originLatitude: doublePrecision('origin_latitude'),
+    originLongitude: doublePrecision('origin_longitude'),
+    destinationKind: text('destination_kind'),
+    destinationRef: text('destination_ref'),
+    destinationLabel: text('destination_label'),
+    destinationLatitude: doublePrecision('destination_latitude'),
+    destinationLongitude: doublePrecision('destination_longitude'),
+    preferredMode: text('preferred_mode'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('recent_history_owner_created_idx').on(
+      table.userId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
+);

@@ -202,6 +202,104 @@ async function run() {
   assert.ok(preservedFavorites.favorites.some((item) => item.id === favorite.id));
   console.log('✓ favorite persistence and cross-account isolation');
 
+  // Sprint 12: private preferences, saved routes, recent history and isolation
+  const prefsAnonymous = await api('/me/preferences');
+  assert.equal(
+    prefsAnonymous.status,
+    401,
+    'personal preferences reject anonymous calls',
+  );
+
+  const initialPrefsRes = await api('/me/preferences', {
+    headers: authHeaders(first.accessToken),
+  });
+  assert.equal(initialPrefsRes.status, 200);
+  const initialPrefs = (await json(initialPrefsRes)).preferences;
+  assert.equal(initialPrefs.language, 'es');
+  assert.equal(initialPrefs.revision, 1);
+
+  const patchedPrefsRes = await api('/me/preferences', {
+    method: 'PATCH',
+    headers: { ...authHeaders(first.accessToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      language: 'en',
+      distanceUnit: 'imperial',
+      notifyGeneralAlerts: true,
+      quietHoursEnabled: true,
+      quietHoursStart: '22:30',
+      quietHoursEnd: '07:30',
+      expectedRevision: initialPrefs.revision,
+    }),
+  });
+  assert.equal(patchedPrefsRes.status, 200);
+  const patchedPrefs = (await json(patchedPrefsRes)).preferences;
+  assert.equal(patchedPrefs.revision, 2);
+  assert.equal(patchedPrefs.language, 'en');
+
+  const stalePrefsRes = await api('/me/preferences', {
+    method: 'PATCH',
+    headers: { ...authHeaders(first.accessToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      mobilityPriority: 'fewest_transfers',
+      expectedRevision: 1,
+    }),
+  });
+  assert.equal(stalePrefsRes.status, 409, 'stale revision detects sync conflict');
+
+  const secondPrefs = (
+    await json(
+      await api('/me/preferences', { headers: authHeaders(second.accessToken) }),
+    )
+  ).preferences;
+  assert.equal(secondPrefs.language, 'es', 'account preferences remain isolated');
+
+  const savedRouteRes = await api('/me/saved-routes', {
+    method: 'POST',
+    headers: { ...authHeaders(first.accessToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      label: 'Ruta a Informática',
+      origin: { kind: 'stop', ref: 'emt-1', label: 'Ciudad Universitaria' },
+      destination: { kind: 'place', ref: 'fdi', label: 'Facultad de Informática' },
+      preferredMode: 'transit',
+    }),
+  });
+  assert.equal(savedRouteRes.status, 201);
+  const savedRoute = (await json(savedRouteRes)).route;
+
+  const secondSavedRoutes = (
+    await json(
+      await api('/me/saved-routes', { headers: authHeaders(second.accessToken) }),
+    )
+  ).routes;
+  assert.equal(secondSavedRoutes.length, 0, 'other account cannot see saved routes');
+  const crossDeleteRoute = await api(`/me/saved-routes/${savedRoute.id}`, {
+    method: 'DELETE',
+    headers: authHeaders(second.accessToken),
+  });
+  assert.equal(crossDeleteRoute.status, 404, 'other account cannot delete saved route');
+
+  const historyCreated = await api('/me/history', {
+    method: 'POST',
+    headers: { ...authHeaders(first.accessToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      entryType: 'search',
+      queryText: 'Biblioteca María Zambrano',
+    }),
+  });
+  assert.equal(historyCreated.status, 201);
+  assert.equal((await json(historyCreated)).persisted, true);
+
+  const personalDataRes = await api('/me/personal-data', {
+    headers: authHeaders(first.accessToken),
+  });
+  assert.equal(personalDataRes.status, 200);
+  const personalData = await json(personalDataRes);
+  assert.equal(personalData.counts.savedRoutes, 1);
+  assert.equal(personalData.counts.recentHistory, 1);
+  console.log(
+    '✓ Sprint 12 preferences sync, saved routes, history and cross-account isolation',
+  );
+
   const browserLogin = await api('/auth/sign-in', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'http://localhost:8081' },
@@ -1682,6 +1780,32 @@ async function run() {
     remainingObject.rowCount,
     0,
     'attachment metadata is deleted with account',
+  );
+  const [remainingPrefs, remainingSavedRoutes, remainingHistory] = await Promise.all([
+    database.query('SELECT user_id FROM unimovil.user_preferences WHERE user_id = $1', [
+      first.id,
+    ]),
+    database.query('SELECT id FROM unimovil.saved_routes WHERE user_id = $1', [
+      first.id,
+    ]),
+    database.query('SELECT id FROM unimovil.recent_history WHERE user_id = $1', [
+      first.id,
+    ]),
+  ]);
+  assert.equal(
+    remainingPrefs.rowCount,
+    0,
+    'user preferences cascade on account deletion',
+  );
+  assert.equal(
+    remainingSavedRoutes.rowCount,
+    0,
+    'saved routes cascade on account deletion',
+  );
+  assert.equal(
+    remainingHistory.rowCount,
+    0,
+    'recent history cascades on account deletion',
   );
   console.log('✓ account deletion cascades private records and evidence');
 
