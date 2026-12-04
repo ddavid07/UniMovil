@@ -12,7 +12,7 @@ import {
   type TransitStop,
 } from './domain/transit';
 
-const mockSearchParams: { noticeId?: string | string[] } = {};
+const mockSearchParams: Record<string, string | string[] | undefined> = {};
 
 jest.mock('expo-router', () => {
   const { createElement } = jest.requireActual<typeof import('react')>('react');
@@ -733,5 +733,51 @@ describe('campus screen', () => {
     expect(
       screen.getByText('Dato manual provisional · pendiente de confirmación.'),
     ).toBeTruthy();
+  });
+
+  it('opens a shared campus place link and warns when a shared destination is unavailable (HU-017, HU-066)', async () => {
+    const targetPlace = places[0]!;
+    mockSearchParams.v = '1';
+    mockSearchParams.share = 'place';
+    mockSearchParams.placeId = targetPlace.id;
+
+    try {
+      const repository: PlacesRepository = { list: async () => places };
+      const screen = await render(<CampusScreen repository={repository} />);
+      expect(await screen.findByTestId('share-place-button')).toBeTruthy();
+      expect(screen.getByTestId('selected-map-marker').props.children).toBe(
+        targetPlace.id,
+      );
+    } finally {
+      delete mockSearchParams.v;
+      delete mockSearchParams.share;
+      delete mockSearchParams.placeId;
+    }
+
+    mockSearchParams.v = '1';
+    mockSearchParams.share = 'route';
+    mockSearchParams.mode = 'walking';
+    mockSearchParams.ok = 'place';
+    mockSearchParams.or = targetPlace.id;
+    mockSearchParams.ol = targetPlace.name;
+    mockSearchParams.dk = 'place';
+    mockSearchParams.dr = 'missing-destination';
+    mockSearchParams.dl = 'Edificio retirado';
+
+    try {
+      const repository: PlacesRepository = { list: async () => places };
+      const screen = await render(<CampusScreen repository={repository} />);
+      expect(await screen.findByTestId('shared-link-error')).toBeTruthy();
+    } finally {
+      delete mockSearchParams.v;
+      delete mockSearchParams.share;
+      delete mockSearchParams.mode;
+      delete mockSearchParams.ok;
+      delete mockSearchParams.or;
+      delete mockSearchParams.ol;
+      delete mockSearchParams.dk;
+      delete mockSearchParams.dr;
+      delete mockSearchParams.dl;
+    }
   });
 });

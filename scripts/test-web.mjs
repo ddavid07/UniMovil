@@ -412,6 +412,28 @@ async function verifyViewport(browser, viewport) {
     await verifyNotices(page);
     await checkPageWidth(page, viewport);
 
+    await page.goto(`${baseUrl}/?v=1&share=place&placeId=smoke-library`, {
+      waitUntil: 'networkidle',
+    });
+    await page
+      .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
+      .waitFor();
+    await page.getByTestId('share-place-button').click();
+    await page.getByTestId('share-place-feedback').waitFor();
+
+    await page.getByRole('link', { name: 'Cuenta', exact: true }).click();
+    await page.waitForURL((url) => url.pathname === '/account');
+    await page
+      .getByRole('heading', { name: 'Idioma y formato de presentación' })
+      .waitFor();
+    await page.getByTestId('location-permission-card').waitFor();
+    await page.getByTestId('notifications-permission-card').waitFor();
+    await page.getByTestId('lang-option-en').click();
+    await page.getByRole('heading', { name: 'Your account and preferences' }).waitFor();
+    await page.getByTestId('lang-option-es').click();
+    await page.getByRole('heading', { name: 'Tu cuenta y preferencias' }).waitFor();
+    await checkPageWidth(page, viewport);
+
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
     stdout.write(
       `Web smoke passed for /, /incidents and /notices at ${viewport.width} × ${viewport.height}\n`,

@@ -22,6 +22,7 @@ import {
   type PublicIncident,
 } from '@unimovil/contracts';
 import { useAuth } from '../account/AuthProvider';
+import { usePreferences } from '../../shared/preferences/PreferencesContext';
 import { API_BASE_URL } from '../account/api-config';
 import { catalogRepository } from '../campus/data/repository';
 import { createSearchIndex, searchPlaces, type Place } from '../campus/domain/places';
@@ -70,6 +71,7 @@ function IncidentContent({
   request,
 }: Pick<ReturnType<typeof useAuth>, 'user' | 'request'>) {
   const { incidentId } = useLocalSearchParams<{ incidentId?: string }>();
+  const { t } = usePreferences();
   const [feed, setFeed] = useState<readonly PublicIncident[]>([]);
   const [ownIncidents, setOwnIncidents] = useState<readonly OwnIncident[]>([]);
   const [ownListState, setOwnListState] = useState<'loading' | 'ready' | 'error'>(
@@ -277,7 +279,7 @@ function IncidentContent({
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.topBar}>
         <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
-          <Text style={styles.link}>‹ Volver al campus</Text>
+          <Text style={styles.link}>{t('navBackToCampus')}</Text>
         </Pressable>
         <Link href="/account" style={styles.link}>
           Cuenta y favoritos
@@ -286,7 +288,7 @@ function IncidentContent({
       <View style={styles.header}>
         <Text style={styles.eyebrow}>UNIMOVIL · CAMPUS DE MONCLOA</Text>
         <Text accessibilityRole="header" style={styles.title}>
-          Incidencias de movilidad
+          {t('incidentsTitle')}
         </Text>
         <Text style={styles.body}>
           El listado público contiene únicamente incidencias revisadas y publicadas. Las

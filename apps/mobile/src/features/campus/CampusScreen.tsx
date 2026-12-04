@@ -64,10 +64,18 @@ import type {
   PublicAccessibilityResource,
   PublicIncident,
   PublicNotice,
+  RouteEndpoint,
 } from '@unimovil/contracts';
 import { API_BASE_URL } from '../account/api-config';
 import { locateActiveNotices } from '../notices/domain/notice-location';
 import { useActiveReferenceClock } from '../notices/useActiveReferenceClock';
+import { usePreferences } from '../../shared/preferences/PreferencesContext';
+import {
+  createPlaceShareLink,
+  parseCampusShareParams,
+  resolveSharedEndpoint,
+  sharePublicLink,
+} from './domain/share';
 
 function transitStopForPlaceId(
   placeId: string | null,
@@ -104,10 +112,15 @@ export function CampusScreen({
     setHasMounted(true);
   }, []);
   const isWide = hasMounted && viewportWidth >= 900;
-  const { noticeId: rawNoticeId } = useLocalSearchParams<{
-    noticeId?: string | string[];
-  }>();
-  const noticeId = Array.isArray(rawNoticeId) ? rawNoticeId[0] : rawNoticeId;
+  const { t, recordHistory } = usePreferences();
+  const rawParams =
+    useLocalSearchParams<Record<string, string | string[] | undefined>>();
+  const noticeId = Array.isArray(rawParams.noticeId)
+    ? rawParams.noticeId[0]
+    : rawParams.noticeId;
+  const repeatQueryParam = Array.isArray(rawParams.query)
+    ? rawParams.query[0]
+    : rawParams.query;
   const [places, setPlaces] = useState<readonly Place[]>([]);
   const [publicIncidents, setPublicIncidents] = useState<readonly PublicIncident[]>([]);
   const [publicNotices, setPublicNotices] = useState<readonly PublicNotice[]>([]);
@@ -154,6 +167,17 @@ export function CampusScreen({
   const [selectedTransitStopId, setSelectedTransitStopId] = useState<string | null>(
     null,
   );
+  const [sharedOriginEndpoint, setSharedOriginEndpoint] =
+    useState<RouteEndpoint | null>(null);
+  const [sharedDestinationEndpoint, setSharedDestinationEndpoint] =
+    useState<RouteEndpoint | null>(null);
+  const [sharedRouteMode, setSharedRouteMode] = useState<'walking' | 'transit' | null>(
+    null,
+  );
+  const [shareMessage, setShareMessage] = useState('');
+  const [shareLinkBanner, setShareLinkBanner] = useState('');
+  const appliedShareKey = useRef('');
+  const appliedQueryKey = useRef('');
   const locationRequestInProgress = useRef(false);
   const noticeClock = useActiveReferenceClock(publicNotices);
   const transitPlaces = useMemo(
@@ -300,6 +324,93 @@ export function CampusScreen({
     };
   }, []);
 
+  useEffect(() => {
+    if (repeatQueryParam && appliedQueryKey.current !== repeatQueryParam) {
+      appliedQueryKey.current = repeatQueryParam;
+      setQuery(repeatQueryParam);
+      setViewMode('list');
+    }
+  }, [repeatQueryParam]);
+
+  useEffect(() => {
+    if (catalogState !== 'ready') return;
+    const shareTarget = parseCampusShareParams(rawParams);
+    if (shareTarget.kind === 'none') return;
+    const shareKey = JSON.stringify(shareTarget);
+    if (appliedShareKey.current === shareKey) return;
+    appliedShareKey.current = shareKey;
+
+    if (shareTarget.kind === 'invalid') {
+      setShareMessage(t('sharedLinkInvalidFallback'));
+      return;
+    }
+
+    if (shareTarget.kind === 'place') {
+      const targetPlace = routeablePlaces.find(
+        (item) => item.id === shareTarget.placeId,
+      );
+      if (!targetPlace) {
+        setShareMessage(t('sharedPlaceUnavailable'));
+        return;
+      }
+      setShareMessage('');
+      setSelectedId(targetPlace.id);
+      const stop = transitStopForPlaceId(targetPlace.id, transitDataset);
+      setSelectedTransitStopId(stop?.id ?? null);
+      setViewMode('map');
+      return;
+    }
+
+    const originResolved = resolveSharedEndpoint(
+      shareTarget.origin,
+      places,
+      transitDataset,
+      noticeClock,
+    );
+    const destinationResolved = resolveSharedEndpoint(
+      shareTarget.destination,
+      places,
+      transitDataset,
+      noticeClock,
+    );
+    if (
+      originResolved.status === 'unavailable' ||
+      destinationResolved.status === 'unavailable'
+    ) {
+      setShareMessage(t('sharedRouteUnavailable'));
+      return;
+    }
+
+    setShareMessage('');
+    if (originResolved.status === 'resolved') {
+      setRouteOriginId(originResolved.placeId);
+      setSharedOriginEndpoint(null);
+    } else {
+      setRouteOriginId(null);
+      setSharedOriginEndpoint(shareTarget.origin);
+    }
+    if (destinationResolved.status === 'resolved') {
+      setRouteDestinationId(destinationResolved.placeId);
+      setSharedDestinationEndpoint(null);
+      setSelectedId(destinationResolved.placeId);
+    } else {
+      setRouteDestinationId(null);
+      setSharedDestinationEndpoint(shareTarget.destination);
+    }
+    setOriginUsesCurrentLocation(false);
+    setSharedRouteMode(shareTarget.mode);
+    setRouteExpandRequest((current) => current + 1);
+    setViewMode('map');
+  }, [
+    catalogState,
+    noticeClock,
+    places,
+    rawParams,
+    routeablePlaces,
+    t,
+    transitDataset,
+  ]);
+
   function clearSearch(): void {
     setQuery('');
     setSelectedId(null);
@@ -334,8 +445,27 @@ export function CampusScreen({
       setSelectedTransitLineId(null);
     }
     setQuery(place.name);
+    setShareLinkBanner('');
+    setShareMessage('');
     setViewMode('map');
     Keyboard.dismiss();
+    const cleanQuery = query.trim();
+    if (Array.from(normalizeSearchText(cleanQuery)).length >= 2) {
+      void recordHistory({ entryType: 'search', queryText: cleanQuery });
+    }
+  }
+
+  async function handleShareSelectedPlace(
+    placeId: string,
+    label: string,
+  ): Promise<void> {
+    const url = createPlaceShareLink(placeId);
+    const outcome = await sharePublicLink(label, url);
+    setShareLinkBanner(
+      outcome.copied
+        ? `${t('shareLinkCopied')} ${outcome.url}`
+        : `${t('shareLinkReady')} ${outcome.url}`,
+    );
   }
 
   function toggleCategory(category: PlaceCategory): void {
@@ -494,26 +624,26 @@ export function CampusScreen({
       />
       <View style={styles.titleGroup}>
         <Text accessibilityRole="header" style={styles.title}>
-          UniMovil
+          {t('appName')}
         </Text>
         <Text numberOfLines={1} style={styles.subtitle}>
-          Campus de Moncloa
+          {t('campusSubtitle')}
         </Text>
       </View>
       <View style={styles.headerActions}>
         <Link href="/account" asChild>
           <Pressable accessibilityRole="button" style={styles.headerAction}>
-            <Text style={styles.headerActionText}>Cuenta</Text>
+            <Text style={styles.headerActionText}>{t('navAccount')}</Text>
           </Pressable>
         </Link>
         <Link href="/incidents" asChild>
           <Pressable accessibilityRole="button" style={styles.headerAction}>
-            <Text style={styles.headerActionText}>Incidencias</Text>
+            <Text style={styles.headerActionText}>{t('navIncidents')}</Text>
           </Pressable>
         </Link>
         <Link href={'/notices' as Href} asChild>
           <Pressable accessibilityRole="button" style={styles.headerAction}>
-            <Text style={styles.headerActionText}>Avisos</Text>
+            <Text style={styles.headerActionText}>{t('navNotices')}</Text>
           </Pressable>
         </Link>
       </View>
@@ -538,19 +668,19 @@ export function CampusScreen({
         {catalogState === 'loading' ? (
           <>
             <ActivityIndicator color={colors.googleBlue} size="small" />
-            <Text style={styles.statusText}>Cargando lugares…</Text>
+            <Text style={styles.statusText}>{t('loadingPlaces')}</Text>
           </>
         ) : (
           <View style={styles.catalogError}>
             <Text accessibilityRole="alert" style={styles.errorText}>
-              No se pudo cargar el catálogo de lugares.
+              {t('catalogError')}
             </Text>
             <Pressable
               accessibilityRole="button"
               onPress={retryCatalog}
               style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
             >
-              <Text style={styles.retryText}>Reintentar catálogo</Text>
+              <Text style={styles.retryText}>{t('retryCatalog')}</Text>
             </Pressable>
           </View>
         )}
@@ -566,15 +696,27 @@ export function CampusScreen({
     />
   );
 
-  const announcementBanner = categoryAnnouncement.length > 0 && (
+  const announcementBanner = (categoryAnnouncement.length > 0 ||
+    shareMessage.length > 0) && (
     <View style={styles.announcementPill}>
-      <Text
-        accessibilityLiveRegion="polite"
-        style={styles.categoryAnnouncement}
-        testID="category-announcement"
-      >
-        {categoryAnnouncement}
-      </Text>
+      {categoryAnnouncement.length > 0 && (
+        <Text
+          accessibilityLiveRegion="polite"
+          style={styles.categoryAnnouncement}
+          testID="category-announcement"
+        >
+          {categoryAnnouncement}
+        </Text>
+      )}
+      {shareMessage.length > 0 && (
+        <Text
+          accessibilityRole="alert"
+          style={styles.errorText}
+          testID="shared-link-error"
+        >
+          {shareMessage}
+        </Text>
+      )}
     </View>
   );
 
@@ -593,6 +735,21 @@ export function CampusScreen({
           </Text>
         </View>
       )}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          void handleShareSelectedPlace(selectedPlace.id, selectedPlace.name)
+        }
+        style={styles.sharePlaceButton}
+        testID="share-place-button"
+      >
+        <Text style={styles.sharePlaceButtonText}>{t('sharePlace')}</Text>
+      </Pressable>
+      {shareLinkBanner ? (
+        <Text selectable style={styles.placeCardMeta} testID="share-place-feedback">
+          {shareLinkBanner}
+        </Text>
+      ) : null}
     </View>
   ) : activeSelectedTransitStop ? (
     <View style={styles.placeCard} testID="selected-transit-stop-card">
@@ -626,6 +783,24 @@ export function CampusScreen({
             Vigencia del horario GTFS no declarada.
           </Text>
         </View>
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() =>
+          void handleShareSelectedPlace(
+            `emt-stop-${activeSelectedTransitStop.id}`,
+            activeSelectedTransitStop.name,
+          )
+        }
+        style={styles.sharePlaceButton}
+        testID="share-place-button"
+      >
+        <Text style={styles.sharePlaceButtonText}>{t('sharePlace')}</Text>
+      </Pressable>
+      {shareLinkBanner ? (
+        <Text selectable style={styles.placeCardMeta} testID="share-place-feedback">
+          {shareLinkBanner}
+        </Text>
       ) : null}
     </View>
   ) : null;
@@ -670,7 +845,10 @@ export function CampusScreen({
         originId={routeOriginId}
         originUsesCurrentLocation={originUsesCurrentLocation}
         places={routeablePlaces}
+        requestedMode={sharedRouteMode}
         selectedStepIndex={selectedStepIndex}
+        sharedDestinationEndpoint={sharedDestinationEndpoint}
+        sharedOriginEndpoint={sharedOriginEndpoint}
         transitDataset={transitDataset}
       />
 
@@ -734,7 +912,7 @@ export function CampusScreen({
         <Text accessibilityElementsHidden style={styles.locationButtonIcon}>
           ◎
         </Text>
-        <Text style={styles.locationButtonText}>Ubicación</Text>
+        <Text style={styles.locationButtonText}>{t('navLocation')}</Text>
       </Pressable>
       <Pressable
         accessibilityLabel={
@@ -752,7 +930,7 @@ export function CampusScreen({
         testID="toggle-map-list"
       >
         <Text style={styles.viewToggleText}>
-          {viewMode === 'map' ? 'Lista' : 'Mapa'}
+          {viewMode === 'map' ? t('navList') : t('navMap')}
         </Text>
       </Pressable>
     </View>
@@ -1448,5 +1626,18 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingBottom: 16,
+  },
+  sharePlaceButton: {
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: colors.googleBlueSoft,
+  },
+  sharePlaceButtonText: {
+    color: colors.googleBlueDark,
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
