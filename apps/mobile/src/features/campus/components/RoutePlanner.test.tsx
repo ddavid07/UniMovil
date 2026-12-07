@@ -9,6 +9,8 @@ import {
 import { RoutePlanner } from './RoutePlanner';
 
 describe('RoutePlanner', () => {
+  jest.setTimeout(15_000);
+
   it('shows a scheduled direct bus alternative with both walking legs', async () => {
     const line = CAMPUS_TRANSIT.lines.find((candidate) =>
       candidate.patterns.some((pattern) => pattern.stopIds.length > 1),

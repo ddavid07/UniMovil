@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import type { PoolClient } from 'pg';
@@ -31,6 +32,7 @@ import {
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { DatabaseService } from '../database/database.service';
 import { IncidentAuditService } from '../incidents/incident-audit.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -212,6 +214,9 @@ export class NoticesService {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(IncidentAuditService) private readonly audit: IncidentAuditService,
+    @Optional()
+    @Inject(NotificationEventsService)
+    private readonly notificationEvents?: NotificationEventsService,
   ) {}
 
   async listPublic(
@@ -651,6 +656,24 @@ export class NoticesService {
           },
           client,
         );
+
+        if (existing.status === 'published') {
+          await this.notificationEvents?.emitNoticePublishedEvents(
+            {
+              id: existing.id,
+              publicId: existing.publicId,
+              title: nextTitle,
+              summary: nextSummary,
+              affectedZone: nextZone,
+              placeId: nextPlaceId,
+              transitLine: nextTransitLine,
+              startsAt: nextStartsAt,
+              expiresAt: nextExpiresAt,
+              revision: nextRevision,
+            },
+            { client },
+          );
+        }
       },
       input.expectedRevision,
     );
@@ -723,6 +746,22 @@ export class NoticesService {
             },
           },
           client,
+        );
+
+        await this.notificationEvents?.emitNoticePublishedEvents(
+          {
+            id: existing.id,
+            publicId: existing.publicId,
+            title: existing.title,
+            summary: existing.summary,
+            affectedZone: existing.affectedZone,
+            placeId: existing.placeId ?? null,
+            transitLine: existing.transitLine ?? null,
+            startsAt: nextStartsAt,
+            expiresAt: nextExpiresAt,
+            revision: nextRevision,
+          },
+          { client },
         );
       },
       input.expectedRevision,

@@ -165,6 +165,16 @@ function IncidentContent({
     void loadOwnIncidents();
   }, [loadOwnIncidents]);
 
+  useEffect(() => {
+    if (!incidentId || ownIncidents.length === 0) return;
+    const matched = ownIncidents.find(
+      (item) => item.id === incidentId || item.publicId === incidentId,
+    );
+    if (matched) {
+      setExpandedId(matched.id);
+    }
+  }, [incidentId, ownIncidents]);
+
   async function choosePhotos(): Promise<void> {
     setError('');
     const selection = await ImagePicker.launchImageLibraryAsync({

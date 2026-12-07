@@ -31,6 +31,8 @@ import {
   NoticesController,
 } from './notices/notices.controller';
 import { NoticesService } from './notices/notices.service';
+import { NotificationEventsService } from './notifications/notification-events.service';
+import { NotificationsController } from './notifications/notifications.controller';
 import { TransitImportService } from './transit/transit-import.service';
 import { TransitManagementService } from './transit/transit-management.service';
 import {
@@ -44,6 +46,7 @@ import {
     AuthController,
     AccountController,
     PersonalizationController,
+    NotificationsController,
     AccountsGovernanceController,
     IncidentsController,
     OwnIncidentsController,
@@ -61,6 +64,7 @@ import {
     AuthGuard,
     RolesGuard,
     PersonalizationService,
+    NotificationEventsService,
     AccountsGovernanceService,
     IncidentsService,
     IncidentAuditService,

@@ -11,6 +11,7 @@ export * from './account-governance';
 export * from './catalog';
 export * from './incident-management';
 export * from './notices';
+export * from './notifications';
 export * from './personalization';
 export * from './transit-admin';
 

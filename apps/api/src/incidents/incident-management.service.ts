@@ -4,6 +4,7 @@ import {
   Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import {
@@ -29,6 +30,7 @@ import {
 } from '@unimovil/contracts';
 import type { AuthenticatedUser } from '../auth/auth.service';
 import { DatabaseService } from '../database/database.service';
+import { NotificationEventsService } from '../notifications/notification-events.service';
 import { IncidentAuditService } from './incident-audit.service';
 import { IncidentsService } from './incidents.service';
 
@@ -62,6 +64,7 @@ class RejectedManagementActionError extends Error {
 interface IncidentLockRow {
   id: string;
   publicId: string;
+  ownerId?: string | null;
   category: IncidentCategory;
   managementPriority: IncidentPriority | null;
   assignedTo: string | null;
@@ -81,6 +84,9 @@ export class IncidentManagementService {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(IncidentAuditService) private readonly audit: IncidentAuditService,
     @Inject(IncidentsService) private readonly incidents: IncidentsService,
+    @Optional()
+    @Inject(NotificationEventsService)
+    private readonly notificationEvents?: NotificationEventsService,
   ) {}
 
   async listManagers(): Promise<ManagerSummary[]> {
@@ -576,6 +582,18 @@ export class IncidentManagementService {
           },
           client,
         );
+
+        await this.notificationEvents?.emitIncidentUpdatedEvent(
+          {
+            incidentId,
+            publicId: current.publicId,
+            ownerId: current.ownerId,
+            revision: nextRevision,
+            toStatus: input.toStatus,
+            informantResponse: input.informantResponse,
+          },
+          { client },
+        );
       },
     );
 
@@ -649,6 +667,19 @@ export class IncidentManagementService {
           },
           client,
         );
+
+        if (current.visibility !== input.visibility) {
+          await this.notificationEvents?.emitIncidentUpdatedEvent(
+            {
+              incidentId,
+              publicId: current.publicId,
+              ownerId: current.ownerId,
+              revision: nextRevision,
+              visibilityChangedTo: input.visibility,
+            },
+            { client },
+          );
+        }
       },
     );
 
@@ -717,6 +748,7 @@ export class IncidentManagementService {
         const currentResult = await client.query<IncidentLockRow>(
           `SELECT id,
                   public_id AS "publicId",
+                  owner_id AS "ownerId",
                   category,
                   management_priority AS "managementPriority",
                   assigned_to AS "assignedTo",

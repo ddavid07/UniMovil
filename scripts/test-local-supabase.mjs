@@ -1756,6 +1756,187 @@ async function run() {
     }
   }
 
+  // Sprint 12 (T4/T7): secure device registry, idempotent notification events & isolation
+  const rawSyntheticToken = 'synthetic-test-token-do-not-log-9876';
+  const registerDeviceRes = await api('/me/devices', {
+    method: 'PUT',
+    headers: {
+      ...authHeaders(first.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      installationId: 'inst-e2e-first-001',
+      platform: 'web',
+      permissionStatus: 'granted',
+      subscriptionToken: rawSyntheticToken,
+      label: 'Navegador QA',
+    }),
+  });
+  assert.equal(registerDeviceRes.status, 200);
+  const registerDeviceRaw = await registerDeviceRes.text();
+  assert.ok(
+    !registerDeviceRaw.includes(rawSyntheticToken),
+    'raw subscription token is never exposed in API responses',
+  );
+  const registeredDevice = JSON.parse(registerDeviceRaw).device;
+  assert.equal(registeredDevice.hasToken, true);
+  assert.equal(registeredDevice.tokenHint, '•••9876');
+  assert.equal(registeredDevice.active, true);
+
+  const crossRevokeRes = await api(`/me/devices/${registeredDevice.id}/revoke`, {
+    method: 'POST',
+    headers: authHeaders(second.accessToken),
+  });
+  assert.equal(crossRevokeRes.status, 404, 'other account cannot revoke device');
+
+  const secondPrefsBeforeNotice = (
+    await json(
+      await api('/me/preferences', { headers: authHeaders(second.accessToken) }),
+    )
+  ).preferences;
+  const disableSecondAlertsRes = await api('/me/preferences', {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(second.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      notifyFavorites: false,
+      notifyGeneralAlerts: false,
+      expectedRevision: secondPrefsBeforeNotice.revision,
+    }),
+  });
+  assert.equal(disableSecondAlertsRes.status, 200);
+
+  const firstPrefsBeforeNotice = (
+    await json(
+      await api('/me/preferences', { headers: authHeaders(first.accessToken) }),
+    )
+  ).preferences;
+  const disableQuietHoursRes = await api('/me/preferences', {
+    method: 'PATCH',
+    headers: {
+      ...authHeaders(first.accessToken),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      notifyFavorites: true,
+      notifyGeneralAlerts: true,
+      quietHoursEnabled: false,
+      expectedRevision: firstPrefsBeforeNotice.revision,
+    }),
+  });
+  assert.equal(disableQuietHoursRes.status, 200);
+
+  let createdNotificationNoticeId = null;
+  try {
+    const createNotifNoticeRes = await api('/admin/notices', {
+      method: 'POST',
+      headers: {
+        ...authHeaders(manager.accessToken),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: 'Aviso QA en parada favorita',
+        summary: 'Incidencia temporal de parada para validar deduplicación.',
+        body: 'Aviso sintético para validar eventos idempotentes en Sprint 12.',
+        category: 'transit',
+        priority: 'high',
+        affectedZone: 'Parada smoke-stop',
+        placeId: 'smoke-stop',
+        sourceName: 'Prueba local sintética',
+        startsAt: new Date(Date.now() - 60 * 1000).toISOString(),
+        expiresAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+        isRestriction: false,
+        affectsRouting: false,
+      }),
+    });
+    assert.equal(createNotifNoticeRes.status, 201);
+    const notifNotice = (await json(createNotifNoticeRes)).notice;
+    createdNotificationNoticeId = notifNotice.id;
+
+    const publishNotifNoticeRes = await api(
+      `/admin/notices/${notifNotice.id}/publish`,
+      {
+        method: 'POST',
+        headers: {
+          ...authHeaders(manager.accessToken),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ expectedRevision: 1 }),
+      },
+    );
+    assert.equal(publishNotifNoticeRes.status, 200);
+
+    const firstInbox = await json(
+      await api('/me/notifications', { headers: authHeaders(first.accessToken) }),
+    );
+    const matchingNoticeEvents = firstInbox.items.filter(
+      (item) => item.targetType === 'notice' && item.targetId === notifNotice.publicId,
+    );
+    assert.equal(
+      matchingNoticeEvents.length,
+      1,
+      'notice matching both favorites and general_alerts emits a single deduplicated event',
+    );
+    assert.equal(matchingNoticeEvents[0].category, 'favorites');
+    assert.equal(
+      matchingNoticeEvents[0].deepLinkPath,
+      `/notices?noticeId=${encodeURIComponent(notifNotice.publicId)}`,
+    );
+    assert.equal(
+      matchingNoticeEvents[0].deliveryStatus,
+      'in_app_only_provider_pending',
+    );
+    assert.ok(
+      firstInbox.items.some(
+        (item) => item.targetType === 'incident' && item.targetId === incident.id,
+      ),
+      'own incident transitions and publication notify the authenticated informant',
+    );
+
+    const secondInbox = await json(
+      await api('/me/notifications', { headers: authHeaders(second.accessToken) }),
+    );
+    assert.ok(
+      !secondInbox.items.some((item) => item.targetId === notifNotice.publicId),
+      'account with opted-out categories receives no notice event',
+    );
+    assert.ok(
+      !secondInbox.items.some((item) => item.targetId === incident.id),
+      'other account never receives private notifications for someone else’s incident',
+    );
+
+    const markReadRes = await api(
+      `/me/notifications/${matchingNoticeEvents[0].id}/read`,
+      {
+        method: 'PATCH',
+        headers: authHeaders(first.accessToken),
+      },
+    );
+    assert.equal(markReadRes.status, 200);
+    assert.ok((await json(markReadRes)).notification.readAt);
+
+    const revokeOwnDeviceRes = await api(`/me/devices/${registeredDevice.id}/revoke`, {
+      method: 'POST',
+      headers: authHeaders(first.accessToken),
+    });
+    assert.equal(revokeOwnDeviceRes.status, 200);
+    const revokedDevice = (await json(revokeOwnDeviceRes)).device;
+    assert.equal(revokedDevice.hasToken, false);
+    assert.equal(revokedDevice.tokenHint, null);
+    assert.equal(revokedDevice.active, false);
+  } finally {
+    if (createdNotificationNoticeId) {
+      await database.query('DELETE FROM unimovil.notices WHERE id = $1', [
+        createdNotificationNoticeId,
+      ]);
+    }
+  }
+  console.log(
+    '✓ Sprint 12 hashed device registry, revocation, idempotent notice/incident events and RLS isolation',
+  );
+
   const deleted = await api('/me', {
     method: 'DELETE',
     headers: authHeaders(first.accessToken),
@@ -1781,7 +1962,13 @@ async function run() {
     0,
     'attachment metadata is deleted with account',
   );
-  const [remainingPrefs, remainingSavedRoutes, remainingHistory] = await Promise.all([
+  const [
+    remainingPrefs,
+    remainingSavedRoutes,
+    remainingHistory,
+    remainingDevices,
+    remainingEvents,
+  ] = await Promise.all([
     database.query('SELECT user_id FROM unimovil.user_preferences WHERE user_id = $1', [
       first.id,
     ]),
@@ -1789,6 +1976,12 @@ async function run() {
       first.id,
     ]),
     database.query('SELECT id FROM unimovil.recent_history WHERE user_id = $1', [
+      first.id,
+    ]),
+    database.query('SELECT id FROM unimovil.notification_devices WHERE user_id = $1', [
+      first.id,
+    ]),
+    database.query('SELECT id FROM unimovil.notification_events WHERE user_id = $1', [
       first.id,
     ]),
   ]);
@@ -1806,6 +1999,16 @@ async function run() {
     remainingHistory.rowCount,
     0,
     'recent history cascades on account deletion',
+  );
+  assert.equal(
+    remainingDevices.rowCount,
+    0,
+    'registered notification devices cascade on account deletion',
+  );
+  assert.equal(
+    remainingEvents.rowCount,
+    0,
+    'notification inbox events cascade on account deletion',
   );
   console.log('✓ account deletion cascades private records and evidence');
 

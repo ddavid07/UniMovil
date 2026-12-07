@@ -26,6 +26,7 @@ Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–
 20. [Gobierno editorial del catálogo, accesibilidad, salud de datos y roles](0020-catalog-accessibility-health-and-account-governance.md): proyección doble borrador/publicado, certeza ADR-0017 con degradación por vencimiento, salud de conjuntos y protección transaccional del último administrador (`Sprint 10`).
 21. [Gestión manual de transporte e importación atómica GTFS EMT](0021-transit-management-and-gtfs-import.md): separación `manual`/`gtfs_emt`, desactivación local persistente, validación defensiva ZIP/CSV, staging y reconciliación atómica idempotente (`Sprint 11`).
 22. [Aislamiento, sincronización y borrado de información personal](0022-personal-data-isolation-sync-and-deletion.md): RLS por propietario, preferencias sincronizadas con control de revisión, rutas guardadas, historial con opt-out y poda, cascada de borrado e idioma/enlaces compartibles `v=1` (`Sprint 12`).
+23. [Evaluación de proveedores push, registro seguro de dispositivos y bandeja de eventos idempotentes](0023-notification-events-device-registry-and-push-scope.md): comparación FCM/APNs/Expo/Web Push, tokens con hash SHA-256 y caducidad, deduplicación por clave de evento, horario de silencio y bandeja autenticada sin simular push externo (`Sprint 12`).
 
 ## Convención
 

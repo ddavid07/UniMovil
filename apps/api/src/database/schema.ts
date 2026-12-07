@@ -593,3 +593,68 @@ export const recentHistory = appSchema.table(
     ),
   ],
 );
+
+export const notificationDevices = appSchema.table(
+  'notification_devices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    installationId: text('installation_id').notNull(),
+    platform: text('platform').notNull(),
+    permissionStatus: text('permission_status').notNull(),
+    tokenSha256: text('token_sha256'),
+    tokenHint: text('token_hint'),
+    label: text('label'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('notification_devices_user_installation_unique').on(
+      table.userId,
+      table.installationId,
+    ),
+    index('notification_devices_owner_active_idx').on(
+      table.userId,
+      table.permissionStatus,
+      table.expiresAt,
+    ),
+  ],
+);
+
+export const notificationEvents = appSchema.table(
+  'notification_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    eventKey: text('event_key').notNull(),
+    category: text('category').notNull(),
+    reasonLabel: text('reason_label').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    targetType: text('target_type').notNull(),
+    targetId: text('target_id').notNull(),
+    deliveryStatus: text('delivery_status').notNull(),
+    readAt: timestamp('read_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('notification_events_user_event_key_unique').on(
+      table.userId,
+      table.eventKey,
+    ),
+    index('notification_events_owner_created_idx').on(
+      table.userId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
+);

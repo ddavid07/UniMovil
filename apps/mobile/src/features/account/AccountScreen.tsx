@@ -18,6 +18,7 @@ import { CAMPUS_TRANSIT } from '../campus/domain/transit';
 import { favoriteTypes } from '@unimovil/contracts';
 import { colors } from '../../shared/theme';
 import { usePreferences } from '../../shared/preferences/PreferencesContext';
+import { NotificationsInboxPanel } from './NotificationsInboxPanel';
 import { PreferencesPanel } from './PreferencesPanel';
 import { SavedRoutesHistoryPanel } from './SavedRoutesHistoryPanel';
 
@@ -529,6 +530,8 @@ export function AccountScreen() {
             )}
           </View>
 
+          <NotificationsInboxPanel onError={setError} onNotice={setNotice} />
+
           <SavedRoutesHistoryPanel onError={setError} onNotice={setNotice} />
 
           <View style={styles.card}>
@@ -536,8 +539,9 @@ export function AccountScreen() {
               Eliminar cuenta
             </Text>
             <Text style={styles.copy}>
-              Se eliminarán el perfil, favoritos, sesiones e incidencias privadas con
-              sus evidencias.
+              Se eliminarán el perfil, favoritos, preferencias, rutas guardadas,
+              historial reciente, dispositivos, notificaciones, sesiones e incidencias
+              privadas con sus evidencias.
             </Text>
             {!confirmDelete ? (
               <Pressable

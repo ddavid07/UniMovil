@@ -10,6 +10,7 @@ import {
 } from '@unimovil/contracts';
 
 const LOCAL_PRESENTATION_KEY = 'unimovil.presentation_preferences.v1';
+const DEVICE_INSTALLATION_KEY = 'unimovil.device_installation_id.v1';
 
 export interface LocalPresentationPreferences {
   language: SupportedLanguage;
@@ -26,6 +27,54 @@ export const DEFAULT_LOCAL_PRESENTATION: LocalPresentationPreferences = {
 let memoryPresentationFallback: LocalPresentationPreferences = {
   ...DEFAULT_LOCAL_PRESENTATION,
 };
+let memoryInstallationId: string | null = null;
+
+function generateSafeInstallationId(): string {
+  const prefix = Platform.OS === 'web' ? 'inst-web-' : `inst-${Platform.OS}-`;
+  if (typeof globalThis.crypto?.randomUUID === 'function') {
+    return `${prefix}${globalThis.crypto.randomUUID()}`;
+  }
+  const randomPart = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  return `${prefix}${randomPart}`;
+}
+
+export async function loadOrCreateInstallationId(): Promise<string> {
+  if (Platform.OS === 'web') {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const existing = window.localStorage.getItem(DEVICE_INSTALLATION_KEY);
+        if (existing && existing.length >= 8 && existing.length <= 120) {
+          memoryInstallationId = existing;
+          return existing;
+        }
+        const created = memoryInstallationId ?? generateSafeInstallationId();
+        memoryInstallationId = created;
+        window.localStorage.setItem(DEVICE_INSTALLATION_KEY, created);
+        return created;
+      }
+    } catch {
+      // Fall back to in-memory installation ID in restricted browsing contexts.
+    }
+    memoryInstallationId = memoryInstallationId ?? generateSafeInstallationId();
+    return memoryInstallationId;
+  }
+
+  try {
+    const SecureStore = await import('expo-secure-store');
+    const existing = await SecureStore.getItemAsync(DEVICE_INSTALLATION_KEY);
+    if (existing && existing.length >= 8 && existing.length <= 120) {
+      memoryInstallationId = existing;
+      return existing;
+    }
+    const created = memoryInstallationId ?? generateSafeInstallationId();
+    memoryInstallationId = created;
+    await SecureStore.setItemAsync(DEVICE_INSTALLATION_KEY, created);
+    return created;
+  } catch {
+    memoryInstallationId = memoryInstallationId ?? generateSafeInstallationId();
+    return memoryInstallationId;
+  }
+}
 
 function sanitizeLocalPresentation(raw: unknown): LocalPresentationPreferences {
   if (typeof raw !== 'object' || raw === null) {

@@ -279,10 +279,128 @@ async function verifyViewport(browser, viewport) {
   const page = await browser.newPage({ viewport });
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
+  let signedIn = false;
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': baseUrl,
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  };
+  const fulfillCorsJson = (route, payload) => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: corsHeaders });
+    }
+    return route.fulfill({ json: payload, headers: corsHeaders });
+  };
+  const smokeNotificationItem = {
+    id: 'evt-smoke',
+    eventKey: 'notice:smoke:rev:1',
+    category: 'favorites',
+    reasonLabel: `Aviso en tus favoritos · ${publicNotice.affectedZone}`,
+    title: publicNotice.title,
+    body: `${publicNotice.affectedZone}: ${publicNotice.summary}`,
+    targetType: 'notice',
+    targetId: publicNotice.publicId,
+    deepLinkPath: `/notices?noticeId=${encodeURIComponent(publicNotice.publicId)}`,
+    deliveryStatus: 'in_app_only_provider_pending',
+    readAt: null,
+    createdAt: '2026-12-05T10:00:00.000Z',
+  };
   await page.route(`${baseUrl}/**`, serveExport);
   await page.route('https://tile.openstreetmap.org/**', (route) => route.abort());
   await page.route('**/api/auth/session', (route) =>
-    route.fulfill({ json: { user: null } }),
+    fulfillCorsJson(
+      route,
+      signedIn ? { user: { id: 'smoke-user', email: 'smoke@ucm.es' } } : { user: null },
+    ),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me',
+    (route) =>
+      fulfillCorsJson(route, {
+        id: 'smoke-user',
+        email: 'smoke@ucm.es',
+        relationship: 'student',
+      }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/favorites',
+    (route) => fulfillCorsJson(route, { favorites: [] }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/preferences',
+    (route) =>
+      fulfillCorsJson(route, {
+        preferences: {
+          preferredModes: ['walking', 'transit'],
+          mobilityPriority: 'fastest',
+          notifyFavorites: true,
+          notifyOwnIncidents: true,
+          notifyGeneralAlerts: false,
+          quietHoursEnabled: false,
+          quietHoursStart: '22:00',
+          quietHoursEnd: '08:00',
+          language: 'es',
+          distanceUnit: 'metric',
+          timeFormat: '24h',
+          saveRecentHistory: true,
+          revision: 1,
+          updatedAt: '2026-12-05T10:00:00.000Z',
+        },
+      }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/saved-routes',
+    (route) => fulfillCorsJson(route, { routes: [] }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/history',
+    (route) => fulfillCorsJson(route, { items: [], saveRecentHistory: true }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/personal-data',
+    (route) =>
+      fulfillCorsJson(route, {
+        purposes: [],
+        counts: { favorites: 0, savedRoutes: 0, recentHistory: 0, ownIncidents: 0 },
+      }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/devices',
+    (route) =>
+      fulfillCorsJson(route, {
+        devices: [
+          {
+            id: 'dev-smoke',
+            installationId: 'inst-smoke-001',
+            platform: 'web',
+            permissionStatus: 'unsupported',
+            hasToken: false,
+            tokenHint: null,
+            label: 'Navegador web',
+            active: false,
+            expiresAt: '2027-03-05T10:00:00.000Z',
+            revokedAt: '2026-12-05T10:00:00.000Z',
+            lastSeenAt: '2026-12-05T10:00:00.000Z',
+            updatedAt: '2026-12-05T10:00:00.000Z',
+          },
+        ],
+      }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/notifications',
+    (route) =>
+      fulfillCorsJson(route, { items: [smokeNotificationItem], unreadCount: 1 }),
+  );
+  await page.route(
+    (url) => url.pathname === '/api/me/notifications/evt-smoke/read',
+    (route) =>
+      fulfillCorsJson(route, {
+        notification: {
+          ...smokeNotificationItem,
+          readAt: '2026-12-05T10:05:00.000Z',
+        },
+      }),
   );
   await page.route(
     (url) => url.pathname === '/api/incidents',
@@ -432,6 +550,21 @@ async function verifyViewport(browser, viewport) {
     await page.getByRole('heading', { name: 'Your account and preferences' }).waitFor();
     await page.getByTestId('lang-option-es').click();
     await page.getByRole('heading', { name: 'Tu cuenta y preferencias' }).waitFor();
+    await checkPageWidth(page, viewport);
+
+    signedIn = true;
+    await page.goto(`${baseUrl}/account`, { waitUntil: 'networkidle' });
+    await page.getByTestId('notifications-inbox-panel').waitFor();
+    await page
+      .getByRole('heading', { name: 'Bandeja de avisos relevantes (1)' })
+      .waitFor();
+    await page.getByRole('heading', { name: 'Dispositivos sincronizados' }).waitFor();
+    await checkPageWidth(page, viewport);
+    await page.getByTestId('open-notification-evt-smoke').click();
+    await page.waitForURL((url) => url.pathname === '/notices');
+    await page
+      .getByRole('heading', { name: publicNotice.title, exact: true })
+      .waitFor();
     await checkPageWidth(page, viewport);
 
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
