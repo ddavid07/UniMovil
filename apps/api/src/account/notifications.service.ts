@@ -150,7 +150,7 @@ export class NotificationsService {
                   AND EXISTS (
                     SELECT 1
                     FROM unimovil.favorites favorite
-                    WHERE favorite.user_id = account.id
+                    WHERE favorite.user_id = eligible.user_id
                       AND (($2::text IS NOT NULL
                             AND favorite.resource_type = 'place'
                             AND favorite.resource_id = $2)
