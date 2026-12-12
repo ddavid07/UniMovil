@@ -31,7 +31,8 @@
           "isAndroidBackgroundLocationEnabled": false,
           "isAndroidForegroundServiceEnabled": false
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "ios": {
       "bundleIdentifier": "es.unimovil.app",

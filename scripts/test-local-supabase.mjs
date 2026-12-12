@@ -296,6 +296,83 @@ async function run() {
   const personalData = await json(personalDataRes);
   assert.equal(personalData.counts.savedRoutes, 1);
   assert.equal(personalData.counts.recentHistory, 1);
+  assert.equal(personalData.counts.notifications, 0);
+
+  const firstNotificationInsert = await database.query(
+    `INSERT INTO unimovil.personal_notifications
+       (user_id, event_key, category, event_type, resource_type, resource_id)
+     VALUES ($1, $2, 'general', 'notice_published', 'notice', 'local-notice-first')
+     RETURNING id`,
+    [first.id, `integration:${randomUUID()}`],
+  );
+  const secondNotificationInsert = await database.query(
+    `INSERT INTO unimovil.personal_notifications
+       (user_id, event_key, category, event_type, resource_type, resource_id)
+     VALUES ($1, $2, 'own_incidents', 'incident_status_changed', 'incident', 'local-incident-second')
+     RETURNING id`,
+    [second.id, `integration:${randomUUID()}`],
+  );
+  const firstNotificationId = firstNotificationInsert.rows[0].id;
+  const secondNotificationId = secondNotificationInsert.rows[0].id;
+
+  const firstInbox = await json(
+    await api('/me/notifications', { headers: authHeaders(first.accessToken) }),
+  );
+  const secondInbox = await json(
+    await api('/me/notifications', { headers: authHeaders(second.accessToken) }),
+  );
+  assert.equal(firstInbox.notifications.length, 1);
+  assert.equal(firstInbox.notifications[0].id, firstNotificationId);
+  assert.equal(secondInbox.notifications.length, 1);
+  assert.equal(secondInbox.notifications[0].id, secondNotificationId);
+
+  const crossReadNotification = await api(
+    `/me/notifications/${firstNotificationId}/read`,
+    { method: 'PATCH', headers: authHeaders(second.accessToken) },
+  );
+  assert.equal(crossReadNotification.status, 404);
+  const crossDeleteNotification = await api(
+    `/me/notifications/${firstNotificationId}`,
+    { method: 'DELETE', headers: authHeaders(second.accessToken) },
+  );
+  assert.equal(crossDeleteNotification.status, 404);
+
+  const readNotification = await api(`/me/notifications/${firstNotificationId}/read`, {
+    method: 'PATCH',
+    headers: authHeaders(first.accessToken),
+  });
+  assert.equal(readNotification.status, 200);
+  assert.ok((await json(readNotification)).notification.readAt);
+  const notificationOverview = await json(
+    await api('/me/personal-data', { headers: authHeaders(first.accessToken) }),
+  );
+  assert.equal(notificationOverview.counts.notifications, 1);
+
+  const clearFirstInbox = await api('/me/notifications', {
+    method: 'DELETE',
+    headers: authHeaders(first.accessToken),
+  });
+  assert.equal(clearFirstInbox.status, 204);
+  assert.equal(
+    (
+      await json(
+        await api('/me/notifications', { headers: authHeaders(first.accessToken) }),
+      )
+    ).notifications.length,
+    0,
+  );
+  assert.equal(
+    (
+      await json(
+        await api('/me/notifications', { headers: authHeaders(second.accessToken) }),
+      )
+    ).notifications.length,
+    1,
+    'clearing one account inbox leaves the other account unchanged',
+  );
+  console.log(
+    '✓ Sprint 12 notification inbox, read state, deletion and account isolation',
+  );
   console.log(
     '✓ Sprint 12 preferences sync, saved routes, history and cross-account isolation',
   );
@@ -585,6 +662,16 @@ async function run() {
   });
   assert.equal(underReview.status, 200);
   assert.equal((await json(underReview)).incident.visibility, 'private');
+  const ownerInboxAfterReview = await json(
+    await api('/me/notifications', { headers: authHeaders(first.accessToken) }),
+  );
+  assert.equal(
+    ownerInboxAfterReview.notifications.filter(
+      (item) => item.resourceId === incident.publicId,
+    ).length,
+    1,
+    'a real incident status transition creates one owner-only event',
+  );
 
   const published = await api(`/admin/incidents/${incident.id}/publication`, {
     method: 'POST',
@@ -638,6 +725,16 @@ async function run() {
     }),
   });
   assert.equal(resolved.status, 200);
+  const ownerInboxAfterResolution = await json(
+    await api('/me/notifications', { headers: authHeaders(first.accessToken) }),
+  );
+  assert.equal(
+    ownerInboxAfterResolution.notifications.filter(
+      (item) => item.resourceId === incident.publicId,
+    ).length,
+    2,
+    'each distinct incident status revision creates one event',
+  );
 
   const ownDetailPath = `/me/incidents/${incident.id}`;
   const ownerResponse = await api(ownDetailPath, {
@@ -752,8 +849,13 @@ async function run() {
       body: JSON.stringify({ expectedRevision: 1 }),
     },
   );
-  assert.equal(scheduledNoticeResponse.status, 200);
-  const scheduledNotice = (await json(scheduledNoticeResponse)).notice;
+  const scheduledNoticeBody = await json(scheduledNoticeResponse);
+  assert.equal(
+    scheduledNoticeResponse.status,
+    200,
+    `scheduled notice request failed: ${JSON.stringify(scheduledNoticeBody)}`,
+  );
+  const scheduledNotice = scheduledNoticeBody.notice;
   assert.equal(scheduledNotice.effectiveState, 'scheduled');
 
   const publicWhileScheduled = await json(await api('/notices'));
@@ -779,6 +881,16 @@ async function run() {
   assert.equal(activeNoticeResponse.status, 200);
   const activeNotice = (await json(activeNoticeResponse)).notice;
   assert.equal(activeNotice.effectiveState, 'active');
+  const inboxAfterNoticePublish = await json(
+    await api('/me/notifications', { headers: authHeaders(first.accessToken) }),
+  );
+  assert.equal(
+    inboxAfterNoticePublish.notifications.filter(
+      (item) => item.resourceId === createdNotice.publicId,
+    ).length,
+    1,
+    'a notice published twice across schedule activation still creates one event',
+  );
 
   const publicWhileActive = await json(await api('/notices?category=closure'));
   assert.ok(

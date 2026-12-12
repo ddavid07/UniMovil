@@ -21,6 +21,7 @@ import {
 } from '@unimovil/contracts';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import type { AuthenticatedUser } from '../auth/auth.service';
+import { NotificationsService } from './notifications.service';
 import { PersonalizationService } from './personalization.service';
 
 @ApiTags('Cuenta y personalización')
@@ -31,7 +32,41 @@ export class PersonalizationController {
   constructor(
     @Inject(PersonalizationService)
     private readonly personalization: PersonalizationService,
+    @Inject(NotificationsService)
+    private readonly notifications: NotificationsService,
   ) {}
+
+  @Get('notifications')
+  @ApiOperation({ summary: 'Consultar el buzón privado de avisos de la cuenta' })
+  async listNotifications(@CurrentUser() user: AuthenticatedUser) {
+    return { notifications: await this.notifications.listForUser(user.id) };
+  }
+
+  @Patch('notifications/:id/read')
+  @ApiOperation({ summary: 'Marcar como leído un aviso propio' })
+  async markNotificationRead(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    return { notification: await this.notifications.markRead(user.id, id) };
+  }
+
+  @Delete('notifications/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Eliminar un aviso propio del buzón' })
+  async deleteNotification(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    await this.notifications.deleteForUser(user.id, id);
+  }
+
+  @Delete('notifications')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Vaciar el buzón de avisos propio' })
+  async clearNotifications(@CurrentUser() user: AuthenticatedUser) {
+    await this.notifications.clearForUser(user.id);
+  }
 
   @Get('preferences')
   @ApiOperation({ summary: 'Consultar preferencias privadas de la cuenta' })

@@ -26,6 +26,7 @@ import { API_BASE_URL } from '../account/api-config';
 import { catalogRepository } from '../campus/data/repository';
 import { resolveNoticeCoordinates } from './domain/notice-location';
 import type { Place } from '../campus/domain/places';
+import { usePreferences } from '../../shared/preferences/PreferencesContext';
 
 export interface NoticesScreenProps {
   initialNotices?: readonly PublicNotice[];
@@ -37,6 +38,7 @@ export function NoticesScreen({
   apiBaseUrl = API_BASE_URL,
 }: NoticesScreenProps) {
   const router = useRouter();
+  const { t } = usePreferences();
   const { noticeId: rawNoticeId } = useLocalSearchParams<{
     noticeId?: string | string[];
   }>();
@@ -121,7 +123,7 @@ export function NoticesScreen({
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text accessibilityRole="header" style={styles.title}>
-        {noticesCopy.title}
+        {t('noticesTitle')}
       </Text>
       <Text style={styles.subtitle}>{noticesCopy.subtitle}</Text>
 

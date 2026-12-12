@@ -739,12 +739,14 @@ export class PersonalizationService {
           favorites: number;
           saved_routes: number;
           recent_history: number;
+          notifications: number;
           own_incidents: number;
         }>(
           `SELECT
              (SELECT count(*)::int FROM unimovil.favorites WHERE user_id = $1) AS favorites,
              (SELECT count(*)::int FROM unimovil.saved_routes WHERE user_id = $1) AS saved_routes,
              (SELECT count(*)::int FROM unimovil.recent_history WHERE user_id = $1) AS recent_history,
+             (SELECT count(*)::int FROM unimovil.personal_notifications WHERE user_id = $1) AS notifications,
              (SELECT count(*)::int FROM unimovil.incidents WHERE owner_id = $1) AS own_incidents`,
           [user.id],
         ),
@@ -754,6 +756,7 @@ export class PersonalizationService {
         favorites: 0,
         saved_routes: 0,
         recent_history: 0,
+        notifications: 0,
         own_incidents: 0,
       };
       const prefsRow = prefsResult.rows[0];
@@ -773,6 +776,7 @@ export class PersonalizationService {
           favorites: counts.favorites,
           savedRoutes: counts.saved_routes,
           recentHistory: counts.recent_history,
+          notifications: counts.notifications,
           ownIncidents: counts.own_incidents,
         },
         purposes: [
@@ -808,6 +812,13 @@ export class PersonalizationService {
             purpose: 'Acceso directo privado a lugares, paradas y líneas frecuentes.',
             retention:
               'Privado por cuenta; editable individualmente y eliminado con la cuenta.',
+          },
+          {
+            category: 'notifications',
+            purpose:
+              'Conservar avisos de campus e incidencias propias para consultarlos dentro de la aplicación.',
+            retention:
+              'Privados por cuenta; puedes eliminarlos individualmente o vaciar el buzón. Se borran al eliminar la cuenta.',
           },
         ],
       };

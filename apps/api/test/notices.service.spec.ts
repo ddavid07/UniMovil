@@ -62,6 +62,7 @@ function makeService(handlers: {
 }) {
   const auditSuccess: unknown[] = [];
   const auditRejected: unknown[] = [];
+  const recordedNotices: Array<{ client: unknown; notice: unknown }> = [];
 
   const database = {
     runtimeQuery: async (sql: string, params?: unknown[]) =>
@@ -87,9 +88,14 @@ function makeService(handlers: {
   } as unknown as IncidentAuditService;
 
   return {
-    service: new NoticesService(database, audit),
+    service: new NoticesService(database, audit, {
+      recordPublishedNotice: async (client: unknown, notice: unknown) => {
+        recordedNotices.push({ client, notice });
+      },
+    } as never),
     auditSuccess,
     auditRejected,
+    recordedNotices,
   };
 }
 
@@ -241,6 +247,32 @@ describe('NoticesService lifecycle and public filtering (HU-016, HU-057..059)', 
       (auditRejected[0] as { reasonCode: string }).reasonCode,
       'CONFLICT_REVISION',
     );
+  });
+
+  it('records a relevant notification in the notice publication transaction', async () => {
+    const transactionQueries: string[] = [];
+    const { service, recordedNotices } = makeService({
+      txQuery: async (sql) => {
+        transactionQueries.push(sql);
+        return { rows: [makeAdminRow()] };
+      },
+    });
+
+    await service.publishNotice(MANAGER_ACTOR, NOTICE_ID, {
+      expectedRevision: 1,
+      startsAt: '2026-12-13T08:00:00.000Z',
+      expiresAt: '2026-12-14T18:00:00.000Z',
+    });
+
+    assert.equal(recordedNotices.length, 1);
+    assert.deepEqual(recordedNotices[0]?.notice, {
+      id: NOTICE_ID,
+      publicId: 'notice-demo123',
+      placeId: 'place-farmacia',
+      transitLine: null,
+    });
+    assert.equal(recordedNotices[0]?.client !== undefined, true);
+    assert.ok(transactionQueries.some((sql) => sql.includes("status = 'published'")));
   });
 
   it('blocks modifications and republication once a notice is withdrawn', async () => {

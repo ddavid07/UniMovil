@@ -17,6 +17,10 @@ import { placeCategoryName, type Place } from '../campus/domain/places';
 import { CAMPUS_TRANSIT } from '../campus/domain/transit';
 import { favoriteTypes } from '@unimovil/contracts';
 import { colors } from '../../shared/theme';
+import { usePreferences } from '../../shared/preferences/PreferencesContext';
+import { PreferencesPanel } from './PreferencesPanel';
+import { SavedRoutesHistoryPanel } from './SavedRoutesHistoryPanel';
+import { NotificationInboxPanel } from './NotificationInboxPanel';
 
 type FavoriteType = (typeof favoriteTypes)[number];
 type FavoriteResource = {
@@ -37,12 +41,12 @@ interface Profile {
 }
 
 const RELATIONSHIPS = [
-  { id: null, label: 'Sin indicar' },
-  { id: 'student', label: 'Estudiante' },
-  { id: 'faculty', label: 'Profesorado' },
-  { id: 'staff', label: 'Personal universitario' },
-  { id: 'visitor', label: 'Visitante' },
-  { id: 'other', label: 'Otra relación' },
+  { id: null, labelKey: 'relationshipNone' },
+  { id: 'student', labelKey: 'relationshipStudent' },
+  { id: 'faculty', labelKey: 'relationshipFaculty' },
+  { id: 'staff', labelKey: 'relationshipStaff' },
+  { id: 'visitor', labelKey: 'relationshipVisitor' },
+  { id: 'other', labelKey: 'relationshipOther' },
 ] as const;
 
 type FormMode = 'sign-in' | 'sign-up' | 'recovery';
@@ -50,6 +54,7 @@ type FormMode = 'sign-in' | 'sign-up' | 'recovery';
 export function AccountScreen() {
   const { user, loading, signUp, signIn, signOut, requestRecovery, request, refresh } =
     useAuth();
+  const { t } = usePreferences();
   const [mode, setMode] = useState<FormMode>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -86,16 +91,12 @@ export function AccountScreen() {
       })
       .catch((cause: unknown) => {
         if (current)
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : 'No se cargaron los datos de la cuenta.',
-          );
+          setError(cause instanceof Error ? cause.message : t('accountLoadFailed'));
       });
     return () => {
       current = false;
     };
-  }, [request, user]);
+  }, [request, t, user]);
 
   const resources = useMemo<readonly FavoriteResource[]>(
     () => [
@@ -109,16 +110,16 @@ export function AccountScreen() {
         resourceType: 'transit-stop' as const,
         resourceId: stop.id,
         name: stop.name,
-        category: `Parada EMT ${stop.reference}`,
+        category: `${t('favoritesStopsFilter')} EMT ${stop.reference}`,
       })),
       ...CAMPUS_TRANSIT.lines.map((line) => ({
         resourceType: 'transit-line' as const,
         resourceId: line.id,
         name: `${line.reference} · ${line.name}`,
-        category: 'Línea EMT',
+        category: `${t('favoritesLinesFilter')} EMT`,
       })),
     ],
-    [places],
+    [places, t],
   );
   const favoriteKeys = useMemo(
     () =>
@@ -158,16 +159,12 @@ export function AccountScreen() {
         setNotice(await signUp(email.trim(), password));
       } else if (mode === 'recovery') {
         await requestRecovery(email.trim());
-        setNotice(
-          'Si la cuenta puede recuperarse, recibirás instrucciones para recuperar el acceso.',
-        );
+        setNotice(t('authRecoverySent'));
       } else {
         await signIn(email.trim(), password);
       }
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo completar la solicitud.',
-      );
+      setError(cause instanceof Error ? cause.message : t('accountRequestFailed'));
     } finally {
       setBusy(false);
     }
@@ -196,9 +193,7 @@ export function AccountScreen() {
         setFavorites((current) => [created, ...current]);
       }
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo actualizar el favorito.',
-      );
+      setError(cause instanceof Error ? cause.message : t('favoriteUpdateFailed'));
     }
   }
 
@@ -210,11 +205,9 @@ export function AccountScreen() {
         body: JSON.stringify({ relationship }),
       });
       setProfile((await response.json()) as Profile);
-      setNotice('El perfil se ha actualizado.');
+      setNotice(t('profileUpdated'));
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo guardar el perfil.',
-      );
+      setError(cause instanceof Error ? cause.message : t('profileSaveFailed'));
     }
   }
 
@@ -226,11 +219,9 @@ export function AccountScreen() {
       await signOut().catch(() => undefined);
       await refresh();
       setConfirmDelete(false);
-      setNotice('La cuenta y sus datos asociados se han eliminado.');
+      setNotice(t('accountDeletedNotice'));
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo eliminar la cuenta.',
-      );
+      setError(cause instanceof Error ? cause.message : t('accountDeleteFailed'));
     } finally {
       setBusy(false);
     }
@@ -240,46 +231,38 @@ export function AccountScreen() {
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.topBar}>
         <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
-          <Text style={styles.backLink}>‹ Volver al campus</Text>
+          <Text style={styles.backLink}>{t('navBackToCampus')}</Text>
         </Pressable>
         <Link href="/incidents" style={styles.backLink}>
-          Incidencias
+          {t('navIncidents')}
         </Link>
       </View>
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>UNIMOVIL · CUENTA</Text>
+        <Text style={styles.eyebrow}>{t('accountEyebrow')}</Text>
         <Text accessibilityRole="header" style={styles.pageTitle}>
-          Tu cuenta y favoritos
+          {t('accountTitle')}
         </Text>
-        <Text style={styles.copy}>
-          El mapa, las rutas y la información pública siguen disponibles sin iniciar
-          sesión.
-        </Text>
+        <Text style={styles.copy}>{t('accountIntro')}</Text>
       </View>
+
+      <PreferencesPanel
+        signedIn={Boolean(user)}
+        onNotice={setNotice}
+        onError={setError}
+      />
+      {user ? <NotificationInboxPanel onNotice={setNotice} onError={setError} /> : null}
 
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>
-          Privacidad y datos
+          {t('privacySectionTitle')}
         </Text>
-        <Text style={styles.copy}>
-          El mapa y la información pública no necesitan cuenta. Si autorizas la
-          ubicación, se usa durante la sesión para centrar el mapa y calcular cercanía;
-          no se asocia a tu perfil. Las solicitudes de mapa pueden revelar al proveedor
-          de teselas el área que consultas.
-        </Text>
-        <Text style={styles.copy}>
-          La cuenta guarda el correo en el proveedor de identidad y, si lo eliges, tu
-          relación con la UCM, tus favoritos y las incidencias que envías. Las imágenes
-          de incidencias se conservan privadas. Puedes consultar o eliminar los datos de
-          tu cuenta desde esta pantalla. Las notificaciones no están activadas.
-        </Text>
+        <Text style={styles.copy}>{t('privacyLocationDetail')}</Text>
+        <Text style={styles.copy}>{t('privacyAccountDetail')}</Text>
         {Platform.OS !== 'web' ? (
           <Pressable
             accessibilityRole="button"
             onPress={() =>
-              void Linking.openSettings().catch(() =>
-                setError('No se pudieron abrir los ajustes del dispositivo.'),
-              )
+              void Linking.openSettings().catch(() => setError(t('openSettingsFailed')))
             }
             style={styles.secondaryButton}
           >
@@ -293,37 +276,34 @@ export function AccountScreen() {
       {loading ? (
         <View style={styles.card}>
           <ActivityIndicator color={colors.universityRed} />
-          <Text style={styles.copy}>Comprobando sesión…</Text>
+          <Text style={styles.copy}>{t('authChecking')}</Text>
         </View>
       ) : !user ? (
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {mode === 'sign-in'
-              ? 'Iniciar sesión'
+              ? t('authSignInTitle')
               : mode === 'sign-up'
-                ? 'Crear cuenta'
-                : 'Recuperar acceso'}
+                ? t('authCreateTitle')
+                : t('authRecoveryTitle')}
           </Text>
-          <Text style={styles.copy}>
-            Al crear la cuenta, recibirás un correo para confirmar la dirección. Solo se
-            solicitan los datos necesarios para acceder a las funciones de cuenta.
-          </Text>
+          <Text style={styles.copy}>{t('authAccountExplanation')}</Text>
           <TextInput
-            accessibilityLabel="Correo electrónico"
+            accessibilityLabel={t('authEmailLabel')}
             autoCapitalize="none"
             autoComplete="email"
             keyboardType="email-address"
             onChangeText={setEmail}
-            placeholder="Correo electrónico"
+            placeholder={t('authEmailLabel')}
             style={styles.input}
             value={email}
           />
           {mode !== 'recovery' && (
             <TextInput
-              accessibilityLabel="Contraseña"
+              accessibilityLabel={t('authPasswordLabel')}
               autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
               onChangeText={setPassword}
-              placeholder="Contraseña (12 caracteres o más)"
+              placeholder={t('authPasswordPlaceholder')}
               secureTextEntry
               style={styles.input}
               value={password}
@@ -340,27 +320,27 @@ export function AccountScreen() {
             ) : (
               <Text style={styles.primaryButtonText}>
                 {mode === 'sign-in'
-                  ? 'Iniciar sesión'
+                  ? t('authSignInAction')
                   : mode === 'sign-up'
-                    ? 'Crear cuenta'
-                    : 'Enviar instrucciones'}
+                    ? t('authCreateAction')
+                    : t('authRecoveryAction')}
               </Text>
             )}
           </Pressable>
           <View style={styles.linkRow}>
             {mode !== 'sign-in' && (
               <Pressable onPress={() => setMode('sign-in')}>
-                <Text style={styles.inlineLink}>Iniciar sesión</Text>
+                <Text style={styles.inlineLink}>{t('authSignInAction')}</Text>
               </Pressable>
             )}
             {mode !== 'sign-up' && (
               <Pressable onPress={() => setMode('sign-up')}>
-                <Text style={styles.inlineLink}>Crear cuenta</Text>
+                <Text style={styles.inlineLink}>{t('authCreateAction')}</Text>
               </Pressable>
             )}
             {mode !== 'recovery' && (
               <Pressable onPress={() => setMode('recovery')}>
-                <Text style={styles.inlineLink}>Olvidé la contraseña</Text>
+                <Text style={styles.inlineLink}>{t('authForgotPassword')}</Text>
               </Pressable>
             )}
           </View>
@@ -373,31 +353,29 @@ export function AccountScreen() {
                 <Text accessibilityRole="header" style={styles.sectionTitle}>
                   Sesión iniciada
                 </Text>
-                <Text style={styles.copy}>{user.email ?? 'Cuenta confirmada'}</Text>
+                <Text style={styles.copy}>{user.email ?? t('accountConfirmed')}</Text>
               </View>
               <Pressable
                 accessibilityRole="button"
                 onPress={() =>
                   void signOut().catch((cause: unknown) =>
                     setError(
-                      cause instanceof Error
-                        ? cause.message
-                        : 'No se pudo cerrar la sesión.',
+                      cause instanceof Error ? cause.message : t('signOutFailed'),
                     ),
                   )
                 }
                 style={styles.secondaryButton}
               >
-                <Text style={styles.secondaryButtonText}>Cerrar sesión</Text>
+                <Text style={styles.secondaryButtonText}>{t('authSignOut')}</Text>
               </Pressable>
             </View>
-            <Text style={styles.label}>Relación opcional con la UCM</Text>
+            <Text style={styles.label}>{t('accountRelationLabel')}</Text>
             <View style={styles.relationships}>
               {RELATIONSHIPS.map((item) => (
                 <Pressable
                   accessibilityRole="radio"
                   accessibilityState={{ selected: profile.relationship === item.id }}
-                  key={item.label}
+                  key={item.labelKey}
                   onPress={() => void saveProfile(item.id)}
                   style={[
                     styles.relationship,
@@ -411,32 +389,26 @@ export function AccountScreen() {
                         styles.relationshipTextSelected,
                     ]}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </Text>
                 </Pressable>
               ))}
             </View>
-            <Text style={styles.explanation}>
-              Esta relación no concede permisos adicionales. El email lo gestiona el
-              proveedor de identidad.
-            </Text>
+            <Text style={styles.explanation}>{t('accountRelationExplanation')}</Text>
           </View>
 
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
-              Favoritos
+              {t('favoritesHeading')}
             </Text>
-            <Text style={styles.copy}>
-              Lugares, paradas y líneas quedan guardados en tu cuenta. Las referencias
-              retiradas se conservan y se identifican.
-            </Text>
+            <Text style={styles.copy}>{t('favoritesDescription')}</Text>
             <View style={styles.linkRow}>
               {(
                 [
-                  { id: 'all', label: 'Todos' },
-                  { id: 'place', label: 'Lugares' },
-                  { id: 'transit-stop', label: 'Paradas' },
-                  { id: 'transit-line', label: 'Líneas' },
+                  { id: 'all', label: t('favoritesAllFilter') },
+                  { id: 'place', label: t('favoritesPlacesFilter') },
+                  { id: 'transit-stop', label: t('favoritesStopsFilter') },
+                  { id: 'transit-line', label: t('favoritesLinesFilter') },
                 ] as const
               ).map((item) => (
                 <Pressable
@@ -461,9 +433,9 @@ export function AccountScreen() {
               ))}
             </View>
             <TextInput
-              accessibilityLabel="Buscar lugar, parada o línea"
+              accessibilityLabel={t('favoritesSearchLabel')}
               onChangeText={setSearch}
-              placeholder="Buscar un lugar, parada o línea"
+              placeholder={t('favoritesSearchPlaceholder')}
               style={styles.input}
               value={search}
             />
@@ -488,19 +460,21 @@ export function AccountScreen() {
                       style={styles.secondaryButton}
                     >
                       <Text style={styles.secondaryButtonText}>
-                        {selected ? 'Quitar' : 'Guardar'}
+                        {selected ? t('favoriteRemove') : t('favoriteSave')}
                       </Text>
                     </Pressable>
                   </View>
                 );
               })}
               {filteredResources.length === 0 && (
-                <Text style={styles.copy}>No hay recursos que coincidan.</Text>
+                <Text style={styles.copy}>{t('favoritesNoMatches')}</Text>
               )}
             </View>
-            <Text style={styles.label}>Guardados ({favorites.length})</Text>
+            <Text style={styles.label}>
+              {t('favoritesSavedCount')} ({favorites.length})
+            </Text>
             {favorites.length === 0 ? (
-              <Text style={styles.copy}>Todavía no tienes favoritos.</Text>
+              <Text style={styles.copy}>{t('favoritesEmpty')}</Text>
             ) : (
               favorites.map((favorite) => {
                 const resource = resources.find(
@@ -514,34 +488,33 @@ export function AccountScreen() {
                       (favorite.resourceType === 'place'
                         ? places === null
                           ? 'Consultando lugar…'
-                          : `Lugar no disponible / desactivado (${favorite.resourceId})`
-                        : `Recurso retirado (${favorite.resourceId})`)}
+                          : `${t('favoritePlaceUnavailable')} (${favorite.resourceId})`
+                        : `${t('favoriteResourceRetired')} (${favorite.resourceId})`)}
                   </Text>
                 );
               })
             )}
           </View>
 
+          <SavedRoutesHistoryPanel onError={setError} onNotice={setNotice} />
+
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
-              Eliminar cuenta
+              {t('deleteAccountHeading')}
             </Text>
-            <Text style={styles.copy}>
-              Se eliminarán el perfil, favoritos, sesiones e incidencias privadas con
-              sus evidencias.
-            </Text>
+            <Text style={styles.copy}>{t('deleteAccountDescription')}</Text>
             {!confirmDelete ? (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setConfirmDelete(true)}
                 style={styles.dangerButton}
               >
-                <Text style={styles.dangerButtonText}>Eliminar mi cuenta</Text>
+                <Text style={styles.dangerButtonText}>{t('deleteAccountAction')}</Text>
               </Pressable>
             ) : (
               <View style={styles.confirmBox}>
                 <Text accessibilityRole="alert" style={styles.copy}>
-                  La eliminación es permanente. Confirma para continuar.
+                  {t('deleteAccountWarning')}
                 </Text>
                 <View style={styles.linkRow}>
                   <Pressable
@@ -551,7 +524,7 @@ export function AccountScreen() {
                     style={styles.dangerButton}
                   >
                     <Text style={styles.dangerButtonText}>
-                      {busy ? 'Eliminando…' : 'Confirmar eliminación'}
+                      {busy ? t('deletingAccount') : t('confirmAccountDeletion')}
                     </Text>
                   </Pressable>
                   <Pressable
@@ -559,7 +532,7 @@ export function AccountScreen() {
                     onPress={() => setConfirmDelete(false)}
                     style={styles.secondaryButton}
                   >
-                    <Text style={styles.secondaryButtonText}>Cancelar</Text>
+                    <Text style={styles.secondaryButtonText}>{t('cancelAction')}</Text>
                   </Pressable>
                 </View>
               </View>

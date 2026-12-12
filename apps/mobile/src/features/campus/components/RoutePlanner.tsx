@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../shared/theme';
+import {
+  formatClockTime,
+  formatDistanceWithPreferences,
+  formatDurationWithPreferences,
+} from '../../../shared/i18n';
+import { usePreferences } from '../../../shared/preferences/PreferencesContext';
+import {
+  createRouteShareLink,
+  endpointFromPlace,
+  sharePublicLink,
+} from '../domain/share';
 import {
   createSearchIndex,
   normalizeSearchText,
@@ -8,12 +19,7 @@ import {
   type Place,
   type PlaceCoordinates,
 } from '../domain/places';
-import {
-  calculateWalkingRoute,
-  formatRouteDistance,
-  formatRouteDuration,
-  type RouteResult,
-} from '../domain/routing';
+import { calculateWalkingRoute, type RouteResult } from '../domain/routing';
 import { assessAccessibleRoute, effectiveCertaintyStatus } from '../domain/mobility';
 import {
   CAMPUS_TRANSIT,
@@ -26,6 +32,7 @@ import {
   isNoticeActive,
   type PublicNotice,
   type PublicAccessibilityResource,
+  type RouteEndpoint,
 } from '@unimovil/contracts';
 
 type Endpoint = 'origin' | 'destination';
@@ -53,6 +60,9 @@ interface RoutePlannerProps {
   selectedStepIndex: number | null;
   expandRequest: number;
   now?: Date;
+  sharedOriginEndpoint?: RouteEndpoint | null;
+  sharedDestinationEndpoint?: RouteEndpoint | null;
+  requestedMode?: 'walking' | 'transit' | null;
 }
 
 const WALK_SPEED_METERS_PER_SECOND = 1.2;
@@ -78,33 +88,49 @@ export function RoutePlanner({
   selectedStepIndex,
   expandRequest,
   now,
+  sharedOriginEndpoint = null,
+  sharedDestinationEndpoint = null,
+  requestedMode = null,
 }: RoutePlannerProps) {
+  const { signedIn, preferences, t, createSavedRoute, recordHistory } =
+    usePreferences();
   const [expanded, setExpanded] = useState(false);
   const [originQuery, setOriginQuery] = useState('');
   const [destinationQuery, setDestinationQuery] = useState('');
   const [activeEndpoint, setActiveEndpoint] = useState<Endpoint | null>(null);
-  const [preference, setPreference] = useState<Preference>('shortest');
+  const [preference, setPreference] = useState<Preference>(() =>
+    preferences.mobilityPriority === 'fewest_transfers'
+      ? 'fewest-transfers'
+      : 'shortest',
+  );
   const [selectedMode, setSelectedMode] = useState<RouteMode>('walking');
   const [avoidStairs, setAvoidStairs] = useState(false);
   const [clock, setClock] = useState(() => new Date());
+  const [shareFeedback, setShareFeedback] = useState('');
+  const [saveFormOpen, setSaveFormOpen] = useState(false);
+  const [saveRouteLabel, setSaveRouteLabel] = useState('');
+  const [saveRouteMessage, setSaveRouteMessage] = useState('');
+  const lastRecordedHistoryKey = useRef('');
   const searchIndex = useMemo(() => createSearchIndex(places), [places]);
   const origin = places.find((place) => place.id === originId);
   const destination = places.find((place) => place.id === destinationId);
   const originCoordinates = originUsesCurrentLocation
     ? currentLocation
-    : origin?.coordinates;
+    : (origin?.coordinates ?? sharedOriginEndpoint?.coordinates ?? null);
+  const destinationCoordinates =
+    destination?.coordinates ?? sharedDestinationEndpoint?.coordinates ?? null;
   const result = useMemo(() => {
-    if (!originCoordinates || !destination) return null;
+    if (!originCoordinates || !destinationCoordinates) return null;
     return calculateWalkingRoute(
       originCoordinates,
-      destination.coordinates,
+      destinationCoordinates,
       undefined,
       100,
       {
         avoidStairs,
       },
     );
-  }, [avoidStairs, destination, originCoordinates]);
+  }, [avoidStairs, destinationCoordinates, originCoordinates]);
   const accessibleRouteAssessment = assessAccessibleRoute(
     result?.status === 'found' ? result.route : null,
     [], // The public catalog does not identify pedestrian network way IDs.
@@ -118,14 +144,14 @@ export function RoutePlanner({
     }),
   );
   const transitRoute = useMemo(() => {
-    if (!originCoordinates || !destination) return null;
+    if (!originCoordinates || !destinationCoordinates) return null;
     return calculateTransitRoute(
       originCoordinates,
-      destination.coordinates,
+      destinationCoordinates,
       now ?? clock,
       transitDataset,
     );
-  }, [clock, destination, now, originCoordinates, transitDataset]);
+  }, [clock, destinationCoordinates, now, originCoordinates, transitDataset]);
 
   const routeAffectingNotices = useMemo(() => {
     if (!notices || notices.length === 0) return [];
@@ -154,13 +180,133 @@ export function RoutePlanner({
 
   useEffect(() => {
     setOriginQuery(
-      originUsesCurrentLocation ? 'Mi ubicación actual' : (origin?.name ?? ''),
+      originUsesCurrentLocation
+        ? 'Mi ubicación actual'
+        : (origin?.name ?? sharedOriginEndpoint?.label ?? ''),
     );
-  }, [origin?.name, originUsesCurrentLocation]);
+  }, [origin?.name, originUsesCurrentLocation, sharedOriginEndpoint?.label]);
 
   useEffect(() => {
-    setDestinationQuery(destination?.name ?? '');
-  }, [destination?.name]);
+    setDestinationQuery(destination?.name ?? sharedDestinationEndpoint?.label ?? '');
+  }, [destination?.name, sharedDestinationEndpoint?.label]);
+
+  useEffect(() => {
+    setPreference(
+      preferences.mobilityPriority === 'fewest_transfers'
+        ? 'fewest-transfers'
+        : 'shortest',
+    );
+  }, [preferences.mobilityPriority]);
+
+  useEffect(() => {
+    if (requestedMode === 'transit' && transitRoute) {
+      setSelectedMode('transit');
+      onSelectTransitLine(transitRoute.lineId);
+      return;
+    }
+    if (
+      requestedMode === null &&
+      preferences.preferredModes.length === 1 &&
+      preferences.preferredModes[0] === 'transit' &&
+      transitRoute
+    ) {
+      setSelectedMode('transit');
+    }
+  }, [onSelectTransitLine, preferences.preferredModes, requestedMode, transitRoute]);
+
+  const resolvedOriginEndpoint = useMemo<RouteEndpoint | null>(
+    () =>
+      origin
+        ? endpointFromPlace(origin)
+        : originUsesCurrentLocation && currentLocation
+          ? {
+              kind: 'coordinates',
+              ref: null,
+              label: 'Ubicación seleccionada en campus',
+              coordinates: currentLocation,
+            }
+          : sharedOriginEndpoint,
+    [currentLocation, origin, originUsesCurrentLocation, sharedOriginEndpoint],
+  );
+
+  const resolvedDestinationEndpoint = useMemo<RouteEndpoint | null>(
+    () => (destination ? endpointFromPlace(destination) : sharedDestinationEndpoint),
+    [destination, sharedDestinationEndpoint],
+  );
+
+  useEffect(() => {
+    if (
+      !resolvedOriginEndpoint ||
+      !resolvedDestinationEndpoint ||
+      (result?.status !== 'found' && !transitRoute)
+    ) {
+      return;
+    }
+    const modeForHistory: 'walking' | 'transit' =
+      selectedMode === 'transit' && transitRoute ? 'transit' : 'walking';
+    const historyKey = `${resolvedOriginEndpoint.kind}:${resolvedOriginEndpoint.ref ?? resolvedOriginEndpoint.label}|${resolvedDestinationEndpoint.kind}:${resolvedDestinationEndpoint.ref ?? resolvedDestinationEndpoint.label}|${modeForHistory}`;
+    if (lastRecordedHistoryKey.current === historyKey) return;
+    lastRecordedHistoryKey.current = historyKey;
+    void recordHistory({
+      entryType: 'route',
+      origin: resolvedOriginEndpoint,
+      destination: resolvedDestinationEndpoint,
+      preferredMode: modeForHistory,
+    });
+  }, [
+    recordHistory,
+    resolvedDestinationEndpoint,
+    resolvedOriginEndpoint,
+    result?.status,
+    selectedMode,
+    transitRoute,
+  ]);
+
+  async function handleShareRoute(): Promise<void> {
+    if (!resolvedOriginEndpoint || !resolvedDestinationEndpoint) return;
+    const modeToShare: 'walking' | 'transit' =
+      selectedMode === 'transit' && transitRoute ? 'transit' : 'walking';
+    const url = createRouteShareLink({
+      origin: resolvedOriginEndpoint,
+      destination: resolvedDestinationEndpoint,
+      mode: modeToShare,
+    });
+    const outcome = await sharePublicLink(
+      `${resolvedOriginEndpoint.label} → ${resolvedDestinationEndpoint.label}`,
+      url,
+    );
+    setShareFeedback(
+      outcome.copied
+        ? `${t('shareLinkCopied')} ${outcome.url}`
+        : `${t('shareLinkReady')} ${outcome.url}`,
+    );
+  }
+
+  async function handleSaveRoute(): Promise<void> {
+    if (!resolvedOriginEndpoint || !resolvedDestinationEndpoint) return;
+    const cleanLabel =
+      saveRouteLabel.trim() ||
+      `${resolvedOriginEndpoint.label} → ${resolvedDestinationEndpoint.label}`.slice(
+        0,
+        80,
+      );
+    setSaveRouteMessage('');
+    try {
+      await createSavedRoute({
+        label: cleanLabel,
+        origin: resolvedOriginEndpoint,
+        destination: resolvedDestinationEndpoint,
+        preferredMode: selectedMode === 'transit' ? 'transit' : 'walking',
+      });
+      setSaveFormOpen(false);
+      setSaveRouteLabel('');
+      setSaveRouteMessage(t('routeSavedNotice'));
+    } catch (cause) {
+      setSaveRouteMessage(
+        cause instanceof Error ? cause.message : 'No se pudo guardar la ruta.',
+      );
+    }
+  }
 
   function suggestionsFor(query: string): readonly Place[] {
     if (Array.from(normalizeSearchText(query)).length < 2) return [];
@@ -240,7 +386,7 @@ export function RoutePlanner({
             }}
             style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}
           >
-            <Text style={styles.actionText}>Elegir en el mapa</Text>
+            <Text style={styles.actionText}>{t('routeChooseOnMap')}</Text>
           </Pressable>
           {isOrigin && (
             <Pressable
@@ -251,7 +397,7 @@ export function RoutePlanner({
               }}
               style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}
             >
-              <Text style={styles.actionText}>Mi ubicación</Text>
+              <Text style={styles.actionText}>{t('routeUseMyLocation')}</Text>
             </Pressable>
           )}
         </View>
@@ -268,8 +414,8 @@ export function RoutePlanner({
         style={styles.heading}
       >
         <View style={styles.headingCopy}>
-          <Text style={styles.title}>Planificar ruta</Text>
-          <Text style={styles.subtitle}>A pie por caminos cartografiados</Text>
+          <Text style={styles.title}>{t('planRouteHeading')}</Text>
+          <Text style={styles.subtitle}>{t('planRouteSubtitle')}</Text>
         </View>
         <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
       </Pressable>
@@ -279,11 +425,12 @@ export function RoutePlanner({
           {renderEndpoint('destination')}
           {mapSelectionTarget && (
             <Text accessibilityLiveRegion="polite" style={styles.mapHint}>
-              Toca un lugar del mapa para establecer el{' '}
-              {mapSelectionTarget === 'origin' ? 'origen' : 'destino'}.
+              {mapSelectionTarget === 'origin'
+                ? t('routeMapSelectOrigin')
+                : t('routeMapSelectDestination')}
             </Text>
           )}
-          <Text style={styles.modeHeading}>Alternativas disponibles</Text>
+          <Text style={styles.modeHeading}>{t('routeModesHeading')}</Text>
           <View style={styles.modeRow}>
             <Pressable
               accessibilityRole="radio"
@@ -297,13 +444,13 @@ export function RoutePlanner({
                 selectedMode === 'walking' && styles.modeSelected,
               ]}
             >
-              <Text style={styles.modeTitle}>A pie</Text>
+              <Text style={styles.modeTitle}>{t('routeModeWalk')}</Text>
               <Text style={styles.modeDetail}>
                 {result?.status === 'found'
-                  ? `${formatRouteDistance(result.route.distanceMeters)} · ${formatRouteDuration(result.route.durationMinutes)}`
-                  : originCoordinates && destination
-                    ? 'No hay camino verificado para estos puntos'
-                    : 'Selecciona origen y destino'}
+                  ? `${formatDistanceWithPreferences(result.route.distanceMeters, preferences.distanceUnit, preferences.language)} · ${formatDurationWithPreferences(result.route.durationMinutes, preferences.language)}`
+                  : originCoordinates && destinationCoordinates
+                    ? t('routeNoWalkPath')
+                    : t('routeSelectEndpoints')}
               </Text>
             </Pressable>
             <Pressable
@@ -323,13 +470,13 @@ export function RoutePlanner({
                 selectedMode === 'transit' && styles.modeSelected,
               ]}
             >
-              <Text style={styles.modeTitle}>Autobús</Text>
+              <Text style={styles.modeTitle}>{t('routeModeBus')}</Text>
               <Text style={styles.modeDetail}>
                 {transitRoute
-                  ? `${formatRouteDuration(transitRoute.durationMinutes)} · ${transitRoute.lineReference}`
-                  : originCoordinates && destination
-                    ? 'Sin combinación verificada en el horario'
-                    : 'Selecciona origen y destino'}
+                  ? `${formatDurationWithPreferences(transitRoute.durationMinutes, preferences.language)} · ${transitRoute.lineReference}`
+                  : originCoordinates && destinationCoordinates
+                    ? t('routeNoTransitCombination')
+                    : t('routeSelectEndpoints')}
               </Text>
             </Pressable>
             <Pressable
@@ -341,14 +488,14 @@ export function RoutePlanner({
               disabled
               style={styles.modeCard}
             >
-              <Text style={styles.modeTitle}>Bicicleta</Text>
-              <Text style={styles.modeDetail}>Sin red de rutas verificada</Text>
+              <Text style={styles.modeTitle}>{t('routeModeBike')}</Text>
+              <Text style={styles.modeDetail}>{t('routeBikeUnavailable')}</Text>
             </Pressable>
           </View>
-          <Text style={styles.modeHeading}>Preferencia</Text>
+          <Text style={styles.modeHeading}>{t('routePreferenceHeading')}</Text>
           <View style={styles.preferenceRow}>
             <PreferenceButton
-              label="Menos distancia"
+              label={t('routePreferenceShortest')}
               selected={preference === 'shortest'}
               onPress={() => {
                 setPreference('shortest');
@@ -361,7 +508,7 @@ export function RoutePlanner({
               }}
             />
             <PreferenceButton
-              label="Menos transbordos"
+              label={t('routePreferenceTransfers')}
               selected={preference === 'fewest-transfers'}
               onPress={() => {
                 setPreference('fewest-transfers');
@@ -371,10 +518,7 @@ export function RoutePlanner({
             />
           </View>
           {preference === 'fewest-transfers' && (
-            <Text style={styles.explanation}>
-              La alternativa de autobús usa un único servicio directo sin transbordos;
-              no se combinan líneas en este incremento.
-            </Text>
+            <Text style={styles.explanation}>{t('routeFewestTransfersNote')}</Text>
           )}
           <Text style={styles.modeHeading}>
             Preferencias de accesibilidad de esta sesión
@@ -423,8 +567,61 @@ export function RoutePlanner({
             </View>
           )}
           {selectedMode === 'transit' && transitRoute && (
-            <TransitRouteDetails route={transitRoute} />
+            <TransitRouteDetails
+              route={transitRoute}
+              distanceUnit={preferences.distanceUnit}
+              timeFormat={preferences.timeFormat}
+              language={preferences.language}
+            />
           )}
+          {resolvedOriginEndpoint && resolvedDestinationEndpoint && (
+            <View style={styles.routeShareActions}>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void handleShareRoute()}
+                style={styles.smallAction}
+                testID="share-route-button"
+              >
+                <Text style={styles.actionText}>{t('shareRoute')}</Text>
+              </Pressable>
+              {signedIn ? (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setSaveFormOpen((open) => !open)}
+                  style={styles.smallAction}
+                  testID="toggle-save-route-button"
+                >
+                  <Text style={styles.actionText}>{t('saveRoute')}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          )}
+          {saveFormOpen ? (
+            <View style={styles.saveForm}>
+              <TextInput
+                accessibilityLabel={t('saveRoute')}
+                onChangeText={setSaveRouteLabel}
+                placeholder="Nombre de ruta (ej. Metro a Informática)"
+                style={styles.input}
+                value={saveRouteLabel}
+              />
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => void handleSaveRoute()}
+                style={styles.smallAction}
+              >
+                <Text style={styles.actionText}>{t('saveAction')}</Text>
+              </Pressable>
+            </View>
+          ) : null}
+          {shareFeedback ? (
+            <Text selectable style={styles.explanation} testID="share-route-feedback">
+              {shareFeedback}
+            </Text>
+          ) : null}
+          {saveRouteMessage ? (
+            <Text style={styles.explanation}>{saveRouteMessage}</Text>
+          ) : null}
           {originUsesCurrentLocation && !currentLocation && (
             <Text accessibilityRole="alert" style={styles.resultMessage}>
               Autoriza el acceso a tu ubicación para calcular esta ruta.
@@ -436,8 +633,16 @@ export function RoutePlanner({
                 Ruta a pie estimada
               </Text>
               <Text style={styles.resultSummary}>
-                {formatRouteDistance(result.route.distanceMeters)} ·{' '}
-                {formatRouteDuration(result.route.durationMinutes)}
+                {formatDistanceWithPreferences(
+                  result.route.distanceMeters,
+                  preferences.distanceUnit,
+                  preferences.language,
+                )}{' '}
+                ·{' '}
+                {formatDurationWithPreferences(
+                  result.route.durationMinutes,
+                  preferences.language,
+                )}
               </Text>
               <Text style={styles.explanation}>
                 Duración calculada con una velocidad peatonal media de{' '}
@@ -467,7 +672,11 @@ export function RoutePlanner({
                     <View style={styles.stepCopy}>
                       <Text style={styles.stepText}>{step.instruction}</Text>
                       <Text style={styles.stepDistance}>
-                        {formatRouteDistance(step.distanceMeters)}
+                        {formatDistanceWithPreferences(
+                          step.distanceMeters,
+                          preferences.distanceUnit,
+                          preferences.language,
+                        )}
                       </Text>
                     </View>
                   </Pressable>
@@ -498,7 +707,17 @@ export function RoutePlanner({
   );
 }
 
-function TransitRouteDetails({ route }: { route: TransitRoute }) {
+function TransitRouteDetails({
+  route,
+  distanceUnit,
+  timeFormat,
+  language,
+}: {
+  route: TransitRoute;
+  distanceUnit: 'metric' | 'imperial';
+  timeFormat: '24h' | '12h';
+  language: 'es' | 'en';
+}) {
   const isManual = route.lineSourceKind === 'manual';
   return (
     <View accessibilityLabel="Detalles de la ruta en autobús" style={styles.resultCard}>
@@ -524,17 +743,33 @@ function TransitRouteDetails({ route }: { route: TransitRoute }) {
         </Text>
       ) : null}
       <Text style={styles.resultSummary}>
-        {formatRouteDistance(route.totalDistanceMeters)} ·{' '}
-        {formatRouteDuration(route.durationMinutes)} · {route.transfers} transbordos
+        {formatDistanceWithPreferences(
+          route.totalDistanceMeters,
+          distanceUnit,
+          language,
+        )}{' '}
+        · {formatDurationWithPreferences(route.durationMinutes, language)} ·{' '}
+        {route.transfers} transbordos
       </Text>
       <Text style={styles.explanation}>
-        Camina {formatRouteDistance(route.walkingToStopDistanceMeters)} hasta{' '}
-        {route.originStop.name}; salida programada {route.departureTime}.
+        Camina{' '}
+        {formatDistanceWithPreferences(
+          route.walkingToStopDistanceMeters,
+          distanceUnit,
+          language,
+        )}{' '}
+        hasta {route.originStop.name}; salida programada{' '}
+        {formatClockTime(route.departureTime, timeFormat)}.
       </Text>
       <Text style={styles.explanation}>
         Baja en {route.destinationStop.name}; después camina{' '}
-        {formatRouteDistance(route.walkingFromStopDistanceMeters)} hasta el destino.
-        Llegada programada a la parada {route.arrivalTime}.
+        {formatDistanceWithPreferences(
+          route.walkingFromStopDistanceMeters,
+          distanceUnit,
+          language,
+        )}{' '}
+        hasta el destino. Llegada programada a la parada{' '}
+        {formatClockTime(route.arrivalTime, timeFormat)}.
       </Text>
       <Text style={styles.explanation}>
         Duración total estimada: {route.durationMinutes} min (espera {route.waitMinutes}{' '}
@@ -740,5 +975,13 @@ const styles = StyleSheet.create({
   noticeSource: {
     fontSize: 10,
     color: '#B45309',
+  },
+  routeShareActions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  saveForm: {
+    gap: 6,
   },
 });

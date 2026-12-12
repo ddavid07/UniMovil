@@ -137,6 +137,7 @@ function createFakeDatabase() {
                   saved_routes: routes.filter((item) => item.user_id === owner).length,
                   recent_history: history.filter((item) => item.user_id === owner)
                     .length,
+                  notifications: 0,
                   own_incidents: 1,
                 },
               ],
@@ -456,9 +457,10 @@ describe('Sprint 12 contracts and allowlisted public share links', () => {
 
   it('builds and parses share links without leaking private identity or session fields', () => {
     const placeUrl = buildPublicPlaceShareUrl(
-      'https://unimovil.example',
+      'https://unimovil.example///',
       'facultad-informatica',
     );
+    assert.equal(new URL(placeUrl).pathname, '/');
     const parsedPlace = parsePublicShareParams(new URL(placeUrl).searchParams);
     assert.deepEqual(parsedPlace, { kind: 'place', placeId: 'facultad-informatica' });
 
@@ -647,7 +649,8 @@ describe('PersonalizationService isolation, synchronization and retention', () =
     const overview = await service.getPersonalDataOverview(USER_A);
     assert.equal(overview.account.id, USER_A.id);
     assert.equal(overview.counts.recentHistory, MAX_RECENT_HISTORY_ENTRIES - 1);
-    assert.equal(overview.purposes.length, 5);
+    assert.equal(overview.counts.notifications, 0);
+    assert.equal(overview.purposes.length, 6);
 
     const cleared = await service.clearRecentHistory(USER_A.id);
     assert.equal(cleared.deletedCount, MAX_RECENT_HISTORY_ENTRIES - 1);
@@ -658,6 +661,7 @@ describe('PersonalizationService isolation, synchronization and retention', () =
     const { database } = createFakeDatabase();
     const controller = new PersonalizationController(
       new PersonalizationService(database),
+      {} as never,
     );
 
     await assert.rejects(
