@@ -10,7 +10,7 @@ const apiProcess = spawn(
     'apps/api/tsconfig.json',
     'apps/api/src/main.ts',
   ],
-  { cwd: root, env: process.env, stdio: ['ignore', 'ignore', 'pipe'] },
+  { cwd: root, env: process.env, stdio: ['ignore', 'pipe', 'pipe'] },
 );
 let apiErrorOutput = '';
 let apiLogOutput = '';
