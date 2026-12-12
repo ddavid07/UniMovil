@@ -1,6 +1,6 @@
 # Sprint 13 — resiliencia, accesibilidad web y móvil y preparación de versión
 
-- **Estado:** Plan futuro propuesto, pendiente de refinamiento y confirmación de criterios y entornos de validación.
+- **Estado:** Refinamiento de Product Owner completado el 12/12/2026 para HU-094, HU-095, HU-096 y HU-098. La selección de elementos, la capacidad y el plan de Developers quedan pendientes; Sprint 13 no está cerrado.
 
 ## Sprint Goal y valor
 
@@ -20,6 +20,17 @@ La versión integrada en navegador, Android e iOS comunica fallos y limitaciones
 | HU-098 | [Consultar los cambios de una versión](../../requirements/user-stories/08-security-privacy-and-quality.md)  | Versión y notas fieles al artefacto, sin pérdida de datos en actualización.                     |
 
 Este Sprint completa criterios transversales acumulados y prepara una versión candidata; no autoriza despliegue público, envío a tiendas ni política de soporte que no haya sido acordada.
+
+## Aportación de Product Owner al refinamiento inicial
+
+El Product Owner ha aclarado los criterios de aceptación y reglas de producto de las cuatro historias candidatas, registradas en el [catálogo de historias](../../requirements/user-stories/08-security-privacy-and-quality.md):
+
+- **HU-094:** separar estados de error y estados vacíos, mensajes accionables, reintentos seguros, protección frente a envíos duplicados y conservación del formulario activo. No se promete uso offline del mapa base.
+- **HU-095:** tomar WCAG 2.2 AA como referencia de aceptación web, concretar contraste, ampliación, reflow, teclado y tecnologías de asistencia; exigir alternativas textuales al mapa y comprobaciones manuales en móvil y web.
+- **HU-096:** concretar el contenido mínimo de la ayuda y sus límites actuales. No hay un canal de soporte aprobado en la documentación; la publicación de contacto y la aceptación de los criterios de comunicación dependen de que exista un destino y una responsabilidad autorizados. Si no se aprueba un canal, puede entregarse la FAQ y mostrarse la versión, pero HU-096.3/.4 quedan pendientes y la historia no se cierra.
+- **HU-098:** incluir las notas con el artefacto, derivar la versión de sus metadatos, limitar las notas a cambios integrados y comprobados y verificar la conservación de datos tras actualizar.
+
+Este refinamiento prepara las historias para que Scrum Team las inspeccione en Sprint Planning. No registra una reunión ni sustituye la selección de los Developers, que determinan el trabajo que pueden asumir y cómo realizarlo. La implementación, las comprobaciones y la aceptación del incremento siguen pendientes.
 
 ## Alcance, decisiones y dependencias
 
@@ -56,18 +67,18 @@ Este Sprint completa criterios transversales acumulados y prepara una versión c
 
 ### Responsabilidades y tareas
 
-| ID  | Actividad y entregable                                                                                                                                    | Depende de             | Área funcional        |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------- |
-| T1  | Consolidar defectos, criterios de aceptación y matriz de dispositivos/tecnologías de asistencia para los flujos del objetivo.                             | Incrementos anteriores | PO + Developers       |
-| T2  | Revisar estados de error en móvil/web/API/admin; estandarizar códigos y mensajes sin exponer stack traces o datos sensibles.                              | T1                     | API + experiencia     |
-| T3  | Revisar operación sin red y caché permitida; conservar formularios solo con consentimiento y permitir reintentos idempotentes.                            | T2, ADR-0007           | Dominio + privacidad  |
-| T4  | Ejecutar revisión de accesibilidad manual y automática en web, móvil y administración: controles, formularios, mapa, rutas, tablas y mensajes dinámicos.  | T1                     | Accesibilidad/calidad |
-| T5  | Corregir los defectos priorizados por impacto; añadir regresiones automatizadas para cada criterio corregido.                                             | T2–T4                  | Developers            |
-| T6  | Preparar ayuda, contacto aprobado, versión y notas de cambios ligadas a un artefacto identificable para web y móvil.                                      | T1                     | Producto + clientes   |
-| T7  | Completar pruebas unitarias, componentes, integración API/DB, E2E móvil, web y admin, seguridad de roles, migración y regresión.                          | T5, T6                 | Calidad               |
-| T8  | Ejecutar build web reproducible y builds nativos limpios Android/iOS; usar CI macOS/simulador si no hay entorno local; guardar evidencia sin secretos.    | T7                     | Integración           |
-| T9  | Revisar licencias/procedencia, SBOM/dependencias según controles adoptados, variables de entorno y guía de reproducción; actualizar docs y release notes. | T7, T8                 | Calidad/documentación |
-| T10 | Inspeccionar criterios de la versión; registrar defectos abiertos, decisiones de riesgo aprobadas y elementos excluidos.                                  | T9                     | Scrum Team            |
+| ID  | Actividad y entregable                                                                                                                                                                                     | Depende de             | Área funcional        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------- |
+| T1  | Consolidar defectos, criterios de aceptación y matriz de dispositivos/tecnologías de asistencia para los flujos del objetivo; criterios de HU-094/095 refinados por PO.                                    | Incrementos anteriores | PO + Developers       |
+| T2  | Revisar estados de error en móvil/web/API/admin; estandarizar códigos y mensajes sin exponer stack traces o datos sensibles.                                                                               | T1                     | API + experiencia     |
+| T3  | Revisar operación sin red y caché permitida; conservar formularios solo con consentimiento y permitir reintentos idempotentes.                                                                             | T2, ADR-0007           | Dominio + privacidad  |
+| T4  | Ejecutar revisión de accesibilidad manual y automática en web, móvil y administración: controles, formularios, mapa, rutas, tablas y mensajes dinámicos.                                                   | T1                     | Accesibilidad/calidad |
+| T5  | Corregir los defectos priorizados por impacto; añadir regresiones automatizadas para cada criterio corregido.                                                                                              | T2–T4                  | Developers            |
+| T6  | Preparar ayuda, canal de contacto solo si tiene destino y responsable aprobados, versión y notas ligadas a un artefacto identificable para web y móvil; contenido y reglas de HU-096/098 refinados por PO. | T1                     | Producto + clientes   |
+| T7  | Completar pruebas unitarias, componentes, integración API/DB, E2E móvil, web y admin, seguridad de roles, migración y regresión.                                                                           | T5, T6                 | Calidad               |
+| T8  | Ejecutar build web reproducible y builds nativos limpios Android/iOS; usar CI macOS/simulador si no hay entorno local; guardar evidencia sin secretos.                                                     | T7                     | Integración           |
+| T9  | Revisar licencias/procedencia, SBOM/dependencias según controles adoptados, variables de entorno y guía de reproducción; actualizar docs y release notes.                                                  | T7, T8                 | Calidad/documentación |
+| T10 | Inspeccionar criterios de la versión; registrar defectos abiertos, decisiones de riesgo aprobadas y elementos excluidos.                                                                                   | T9                     | Scrum Team            |
 
 ### Archivos y sistemas previstos
 

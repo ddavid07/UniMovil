@@ -243,7 +243,7 @@ No se recogen estadísticas de uso ni se exportan informes. Cualquier capacidad 
 - El cliente web se comprobó con Chromium en ventanas de 1280 × 800 y 390 × 844.
 - Esa comprobación no certifica Firefox, Safari, Edge ni todos los lectores de pantalla.
 - No se ofrece uso offline del mapa base.
-- Ayuda y soporte, actualización resiliente y preparación de versión están propuestos para el Sprint 13.
+- HU-094, HU-095, HU-096 y HU-098 están refinadas por el Product Owner para Sprint 13; selección e implementación siguen pendientes. La documentación no identifica un canal de soporte aprobado.
 
 ## Documentación relacionada
 

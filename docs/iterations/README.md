@@ -25,9 +25,9 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 
 Los Sprints 1–12 están cerrados. El Sprint 12 se aceptó el 12/12/2026 tras pasar los checks requeridos de la [PR #109](https://github.com/ddavid07/UniMovil/pull/109), incluida la integración con Supabase local. La validación nativa Android/iOS no se ejecutó y el riesgo residual se registra en su plan. No consta una retrospectiva de Sprint 12.
 
-## Sprint futuro
+## Sprint 13 — refinamiento y siguientes pasos
 
-El Sprint 13 sigue propuesto, pendiente de refinamiento, planificación y selección del equipo.
+El refinamiento del Product Owner de HU-094, HU-095, HU-096 y HU-098 está registrado en el [plan del Sprint 13](sprint-13/README.md). La selección del Sprint Backlog y la capacidad quedan pendientes de Sprint Planning; el trabajo de implementación y validación no consta como realizado.
 
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
 
