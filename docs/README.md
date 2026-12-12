@@ -5,7 +5,7 @@ Este directorio reúne la documentación versionada junto al código. Su conteni
 ## Contenido
 
 - [Requisitos](requirements/README.md): fundamentos, catálogo funcional, historias y criterios de aceptación.
-- [Product Backlog](backlog/product-backlog.md): estado de las historias implementadas en los Sprints 1–7 y trabajo futuro.
+- [Product Backlog](backlog/product-backlog.md): estado de las historias implementadas en los Sprints 1–12 y trabajo futuro.
 - [Metodología](methodology/README.md): prácticas de trabajo, responsabilidades y [Definition of Done](methodology/definition-of-done.md).
 - [Desarrollo local](development/README.md): instalación, API, Supabase local, migraciones, builds nativos y exportación web.
 - [Fuentes de datos y atribuciones](development/data-sources.md): catálogo, cartografía, red de rutas, horarios de EMT y marca institucional.

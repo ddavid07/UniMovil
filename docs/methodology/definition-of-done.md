@@ -28,7 +28,7 @@ Los criterios se aplican de forma pertinente al elemento, pero su pertinencia se
 
 Si una plataforma, dato o servicio externo no está disponible, la limitación no se sustituye por una prueba que no demuestre el comportamiento. Para cerrar un Sprint con una excepción, su plan registra el criterio afectado, la causa, la evidencia que sí se obtuvo, el riesgo, la decisión de aceptación y el trabajo que queda pendiente. La excepción queda limitada a ese Sprint y no cambia la definición general.
 
-Los planes de los Sprints 1–7 registran la excepción de validación nativa iOS por falta de macOS/Xcode. Esa excepción no equivale a un build ni a una prueba nativa, y no se extiende automáticamente a incrementos posteriores. La exportación JavaScript iOS solo demuestra la exportación correspondiente.
+Los planes de los Sprints 1–7 registran la limitación de validación nativa iOS por falta de macOS/Xcode. Los Sprints 10, 11 y 12 documentan excepciones independientes, aceptadas para sus incrementos y con alcance propio; no se extienden automáticamente a otro Sprint. Una exportación JavaScript Android/iOS no demuestra build, instalación, permisos ni ejecución nativa.
 
 Una excepción no permite afirmar que se verificó una plataforma, que se satisfizo un criterio sin evidencia, ni que un servicio local está listo para producción. En particular, las pruebas con Supabase local y datos sintéticos no autorizan uso de datos reales ni despliegue remoto.
 

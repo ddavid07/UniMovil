@@ -56,7 +56,7 @@
 
 **Análisis INVEST:**
 
-- **I · Independiente.** La explicación previa y el uso sin permisos opcionales se prueban desde Sprint 2 y 6; las preferencias persistentes se completan en Sprint 12.
+- **I · Independiente.** La explicación previa y el uso sin permisos opcionales se prueban desde Sprint 2 y 6; las preferencias persistentes se añadieron en Sprint 12.
 - **N · Negociable.** Se puede ajustar la redacción de los avisos informativos y la ubicación de la pantalla de privacidad.
 - **V · Valiosa.** Da transparencia y control efectivo al usuario sobre qué datos comparte y cuándo.
 - **E · Estimable.** Separar el corte informativo/operativo actual de la persistencia de preferencias opcionales permite estimar ambos bloques.

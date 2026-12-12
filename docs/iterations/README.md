@@ -4,7 +4,7 @@ Los planes y resultados de los Sprints se versionan en esta carpeta. Todos sigue
 
 ## Sprints completados
 
-Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los incrementos de los Sprints 8–10 y sus cierres se enlazan en sus registros. Cada plan conserva las comprobaciones realizadas y sus límites, incluidos los entornos y las excepciones de validación que correspondan.
+Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los incrementos de los Sprints 8–12 y sus cierres se enlazan en sus registros. Cada plan conserva las comprobaciones realizadas y sus límites, incluidos los entornos y las excepciones de validación que correspondan.
 
 | Sprint | Objetivo                                                   | Registro                                                                 |
 | ------ | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -19,16 +19,15 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 | 9      | Avisos oficiales, restricciones y afección a rutas         | [Plan, verificación y cierre](sprint-09/README.md)                       |
 | 10     | Administración del catálogo, accesibilidad y permisos      | [Plan, verificación y cierre con excepción Android](sprint-10/README.md) |
 | 11     | Transporte, importación GTFS y salud de fuentes            | [Plan, verificación y cierre con excepción nativa](sprint-11/README.md)  |
+| 12     | Preferencias, rutas compartidas y notificaciones           | [Plan, verificación y cierre con excepción nativa](sprint-12/README.md)  |
 
-## Sprint activo
+## Estado actual
 
-El Sprint 11 quedó aceptado por el Product Owner el 12/12/2026. La ejecución nativa Android/iOS no se realizó y permanece como riesgo aceptado en su cierre; la CI de PR #100 pasó, incluida la integración de Supabase local. El Sprint 12 está en curso: su primer corte de API/privacidad se integró en PR #102 y el trabajo de cliente de la PR #103 cerró sin fusionarse.
-
-- [Sprint 12 — preferencias, rutas guardadas y notificaciones](sprint-12/README.md)
+Los Sprints 1–12 están cerrados. El Sprint 12 se aceptó el 12/12/2026 tras pasar los checks requeridos de la [PR #109](https://github.com/ddavid07/UniMovil/pull/109), incluida la integración con Supabase local. La validación nativa Android/iOS no se ejecutó y el riesgo residual se registra en su plan. No consta una retrospectiva de Sprint 12.
 
 ## Sprint futuro
 
-El Sprint 13 sigue propuesto, pendiente de refinamiento y planificación.
+El Sprint 13 sigue propuesto, pendiente de refinamiento, planificación y selección del equipo.
 
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
 
