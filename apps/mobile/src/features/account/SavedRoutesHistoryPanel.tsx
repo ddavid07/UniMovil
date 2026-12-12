@@ -61,7 +61,7 @@ export function SavedRoutesHistoryPanel({
   async function submitRename(route: SavedRoute): Promise<void> {
     const clean = editingLabel.trim();
     if (!clean) {
-      onError('Indica un nombre para la ruta.');
+      onError(t('routeNameRequired'));
       return;
     }
     onError('');
@@ -72,9 +72,9 @@ export function SavedRoutesHistoryPanel({
       });
       setEditingRouteId(null);
       setEditingLabel('');
-      onNotice('Ruta actualizada.');
+      onNotice(t('savedRouteUpdated'));
     } catch (cause) {
-      onError(cause instanceof Error ? cause.message : 'No se pudo renombrar la ruta.');
+      onError(cause instanceof Error ? cause.message : t('savedRouteRenameFailed'));
     }
   }
 
@@ -151,7 +151,7 @@ export function SavedRoutesHistoryPanel({
                         onError(
                           cause instanceof Error
                             ? cause.message
-                            : 'No se pudo eliminar la ruta.',
+                            : t('savedRouteDeleteFailed'),
                         ),
                       )
                     }
@@ -176,12 +176,10 @@ export function SavedRoutesHistoryPanel({
               accessibilityRole="button"
               onPress={() =>
                 void clearHistory()
-                  .then(() => onNotice('Historial reciente vaciado.'))
+                  .then(() => onNotice(t('historyClearedNotice')))
                   .catch((cause: unknown) =>
                     onError(
-                      cause instanceof Error
-                        ? cause.message
-                        : 'No se pudo vaciar el historial.',
+                      cause instanceof Error ? cause.message : t('historyClearFailed'),
                     ),
                   )
               }
@@ -198,8 +196,8 @@ export function SavedRoutesHistoryPanel({
             <View key={entry.id} style={styles.itemRow}>
               <Text style={styles.itemTitle}>
                 {entry.entryType === 'search'
-                  ? `Búsqueda: ${entry.queryText ?? ''}`
-                  : `Ruta: ${entry.origin?.label ?? ''} → ${entry.destination?.label ?? ''}`}
+                  ? `${t('historySearchPrefix')}: ${entry.queryText ?? ''}`
+                  : `${t('historyRoutePrefix')}: ${entry.origin?.label ?? ''} → ${entry.destination?.label ?? ''}`}
               </Text>
               <View style={styles.actionRow}>
                 <Pressable
@@ -216,7 +214,7 @@ export function SavedRoutesHistoryPanel({
                       onError(
                         cause instanceof Error
                           ? cause.message
-                          : 'No se pudo eliminar la entrada.',
+                          : t('historyEntryDeleteFailed'),
                       ),
                     )
                   }

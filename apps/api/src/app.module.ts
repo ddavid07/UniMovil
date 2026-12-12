@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AccountController } from './account/account.controller';
 import { PersonalizationController } from './account/personalization.controller';
 import { PersonalizationService } from './account/personalization.service';
+import { NotificationsService } from './account/notifications.service';
 import { AccountsGovernanceController } from './accounts/accounts-governance.controller';
 import { AccountsGovernanceService } from './accounts/accounts-governance.service';
 import { AuthController } from './auth/auth.controller';
@@ -61,6 +62,7 @@ import {
     AuthGuard,
     RolesGuard,
     PersonalizationService,
+    NotificationsService,
     AccountsGovernanceService,
     IncidentsService,
     IncidentAuditService,

@@ -45,7 +45,7 @@ describe('createDevicePermissionsGateway (HU-007, HU-063.4)', () => {
     }
   });
 
-  it('reports unsupported notification push on native until ADR provider is approved and opens settings', async () => {
+  it('reads and requests native notification permission independently and opens settings', async () => {
     const locationGateway: LocationGateway = {
       getForegroundPermission: async () => ({ granted: false, canAskAgain: false }),
       requestForegroundPermission: async () => ({ granted: false, canAskAgain: false }),
@@ -58,13 +58,23 @@ describe('createDevicePermissionsGateway (HU-007, HU-063.4)', () => {
       .mockResolvedValue(undefined);
 
     try {
-      const gateway = createDevicePermissionsGateway(locationGateway, 'android');
+      const notificationAdapter = {
+        readStatus: jest.fn(async () => 'undetermined' as const),
+        requestPermission: jest.fn(async () => 'granted' as const),
+      };
+      const gateway = createDevicePermissionsGateway(
+        locationGateway,
+        'android',
+        notificationAdapter,
+      );
       const snapshot = await gateway.readStatus();
       expect(snapshot).toEqual({
         location: 'blocked',
         locationServicesEnabled: false,
-        notifications: 'unsupported',
+        notifications: 'undetermined',
       });
+      expect(await gateway.requestNotificationPermission()).toBe('granted');
+      expect(notificationAdapter.requestPermission).toHaveBeenCalledTimes(1);
       await gateway.openSettings();
       expect(settingsSpy).toHaveBeenCalledTimes(1);
     } finally {

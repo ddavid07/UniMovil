@@ -29,6 +29,7 @@ import {
   type WithdrawAdminNoticeInput,
 } from '@unimovil/contracts';
 import type { AuthenticatedUser } from '../auth/auth.service';
+import { NotificationsService } from '../account/notifications.service';
 import { DatabaseService } from '../database/database.service';
 import { IncidentAuditService } from '../incidents/incident-audit.service';
 
@@ -212,6 +213,7 @@ export class NoticesService {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(IncidentAuditService) private readonly audit: IncidentAuditService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   async listPublic(
@@ -724,6 +726,13 @@ export class NoticesService {
           },
           client,
         );
+
+        await this.notifications.recordPublishedNotice(client, {
+          id: existing.id,
+          publicId: existing.publicId,
+          placeId: existing.placeId ?? null,
+          transitLine: existing.transitLine ?? null,
+        });
       },
       input.expectedRevision,
     );

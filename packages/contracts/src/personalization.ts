@@ -35,6 +35,25 @@ export type RouteEndpointKind = (typeof routeEndpointKinds)[number];
 export const recentHistoryEntryTypes = ['search', 'route'] as const;
 export type RecentHistoryEntryType = (typeof recentHistoryEntryTypes)[number];
 
+export const personalNotificationCategories = [
+  'favorites',
+  'own_incidents',
+  'general',
+] as const;
+export type PersonalNotificationCategory =
+  (typeof personalNotificationCategories)[number];
+
+export const personalNotificationEventTypes = [
+  'notice_published',
+  'incident_status_changed',
+] as const;
+export type PersonalNotificationEventType =
+  (typeof personalNotificationEventTypes)[number];
+
+export const personalNotificationResourceTypes = ['notice', 'incident'] as const;
+export type PersonalNotificationResourceType =
+  (typeof personalNotificationResourceTypes)[number];
+
 export const MAX_SAVED_ROUTES_PER_USER = 50;
 export const MAX_RECENT_HISTORY_ENTRIES = 30;
 export const PUBLIC_SHARE_VERSION = '1';
@@ -219,6 +238,16 @@ export interface RecentHistoryEntry {
   createdAt: string;
 }
 
+export interface PersonalNotification {
+  id: string;
+  category: PersonalNotificationCategory;
+  eventType: PersonalNotificationEventType;
+  resourceType: PersonalNotificationResourceType;
+  resourceId: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
 export const createRecentHistorySchema = z.discriminatedUnion('entryType', [
   z
     .object({
@@ -250,11 +279,17 @@ export interface PersonalDataOverview {
     favorites: number;
     savedRoutes: number;
     recentHistory: number;
+    notifications: number;
     ownIncidents: number;
   };
   purposes: readonly {
     category:
-      'account' | 'preferences' | 'saved_routes' | 'recent_history' | 'favorites';
+      | 'account'
+      | 'preferences'
+      | 'saved_routes'
+      | 'recent_history'
+      | 'favorites'
+      | 'notifications';
     purpose: string;
     retention: string;
   }[];
@@ -283,10 +318,7 @@ function readParamValue(
 }
 
 function appendShareOrigin(baseUrl: string, searchParams: URLSearchParams): string {
-  let trimmed = baseUrl.trim();
-  while (trimmed.endsWith('/')) {
-    trimmed = trimmed.slice(0, -1);
-  }
+  const trimmed = baseUrl.trim().replace(/\/+$/, '');
   return `${trimmed}/?${searchParams.toString()}`;
 }
 

@@ -386,7 +386,7 @@ export function RoutePlanner({
             }}
             style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}
           >
-            <Text style={styles.actionText}>Elegir en el mapa</Text>
+            <Text style={styles.actionText}>{t('routeChooseOnMap')}</Text>
           </Pressable>
           {isOrigin && (
             <Pressable
@@ -397,7 +397,7 @@ export function RoutePlanner({
               }}
               style={({ pressed }) => [styles.smallAction, pressed && styles.pressed]}
             >
-              <Text style={styles.actionText}>Mi ubicación</Text>
+              <Text style={styles.actionText}>{t('routeUseMyLocation')}</Text>
             </Pressable>
           )}
         </View>
@@ -425,11 +425,12 @@ export function RoutePlanner({
           {renderEndpoint('destination')}
           {mapSelectionTarget && (
             <Text accessibilityLiveRegion="polite" style={styles.mapHint}>
-              Toca un lugar del mapa para establecer el{' '}
-              {mapSelectionTarget === 'origin' ? 'origen' : 'destino'}.
+              {mapSelectionTarget === 'origin'
+                ? t('routeMapSelectOrigin')
+                : t('routeMapSelectDestination')}
             </Text>
           )}
-          <Text style={styles.modeHeading}>Alternativas disponibles</Text>
+          <Text style={styles.modeHeading}>{t('routeModesHeading')}</Text>
           <View style={styles.modeRow}>
             <Pressable
               accessibilityRole="radio"
@@ -448,8 +449,8 @@ export function RoutePlanner({
                 {result?.status === 'found'
                   ? `${formatDistanceWithPreferences(result.route.distanceMeters, preferences.distanceUnit, preferences.language)} · ${formatDurationWithPreferences(result.route.durationMinutes, preferences.language)}`
                   : originCoordinates && destinationCoordinates
-                    ? 'No hay camino verificado para estos puntos'
-                    : 'Selecciona origen y destino'}
+                    ? t('routeNoWalkPath')
+                    : t('routeSelectEndpoints')}
               </Text>
             </Pressable>
             <Pressable
@@ -474,8 +475,8 @@ export function RoutePlanner({
                 {transitRoute
                   ? `${formatDurationWithPreferences(transitRoute.durationMinutes, preferences.language)} · ${transitRoute.lineReference}`
                   : originCoordinates && destinationCoordinates
-                    ? 'Sin combinación verificada en el horario'
-                    : 'Selecciona origen y destino'}
+                    ? t('routeNoTransitCombination')
+                    : t('routeSelectEndpoints')}
               </Text>
             </Pressable>
             <Pressable
@@ -487,14 +488,14 @@ export function RoutePlanner({
               disabled
               style={styles.modeCard}
             >
-              <Text style={styles.modeTitle}>Bicicleta</Text>
-              <Text style={styles.modeDetail}>Sin red de rutas verificada</Text>
+              <Text style={styles.modeTitle}>{t('routeModeBike')}</Text>
+              <Text style={styles.modeDetail}>{t('routeBikeUnavailable')}</Text>
             </Pressable>
           </View>
-          <Text style={styles.modeHeading}>Preferencia</Text>
+          <Text style={styles.modeHeading}>{t('routePreferenceHeading')}</Text>
           <View style={styles.preferenceRow}>
             <PreferenceButton
-              label="Menos distancia"
+              label={t('routePreferenceShortest')}
               selected={preference === 'shortest'}
               onPress={() => {
                 setPreference('shortest');
@@ -507,7 +508,7 @@ export function RoutePlanner({
               }}
             />
             <PreferenceButton
-              label="Menos transbordos"
+              label={t('routePreferenceTransfers')}
               selected={preference === 'fewest-transfers'}
               onPress={() => {
                 setPreference('fewest-transfers');
@@ -517,10 +518,7 @@ export function RoutePlanner({
             />
           </View>
           {preference === 'fewest-transfers' && (
-            <Text style={styles.explanation}>
-              La alternativa de autobús usa un único servicio directo sin transbordos;
-              no se combinan líneas en este incremento.
-            </Text>
+            <Text style={styles.explanation}>{t('routeFewestTransfersNote')}</Text>
           )}
           <Text style={styles.modeHeading}>
             Preferencias de accesibilidad de esta sesión

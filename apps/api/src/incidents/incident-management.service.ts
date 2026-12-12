@@ -28,6 +28,7 @@ import {
   type ManagerSummary,
 } from '@unimovil/contracts';
 import type { AuthenticatedUser } from '../auth/auth.service';
+import { NotificationsService } from '../account/notifications.service';
 import { DatabaseService } from '../database/database.service';
 import { IncidentAuditService } from './incident-audit.service';
 import { IncidentsService } from './incidents.service';
@@ -62,6 +63,7 @@ class RejectedManagementActionError extends Error {
 interface IncidentLockRow {
   id: string;
   publicId: string;
+  ownerId: string | null;
   category: IncidentCategory;
   managementPriority: IncidentPriority | null;
   assignedTo: string | null;
@@ -81,6 +83,7 @@ export class IncidentManagementService {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(IncidentAuditService) private readonly audit: IncidentAuditService,
     @Inject(IncidentsService) private readonly incidents: IncidentsService,
+    @Inject(NotificationsService) private readonly notifications: NotificationsService,
   ) {}
 
   async listManagers(): Promise<ManagerSummary[]> {
@@ -576,6 +579,13 @@ export class IncidentManagementService {
           },
           client,
         );
+
+        await this.notifications.recordOwnIncidentStatusChange(client, {
+          id: current.id,
+          ownerId: current.ownerId,
+          publicId: current.publicId,
+          revision: nextRevision,
+        });
       },
     );
 
@@ -717,6 +727,7 @@ export class IncidentManagementService {
         const currentResult = await client.query<IncidentLockRow>(
           `SELECT id,
                   public_id AS "publicId",
+                  owner_id AS "ownerId",
                   category,
                   management_priority AS "managementPriority",
                   assigned_to AS "assignedTo",

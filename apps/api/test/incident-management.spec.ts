@@ -186,6 +186,7 @@ describe('IncidentManagementService', () => {
       database,
       audit,
       {} as IncidentsService,
+      { recordOwnIncidentStatusChange: async () => undefined } as never,
     );
 
     await assert.rejects(
@@ -239,6 +240,7 @@ describe('IncidentManagementService', () => {
       database,
       audit,
       {} as IncidentsService,
+      { recordOwnIncidentStatusChange: async () => undefined } as never,
     );
 
     await assert.rejects(
@@ -280,7 +282,9 @@ describe('IncidentManagementService', () => {
       },
     } as unknown as IncidentsService;
 
-    const service = new IncidentManagementService(database, audit, incidents);
+    const service = new IncidentManagementService(database, audit, incidents, {
+      recordOwnIncidentStatusChange: async () => undefined,
+    } as never);
     const buffer = await service.getEvidenceForManagement(
       MANAGER_ACTOR,
       INCIDENT_ID,
@@ -314,6 +318,7 @@ describe('IncidentManagementService', () => {
       database,
       audit,
       {} as IncidentsService,
+      { recordOwnIncidentStatusChange: async () => undefined } as never,
     );
 
     await assert.rejects(

@@ -6,10 +6,12 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
+import { AppState } from 'react-native';
 import {
   DEFAULT_USER_PREFERENCES,
   type CreateRecentHistoryInput,
   type PersonalDataOverview,
+  type PersonalNotification,
   type PreferenceResetSection,
   type RecentHistoryEntry,
   type SavedRoute,
@@ -20,6 +22,7 @@ import {
 } from '@unimovil/contracts';
 import { useAuth } from '../../features/account/AuthProvider';
 import { translate, type TranslationKey } from '../i18n';
+import { presentInboxNotification } from '../notifications/presentation';
 import {
   FALLBACK_PREFERENCES,
   PreferencesContext,
@@ -37,6 +40,9 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   const [preferences, setPreferences] = useState<UserPreferences>(FALLBACK_PREFERENCES);
   const [savedRoutes, setSavedRoutes] = useState<readonly SavedRoute[]>([]);
   const [recentHistory, setRecentHistory] = useState<readonly RecentHistoryEntry[]>([]);
+  const [notifications, setNotifications] = useState<readonly PersonalNotification[]>(
+    [],
+  );
   const [personalData, setPersonalData] = useState<PersonalDataOverview | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
@@ -53,6 +59,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
       }));
       setSavedRoutes([]);
       setRecentHistory([]);
+      setNotifications([]);
       setPersonalData(null);
       setSyncError('');
       return;
@@ -61,18 +68,23 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     setSyncing(true);
     setSyncError('');
     try {
-      const [prefsRes, routesRes, historyRes, personalRes] = await Promise.allSettled([
-        request('/me/preferences'),
-        request('/me/saved-routes'),
-        request('/me/history'),
-        request('/me/personal-data'),
-      ]);
+      const [prefsRes, routesRes, historyRes, personalRes, notificationsRes] =
+        await Promise.allSettled([
+          request('/me/preferences'),
+          request('/me/saved-routes'),
+          request('/me/history'),
+          request('/me/personal-data'),
+          request('/me/notifications'),
+        ]);
+
+      let activePreferences = preferencesRef.current;
 
       if (prefsRes.status === 'fulfilled') {
         const data = (await prefsRes.value.json()) as {
           preferences?: UserPreferences;
         };
         if (data.preferences) {
+          activePreferences = data.preferences;
           setPreferences(data.preferences);
           void saveLocalPresentationPreferences({
             language: data.preferences.language,
@@ -101,6 +113,24 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
           setPersonalData(data);
         }
       }
+      if (notificationsRes.status === 'fulfilled') {
+        const data = (await notificationsRes.value.json()) as {
+          notifications?: PersonalNotification[];
+        };
+        if (Array.isArray(data.notifications)) {
+          setNotifications(data.notifications);
+          void Promise.allSettled(
+            data.notifications
+              .filter((notification) => !notification.readAt)
+              .slice(0, 5)
+              .map((notification) =>
+                presentInboxNotification(notification, activePreferences, (key) =>
+                  translate(activePreferences.language, key),
+                ),
+              ),
+          );
+        }
+      }
     } catch (cause) {
       setSyncError(
         cause instanceof Error
@@ -114,6 +144,13 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     void refreshAccountData();
+  }, [refreshAccountData]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void refreshAccountData();
+    });
+    return () => subscription.remove();
   }, [refreshAccountData]);
 
   const updatePreferences = useCallback(
@@ -300,6 +337,28 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
     setRecentHistory([]);
   }, [request, user]);
 
+  const markNotificationRead = useCallback(
+    async (notificationId: string) => {
+      if (!user) return;
+      await request(`/me/notifications/${encodeURIComponent(notificationId)}/read`, {
+        method: 'PATCH',
+      });
+      const readAt = new Date().toISOString();
+      setNotifications((current) =>
+        current.map((item) =>
+          item.id === notificationId ? { ...item, readAt } : item,
+        ),
+      );
+    },
+    [request, user],
+  );
+
+  const clearNotifications = useCallback(async () => {
+    if (!user) return;
+    await request('/me/notifications', { method: 'DELETE' });
+    setNotifications([]);
+  }, [request, user]);
+
   const t = useCallback(
     (key: TranslationKey) => translate(preferences.language, key),
     [preferences.language],
@@ -311,6 +370,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
       preferences,
       savedRoutes,
       recentHistory,
+      notifications,
       personalData,
       syncing,
       syncError,
@@ -323,14 +383,19 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
       recordHistory,
       deleteHistoryEntry,
       clearHistory,
+      markNotificationRead,
+      clearNotifications,
       refreshAccountData,
     }),
     [
       clearHistory,
+      clearNotifications,
       createSavedRoute,
       deleteHistoryEntry,
       deleteSavedRoute,
       personalData,
+      markNotificationRead,
+      notifications,
       preferences,
       recentHistory,
       recordHistory,

@@ -593,3 +593,31 @@ export const recentHistory = appSchema.table(
     ),
   ],
 );
+
+export const personalNotifications = appSchema.table(
+  'personal_notifications',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => authUsers.id, { onDelete: 'cascade' }),
+    eventKey: text('event_key').notNull(),
+    category: text('category').notNull(),
+    eventType: text('event_type').notNull(),
+    resourceType: text('resource_type').notNull(),
+    resourceId: text('resource_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    readAt: timestamp('read_at', { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex('personal_notifications_owner_event_idx').on(
+      table.userId,
+      table.eventKey,
+    ),
+    index('personal_notifications_owner_created_idx').on(
+      table.userId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
+);

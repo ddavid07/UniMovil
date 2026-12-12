@@ -155,11 +155,7 @@ export function PreferencesPanel({
       await updatePreferences(patch);
       if (successMessage) onNotice(successMessage);
     } catch (cause) {
-      onError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudieron guardar las preferencias.',
-      );
+      onError(cause instanceof Error ? cause.message : t('preferencesSaveFailed'));
     }
   }
 
@@ -169,7 +165,7 @@ export function PreferencesPanel({
       ? preferences.preferredModes.filter((item) => item !== mode)
       : [...preferences.preferredModes, mode];
     if (next.length === 0) {
-      onError('Selecciona al menos un medio de transporte preferido.');
+      onError(t('preferredModeRequired'));
       return;
     }
     void savePatch({ preferredModes: next });
@@ -272,7 +268,7 @@ export function PreferencesPanel({
           <Text style={styles.statusText}>
             {permissionStatusLabel(permissions.location, t)}
             {!permissions.locationServicesEnabled
-              ? ' · GPS del dispositivo desactivado'
+              ? ` · ${t('permissionLocationServicesDisabled')}`
               : ''}
           </Text>
           <Text style={styles.explanation}>{t('permissionLocationPurpose')}</Text>
@@ -296,9 +292,7 @@ export function PreferencesPanel({
                 onPress={() =>
                   void devicePermissionsGateway
                     .openSettings()
-                    .catch(() =>
-                      onError('No se pudieron abrir los ajustes del dispositivo.'),
-                    )
+                    .catch(() => onError(t('openSettingsFailed')))
                 }
                 style={styles.resetButton}
               >
@@ -314,7 +308,7 @@ export function PreferencesPanel({
             {permissionStatusLabel(permissions.notifications, t)}
           </Text>
           <Text style={styles.explanation}>{t('permissionNotificationPurpose')}</Text>
-          {Platform.OS === 'web' && permissions.notifications !== 'unsupported' ? (
+          {permissions.notifications !== 'unsupported' ? (
             <Pressable
               accessibilityRole="button"
               onPress={() =>
@@ -458,7 +452,7 @@ export function PreferencesPanel({
                     quietHoursStart: quietStart.trim(),
                     quietHoursEnd: quietEnd.trim(),
                   },
-                  'Horario de silencio actualizado.',
+                  t('quietHoursSaved'),
                 )
               }
               style={styles.secondaryButton}

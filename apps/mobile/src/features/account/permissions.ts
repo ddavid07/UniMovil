@@ -17,6 +17,11 @@ export interface DevicePermissionsGateway {
   openSettings(): Promise<void>;
 }
 
+export interface NotificationPermissionAdapter {
+  readStatus(): Promise<DevicePermissionStatus>;
+  requestPermission(): Promise<DevicePermissionStatus>;
+}
+
 function mapLocationPermission(
   permission: { granted: boolean; canAskAgain: boolean },
   previous: DevicePermissionStatus | null,
@@ -49,6 +54,7 @@ async function resolveDefaultLocationGateway(): Promise<LocationGateway> {
 export function createDevicePermissionsGateway(
   locationGateway?: LocationGateway,
   platformOs: string = Platform.OS,
+  notificationAdapter?: NotificationPermissionAdapter,
 ): DevicePermissionsGateway {
   let previousLocationStatus: DevicePermissionStatus | null = null;
 
@@ -67,8 +73,18 @@ export function createDevicePermissionsGateway(
         location = 'unsupported';
       }
 
-      const notifications: DevicePermissionStatus =
-        platformOs === 'web' ? readWebNotificationPermission() : 'unsupported';
+      let notifications: DevicePermissionStatus;
+      if (platformOs === 'web') {
+        notifications = readWebNotificationPermission();
+      } else {
+        try {
+          notifications = await (
+            notificationAdapter ?? (await resolveNativeNotificationAdapter())
+          ).readStatus();
+        } catch {
+          notifications = 'unsupported';
+        }
+      }
 
       return {
         location,
@@ -94,14 +110,17 @@ export function createDevicePermissionsGateway(
     },
 
     async requestNotificationPermission(): Promise<DevicePermissionStatus> {
-      if (platformOs !== 'web' || typeof globalThis.Notification === 'undefined') {
-        return 'unsupported';
-      }
       try {
-        const result = await globalThis.Notification.requestPermission();
-        if (result === 'granted') return 'granted';
-        if (result === 'denied') return 'blocked';
-        return 'undetermined';
+        if (platformOs === 'web') {
+          if (typeof globalThis.Notification === 'undefined') return 'unsupported';
+          const result = await globalThis.Notification.requestPermission();
+          if (result === 'granted') return 'granted';
+          if (result === 'denied') return 'blocked';
+          return 'undetermined';
+        }
+        return await (
+          notificationAdapter ?? (await resolveNativeNotificationAdapter())
+        ).requestPermission();
       } catch {
         return 'unsupported';
       }
@@ -110,6 +129,14 @@ export function createDevicePermissionsGateway(
     async openSettings(): Promise<void> {
       await Linking.openSettings();
     },
+  };
+}
+
+async function resolveNativeNotificationAdapter(): Promise<NotificationPermissionAdapter> {
+  const notifications = await import('./native-notification-permissions');
+  return {
+    readStatus: notifications.readNativeNotificationPermission,
+    requestPermission: notifications.requestNativeNotificationPermission,
   };
 }
 

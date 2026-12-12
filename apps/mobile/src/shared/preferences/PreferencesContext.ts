@@ -3,6 +3,7 @@ import {
   DEFAULT_USER_PREFERENCES,
   type CreateRecentHistoryInput,
   type PersonalDataOverview,
+  type PersonalNotification,
   type PreferenceResetSection,
   type RecentHistoryEntry,
   type SavedRoute,
@@ -35,6 +36,7 @@ export interface PreferencesContextValue {
   preferences: UserPreferences;
   savedRoutes: readonly SavedRoute[];
   recentHistory: readonly RecentHistoryEntry[];
+  notifications: readonly PersonalNotification[];
   personalData: PersonalDataOverview | null;
   syncing: boolean;
   syncError: string;
@@ -50,6 +52,8 @@ export interface PreferencesContextValue {
   recordHistory: (input: CreateRecentHistoryInput) => Promise<void>;
   deleteHistoryEntry: (entryId: string) => Promise<void>;
   clearHistory: () => Promise<void>;
+  markNotificationRead: (notificationId: string) => Promise<void>;
+  clearNotifications: () => Promise<void>;
   refreshAccountData: () => Promise<void>;
 }
 
@@ -60,6 +64,7 @@ const DEFAULT_CONTEXT_VALUE: PreferencesContextValue = {
   preferences: FALLBACK_PREFERENCES,
   savedRoutes: [],
   recentHistory: [],
+  notifications: [],
   personalData: null,
   syncing: false,
   syncError: '',
@@ -72,6 +77,8 @@ const DEFAULT_CONTEXT_VALUE: PreferencesContextValue = {
   recordHistory: async () => undefined,
   deleteHistoryEntry: async () => undefined,
   clearHistory: async () => undefined,
+  markNotificationRead: async () => undefined,
+  clearNotifications: async () => undefined,
   refreshAccountData: async () => undefined,
 };
 
