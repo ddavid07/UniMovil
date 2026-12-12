@@ -112,9 +112,38 @@ export class NotificationsService {
     },
   ): Promise<void> {
     const result = await client.query<{ user_id: string }>(
-      `INSERT INTO unimovil.personal_notifications
+      `WITH eligible_users AS (
+         SELECT preferences.user_id
+         FROM unimovil.user_preferences preferences
+         WHERE COALESCE(preferences.notify_general_alerts, false)
+            OR (COALESCE(preferences.notify_favorites, true)
+              AND EXISTS (
+                SELECT 1
+                FROM unimovil.favorites favorite
+                WHERE favorite.user_id = preferences.user_id
+                  AND (($2::text IS NOT NULL
+                        AND favorite.resource_type = 'place'
+                        AND favorite.resource_id = $2)
+                    OR ($3::text IS NOT NULL
+                        AND favorite.resource_type = 'transit-line'
+                        AND favorite.resource_id = $3))
+              ))
+         UNION
+         SELECT favorite.user_id
+         FROM unimovil.favorites favorite
+         LEFT JOIN unimovil.user_preferences preferences
+           ON preferences.user_id = favorite.user_id
+         WHERE COALESCE(preferences.notify_favorites, true)
+           AND (($2::text IS NOT NULL
+                 AND favorite.resource_type = 'place'
+                 AND favorite.resource_id = $2)
+             OR ($3::text IS NOT NULL
+                 AND favorite.resource_type = 'transit-line'
+                 AND favorite.resource_id = $3))
+       )
+       INSERT INTO unimovil.personal_notifications
          (user_id, event_key, category, event_type, resource_type, resource_id)
-       SELECT account.id,
+       SELECT eligible.user_id,
               'notice-published:' || $1::text,
               CASE
                 WHEN COALESCE(preferences.notify_favorites, true)
@@ -135,21 +164,9 @@ export class NotificationsService {
               'notice_published',
               'notice',
               $4
-       FROM auth.users account
-       LEFT JOIN unimovil.user_preferences preferences ON preferences.user_id = account.id
-       WHERE (COALESCE(preferences.notify_general_alerts, false)
-          OR (COALESCE(preferences.notify_favorites, true)
-            AND EXISTS (
-              SELECT 1
-              FROM unimovil.favorites favorite
-              WHERE favorite.user_id = account.id
-                AND (($2::text IS NOT NULL
-                      AND favorite.resource_type = 'place'
-                      AND favorite.resource_id = $2)
-                  OR ($3::text IS NOT NULL
-                      AND favorite.resource_type = 'transit-line'
-                      AND favorite.resource_id = $3))
-            )))
+       FROM eligible_users eligible
+       LEFT JOIN unimovil.user_preferences preferences
+         ON preferences.user_id = eligible.user_id
        ON CONFLICT (user_id, event_key) DO NOTHING
        RETURNING user_id`,
       [notice.id, notice.placeId, notice.transitLine, notice.publicId],
@@ -173,16 +190,18 @@ export class NotificationsService {
     const result = await client.query<{ user_id: string }>(
       `INSERT INTO unimovil.personal_notifications
          (user_id, event_key, category, event_type, resource_type, resource_id)
-       SELECT account.id,
+       SELECT $1::uuid,
               'incident-status:' || $2::text || ':' || $3::text,
               'own_incidents',
               'incident_status_changed',
               'incident',
               $4
-       FROM auth.users account
-       LEFT JOIN unimovil.user_preferences preferences ON preferences.user_id = account.id
-       WHERE account.id = $1
-         AND COALESCE(preferences.notify_own_incidents, true)
+       WHERE COALESCE(
+         (SELECT preferences.notify_own_incidents
+          FROM unimovil.user_preferences preferences
+          WHERE preferences.user_id = $1),
+         true
+       )
        ON CONFLICT (user_id, event_key) DO NOTHING
        RETURNING user_id`,
       [incident.ownerId, incident.id, incident.revision, incident.publicId],

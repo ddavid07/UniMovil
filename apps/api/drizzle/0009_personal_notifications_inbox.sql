@@ -55,8 +55,20 @@ CREATE POLICY "personal_notifications_runtime_all"
   USING (true)
   WITH CHECK (true);
 --> statement-breakpoint
+CREATE POLICY "favorites_runtime_notification_read"
+  ON "unimovil"."favorites"
+  FOR SELECT TO unimovil_runtime
+  USING (true);
+--> statement-breakpoint
+CREATE POLICY "user_preferences_runtime_notification_read"
+  ON "unimovil"."user_preferences"
+  FOR SELECT TO unimovil_runtime
+  USING (true);
+--> statement-breakpoint
 GRANT SELECT, DELETE ON "unimovil"."personal_notifications" TO authenticated;
 --> statement-breakpoint
 GRANT UPDATE ("read_at") ON "unimovil"."personal_notifications" TO authenticated;
 --> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE, DELETE ON "unimovil"."personal_notifications" TO unimovil_runtime;
+--> statement-breakpoint
+GRANT SELECT ON "unimovil"."favorites", "unimovil"."user_preferences" TO unimovil_runtime;

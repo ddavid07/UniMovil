@@ -103,7 +103,9 @@ describe('NotificationsService privacy and event idempotency', () => {
         calls.push({ sql, values });
         return {
           rowCount: 1,
-          rows: sql.startsWith('INSERT') ? [{ user_id: USER_ID }] : [],
+          rows: sql.includes('INSERT INTO unimovil.personal_notifications')
+            ? [{ user_id: USER_ID }]
+            : [],
         };
       },
     } as never;
@@ -117,6 +119,9 @@ describe('NotificationsService privacy and event idempotency', () => {
 
     assert.match(calls[0]?.sql ?? '', /notify_general_alerts/);
     assert.match(calls[0]?.sql ?? '', /notify_favorites/);
+    assert.match(calls[0]?.sql ?? '', /FROM unimovil\.favorites/);
+    assert.match(calls[0]?.sql ?? '', /eligible_users/);
+    assert.doesNotMatch(calls[0]?.sql ?? '', /auth\.users/);
     assert.match(calls[0]?.sql ?? '', /ON CONFLICT \(user_id, event_key\) DO NOTHING/);
     assert.match(calls[1]?.sql ?? '', /LIMIT \$2/);
     assert.deepEqual(calls[1]?.values, [[USER_ID], 100]);
@@ -156,6 +161,8 @@ describe('NotificationsService privacy and event idempotency', () => {
 
     assert.equal(calls.length, 2);
     assert.match(calls[0]?.sql ?? '', /notify_own_incidents/);
+    assert.match(calls[0]?.sql ?? '', /FROM unimovil\.user_preferences/);
+    assert.doesNotMatch(calls[0]?.sql ?? '', /auth\.users/);
     assert.match(calls[0]?.sql ?? '', /ON CONFLICT \(user_id, event_key\) DO NOTHING/);
     assert.deepEqual(calls[0]?.values, [
       USER_ID,
