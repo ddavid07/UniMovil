@@ -457,9 +457,10 @@ describe('Sprint 12 contracts and allowlisted public share links', () => {
 
   it('builds and parses share links without leaking private identity or session fields', () => {
     const placeUrl = buildPublicPlaceShareUrl(
-      'https://unimovil.example',
+      'https://unimovil.example///',
       'facultad-informatica',
     );
+    assert.equal(new URL(placeUrl).pathname, '/');
     const parsedPlace = parsePublicShareParams(new URL(placeUrl).searchParams);
     assert.deepEqual(parsedPlace, { kind: 'place', placeId: 'facultad-informatica' });
 
