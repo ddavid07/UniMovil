@@ -51,9 +51,13 @@ describe('NotificationInboxPanel (HU-064)', () => {
   beforeEach(() => mockPush.mockClear());
 
   it('marks an unread notification as read and opens only its public target', async () => {
-    const { getByText, markNotificationRead } = await renderInbox();
+    const { getByRole, markNotificationRead } = await renderInbox();
 
-    fireEvent.press(getByText('Nuevo aviso del campus'));
+    const item = getByRole('button', { name: /Nuevo aviso del campus/ });
+    expect(item.props.accessibilityLabel).toContain(
+      new Date(notification.createdAt).toLocaleString('es-ES'),
+    );
+    await fireEvent.press(item);
 
     await waitFor(() =>
       expect(markNotificationRead).toHaveBeenCalledWith(notification.id),
@@ -62,9 +66,9 @@ describe('NotificationInboxPanel (HU-064)', () => {
   });
 
   it('clears only through the explicit inbox action and reports the result', async () => {
-    const { clearNotifications, getByText, onNotice } = await renderInbox();
+    const { clearNotifications, getByRole, onNotice } = await renderInbox();
 
-    fireEvent.press(getByText('Vaciar avisos'));
+    await fireEvent.press(getByRole('button', { name: 'Vaciar avisos' }));
 
     await waitFor(() => expect(clearNotifications).toHaveBeenCalledTimes(1));
     expect(onNotice).toHaveBeenCalledWith('No tienes avisos nuevos.');

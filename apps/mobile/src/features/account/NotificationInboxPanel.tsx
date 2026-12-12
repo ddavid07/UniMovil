@@ -63,6 +63,7 @@ export function NotificationInboxPanel({
         </Text>
         {notifications.length > 0 ? (
           <Pressable
+            accessibilityLabel={t('clearNotificationsAction')}
             accessibilityRole="button"
             onPress={() => void clearInbox()}
             style={styles.clearButton}
@@ -74,23 +75,24 @@ export function NotificationInboxPanel({
       {notifications.length === 0 ? (
         <Text style={styles.copy}>{t('notificationInboxEmpty')}</Text>
       ) : (
-        notifications.map((notification) => (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${getTitle(notification)}. ${getText(notification)}`}
-            key={notification.id}
-            onPress={() => void openNotification(notification)}
-            style={[styles.item, !notification.readAt && styles.unreadItem]}
-          >
-            <Text style={styles.itemTitle}>{getTitle(notification)}</Text>
-            <Text style={styles.copy}>{getText(notification)}</Text>
-            <Text style={styles.date}>
-              {new Date(notification.createdAt).toLocaleString(
-                preferences.language === 'es' ? 'es-ES' : 'en-GB',
-              )}
-            </Text>
-          </Pressable>
-        ))
+        notifications.map((notification) => {
+          const date = new Date(notification.createdAt).toLocaleString(
+            preferences.language === 'es' ? 'es-ES' : 'en-GB',
+          );
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${getTitle(notification)}. ${getText(notification)} ${date}`}
+              key={notification.id}
+              onPress={() => void openNotification(notification)}
+              style={[styles.item, !notification.readAt && styles.unreadItem]}
+            >
+              <Text style={styles.itemTitle}>{getTitle(notification)}</Text>
+              <Text style={styles.copy}>{getText(notification)}</Text>
+              <Text style={styles.date}>{date}</Text>
+            </Pressable>
+          );
+        })
       )}
     </View>
   );

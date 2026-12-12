@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import {
   mobilityPriorities,
+  userPreferencesPatchSchema,
   type DistanceUnit,
   type MobilityMode,
   type MobilityPriority,
@@ -33,18 +34,22 @@ interface PreferencesPanelProps {
 function ChoiceChip({
   label,
   selected,
+  multiple = false,
   onPress,
   testID,
 }: {
   label: string;
   selected: boolean;
+  multiple?: boolean;
   onPress: () => void;
   testID?: string;
 }) {
   return (
     <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityLabel={label}
+      accessibilityRole={multiple ? 'checkbox' : 'radio'}
+      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={[styles.chip, selected && styles.chipSelected]}
       testID={testID}
@@ -69,8 +74,10 @@ function ToggleRow({
 }) {
   return (
     <Pressable
+      accessibilityLabel={label}
       accessibilityRole="switch"
       accessibilityState={{ checked }}
+      aria-checked={checked}
       onPress={onPress}
       style={styles.toggleRow}
       testID={testID}
@@ -151,8 +158,19 @@ export function PreferencesPanel({
     successMessage?: string,
   ): Promise<void> {
     onError('');
+    const parsed = userPreferencesPatchSchema.safeParse(patch);
+    if (!parsed.success) {
+      onError(
+        t(
+          'quietHoursStart' in patch || 'quietHoursEnd' in patch
+            ? 'quietHoursInvalid'
+            : 'preferencesSaveFailed',
+        ),
+      );
+      return;
+    }
     try {
-      await updatePreferences(patch);
+      await updatePreferences(parsed.data);
       if (successMessage) onNotice(successMessage);
     } catch (cause) {
       onError(cause instanceof Error ? cause.message : t('preferencesSaveFailed'));
@@ -185,6 +203,7 @@ export function PreferencesPanel({
             {t('presentationTitle')}
           </Text>
           <Pressable
+            accessibilityLabel={`${t('resetSection')} · ${t('presentationTitle')}`}
             accessibilityRole="button"
             onPress={() => void resetPreferences('presentation')}
             style={styles.resetButton}
@@ -255,6 +274,7 @@ export function PreferencesPanel({
             {t('permissionsTitle')}
           </Text>
           <Pressable
+            accessibilityLabel={t('permissionRefresh')}
             accessibilityRole="button"
             onPress={() => void refreshPermissions()}
             style={styles.resetButton}
@@ -274,6 +294,7 @@ export function PreferencesPanel({
           <Text style={styles.explanation}>{t('permissionLocationPurpose')}</Text>
           <View style={styles.actionRow}>
             <Pressable
+              accessibilityLabel={t('permissionRequestLocation')}
               accessibilityRole="button"
               onPress={() =>
                 void devicePermissionsGateway
@@ -288,6 +309,7 @@ export function PreferencesPanel({
             </Pressable>
             {Platform.OS !== 'web' ? (
               <Pressable
+                accessibilityLabel={t('openDeviceSettings')}
                 accessibilityRole="button"
                 onPress={() =>
                   void devicePermissionsGateway
@@ -310,6 +332,7 @@ export function PreferencesPanel({
           <Text style={styles.explanation}>{t('permissionNotificationPurpose')}</Text>
           {permissions.notifications !== 'unsupported' ? (
             <Pressable
+              accessibilityLabel={t('permissionRequestNotifications')}
               accessibilityRole="button"
               onPress={() =>
                 void devicePermissionsGateway
@@ -334,6 +357,7 @@ export function PreferencesPanel({
                 {t('mobilityPrefsTitle')}
               </Text>
               <Pressable
+                accessibilityLabel={`${t('resetSection')} · ${t('mobilityPrefsTitle')}`}
                 accessibilityRole="button"
                 onPress={() => void resetPreferences('mobility')}
                 style={styles.resetButton}
@@ -346,11 +370,13 @@ export function PreferencesPanel({
             <Text style={styles.label}>{t('mobilityModesLabel')}</Text>
             <View style={styles.chipRow}>
               <ChoiceChip
+                multiple
                 label={t('routeModeWalk')}
                 selected={preferences.preferredModes.includes('walking')}
                 onPress={() => toggleMobilityMode('walking')}
               />
               <ChoiceChip
+                multiple
                 label={t('routeModeBus')}
                 selected={preferences.preferredModes.includes('transit')}
                 onPress={() => toggleMobilityMode('transit')}
@@ -376,6 +402,7 @@ export function PreferencesPanel({
                 {t('notificationPrefsTitle')}
               </Text>
               <Pressable
+                accessibilityLabel={`${t('resetSection')} · ${t('notificationPrefsTitle')}`}
                 accessibilityRole="button"
                 onPress={() => void resetPreferences('notifications')}
                 style={styles.resetButton}
@@ -444,6 +471,7 @@ export function PreferencesPanel({
               </View>
             </View>
             <Pressable
+              accessibilityLabel={t('saveQuietHours')}
               accessibilityRole="button"
               onPress={() =>
                 void savePatch(

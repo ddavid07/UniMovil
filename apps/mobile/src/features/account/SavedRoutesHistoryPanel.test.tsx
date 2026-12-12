@@ -84,9 +84,10 @@ describe('SavedRoutesHistoryPanel', () => {
     await fireEvent.changeText(screen.getByLabelText('Guardar ruta'), 'Mi ruta');
     await fireEvent.press(button('Guardar'));
     expect(screen.getByText('Mi ruta')).toBeTruthy();
-    await fireEvent.press(button(/^Renombrar/));
+    expect(screen.getByLabelText('Rutas habituales guardadas').props.role).toBe('list');
+    await fireEvent.press(button('Renombrar · Mi ruta'));
     await fireEvent.changeText(screen.getByLabelText('Renombrar'), ' Ruta nueva ');
-    await fireEvent.press(button(/^Guardar$/));
+    await fireEvent.press(button('Guardar · Mi ruta'));
     expect(screen.getByText('Ruta nueva')).toBeTruthy();
     await fireEvent.press(button(/^Repetir en el campus/));
     const [href] = jest.mocked(router.push).mock.lastCall!;
@@ -102,7 +103,7 @@ describe('SavedRoutesHistoryPanel', () => {
     expect(
       resolveSharedEndpoint(target.destination, [], { ...CAMPUS_TRANSIT, stops: [] }),
     ).toEqual({ status: 'unavailable' });
-    await fireEvent.press(button(/^Eliminar/));
+    await fireEvent.press(button('Eliminar · Ruta nueva'));
     expect(mockRequest).toHaveBeenCalledWith('/me/saved-routes/route-1', {
       method: 'DELETE',
     });
@@ -110,13 +111,11 @@ describe('SavedRoutesHistoryPanel', () => {
   });
 
   it('supports history opt-out, opt-in and individual and total deletion', async () => {
-    jest
-      .spyOn(devicePermissionsGateway, 'readStatus')
-      .mockResolvedValue({
-        location: 'granted',
-        locationServicesEnabled: true,
-        notifications: 'unsupported',
-      });
+    jest.spyOn(devicePermissionsGateway, 'readStatus').mockResolvedValue({
+      location: 'granted',
+      locationServicesEnabled: true,
+      notifications: 'unsupported',
+    });
     const entries = ['Biblioteca', 'Facultad'].map((queryText, i) => ({
       id: 'entry-' + i,
       entryType: 'search',
@@ -157,7 +156,7 @@ describe('SavedRoutesHistoryPanel', () => {
       expect.objectContaining({ method: 'POST' }),
     );
     await view.rerender(content(false));
-    await fireEvent.press(screen.getAllByRole('button', { name: /^Eliminar/ })[0]!);
+    await fireEvent.press(button('Eliminar · Biblioteca'));
     expect(mockRequest).toHaveBeenCalledWith('/me/history/entry-0', {
       method: 'DELETE',
     });

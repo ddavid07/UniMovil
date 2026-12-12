@@ -67,12 +67,14 @@ describe('PreferencesPanel', () => {
     await openPanel();
     for (const name of ['English', 'Imperial (ft / mi)', '12-hour (2:30 PM)']) {
       await fireEvent.press(screen.getByRole('radio', { name }));
-      expect(screen.getByRole('radio', { name, selected: true })).toBeTruthy();
+      expect(screen.getByRole('radio', { name, checked: true })).toBeTruthy();
     }
     expect(screen.getByText('Distance units')).toBeTruthy();
-    await fireEvent.press(screen.getAllByRole('button', { name: /Reset section/ })[0]!);
+    await fireEvent.press(
+      screen.getByRole('button', { name: /Reset section · Language/ }),
+    );
     for (const name of ['Español (base)', 'Métrico (m / km)', '24 horas (14:30)']) {
-      expect(screen.getByRole('radio', { name, selected: true })).toBeTruthy();
+      expect(screen.getByRole('radio', { name, checked: true })).toBeTruthy();
     }
     expect(
       screen.getByRole('switch', { name: /Alertas generales/, checked: true }),
@@ -104,12 +106,14 @@ describe('PreferencesPanel', () => {
         }),
       }),
     );
+    mockRequest.mockClear();
     await fireEvent.changeText(screen.getByLabelText('Fin (HH:MM)'), '22:00');
     await fireEvent.press(
       screen.getByRole('button', { name: 'Guardar horario de silencio' }),
     );
     expect(onError).toHaveBeenCalledWith(expect.stringMatching(/distint/));
     expect(onNotice).not.toHaveBeenCalled();
+    expect(mockRequest).not.toHaveBeenCalled();
   });
 
   it.each([
