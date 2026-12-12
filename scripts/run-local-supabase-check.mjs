@@ -46,7 +46,14 @@ try {
     stdio: 'inherit',
   });
   if (result.error) throw result.error;
-  if (result.status !== 0) process.exitCode = result.status ?? 1;
+  if (result.status !== 0) {
+    process.exitCode = result.status ?? 1;
+    if (apiErrorOutput) {
+      process.stderr.write(
+        `\nLocal API stderr before the integration failure:\n${apiErrorOutput}\n`,
+      );
+    }
+  }
 } finally {
   if (apiProcess.exitCode === null) {
     apiProcess.kill('SIGTERM');
