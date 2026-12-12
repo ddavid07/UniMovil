@@ -95,6 +95,8 @@
   - **HU-094.5** No muestra detalles técnicos inseguros en la interfaz pública.
 - **Reglas y dependencias:** Los errores completos deben registrarse de forma segura para facilitar su diagnóstico.
 
+- **Refinamiento del Product Owner — Sprint 13 (12-12-2026):** Distinguir pérdida de conexión o tiempo de espera, indisponibilidad del servicio, rechazo de autorización y errores de validación; una consulta válida sin resultados es un estado vacío, no un error. La vigencia vencida o no declarada de una fuente se comunica como estado del dato y no como fallo genérico de la aplicación. Cada estado debe explicar qué ocurrió sin afirmar una causa que el cliente no pueda conocer y ofrecer una acción pertinente. Solo se puede reintentar una operación recuperable de forma segura; ante un resultado de envío incierto, el flujo debe evitar duplicar incidencias u otras operaciones con efectos. Un fallo conserva los datos introducidos en el formulario activo y cualquier descarte explícito requiere confirmación. La interfaz pública no presenta trazas, mensajes SQL, rutas internas, credenciales, tokens ni datos personales. La falta de red no implica disponibilidad offline del mapa base ni descarga de teselas OSM.
+
 **Análisis INVEST:**
 
 - **I · Independiente.** Aunque los estados básicos de error acompañan a cada pantalla, su homogeneización transversal se cierra en Sprint 13 sobre todos los flujos.
@@ -115,6 +117,8 @@
   - **HU-095.4** La aplicación es usable con lector de pantalla y tamaños de texto ampliados.
   - **HU-095.5** Los mapas y rutas disponen de una alternativa textual cuando sea necesario.
 - **Reglas y dependencias:** El equipo validará la interfaz con herramientas automáticas y pruebas manuales.
+
+- **Refinamiento del Product Owner — Sprint 13 (12-12-2026):** En web se toma WCAG 2.2 nivel AA como referencia de aceptación para las pantallas y flujos incluidos: contraste mínimo de 4,5:1 para texto normal y 3:1 para texto grande (18 pt, o 14 pt en negrita) y componentes visuales; ampliación de texto al 200 % y redistribución sin pérdida de información a 320 píxeles CSS; navegación por teclado con foco visible, no oculto por otros elementos, y orden comprensible. Los controles exponen nombre, función y estado a tecnologías de asistencia; los mensajes dinámicos se anuncian y la información no depende solo del color. En móvil se comprobarán nombres, función, estado, orden de foco y ampliación de texto con TalkBack y VoiceOver. El mapa y las rutas deben tener una alternativa textual operable; ningún filtro o dato OSM permite afirmar que una ruta sea accesible sin atributos confirmados. Se requiere comprobación automática y recorrido manual en cada superficie afectada; un resultado automático aislado no demuestra conformidad general ni se afirmará que todo el producto cumple WCAG sin evidencia de la matriz completa. [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
 
 **Análisis INVEST:**
 
@@ -137,9 +141,11 @@
   - **HU-096.5** Se muestra la versión instalada de la aplicación.
 - **Reglas y dependencias:** El canal de soporte y los tiempos de respuesta deben definirse por el equipo responsable.
 
+- **Refinamiento del Product Owner — Sprint 13 (12-12-2026):** La ayuda es una FAQ en español, coherente con el idioma activo cuando la traducción esté disponible, y solo describe funciones presentes en el artefacto. Debe explicar, como mínimo, consulta del mapa y búsqueda, límites de rutas y datos accesibles, envío y privacidad de incidencias, permisos opcionales y alcance de las notificaciones. Comunicará que el mapa base no funciona offline, que las llegadas de autobús no son en tiempo real, que no se certifican rutas accesibles sin datos confirmados y que las notificaciones no se entregan remotamente ni en segundo plano. No existe en la documentación un canal de soporte aprobado: no se publicará una dirección personal, GitHub ni un formulario sin responsable y destino autorizados. HU-096.3 y HU-096.4 solo se aceptan cuando ese canal esté configurado y permita reportar sin incluir credenciales; no se prometerán tiempos de respuesta sin acuerdo operativo. La versión mostrada se obtiene de los metadatos del artefacto y no de un texto duplicado manualmente.
+
 **Análisis INVEST:**
 
-- **I · Independiente.** Es una vista informativa autocontenida que solo lee la versión real del paquete y enlaza al canal definido en Sprint 13.
+- **I · Independiente.** La FAQ y la versión son una vista informativa autocontenida; el contacto es un bloque dependiente de que el equipo responsable apruebe y configure un canal.
 - **N · Negociable.** El contenido de preguntas frecuentes y el canal de contacto aprobado se ajustan con el equipo responsable.
 - **V · Valiosa.** Reduce dudas de uso y ofrece una vía clara para reportar fallos técnicos de la app sin mezclarlos con incidencias del campus.
 - **E · Estimable.** Vista FAQ estática coherente con funciones reales, versión de build y enlace/canal de soporte acotan el esfuerzo.
@@ -179,6 +185,8 @@
   - **HU-098.3** El usuario puede consultar novedades relevantes desde la aplicación.
   - **HU-098.4** Una actualización no elimina favoritos, preferencias ni incidencias asociadas a la cuenta.
 - **Reglas y dependencias:** La distribución de versiones depende de las tiendas de Android y iOS.
+
+- **Refinamiento del Product Owner — Sprint 13 (12-12-2026):** Las notas se incluyen con el artefacto y se consultan sin depender de un endpoint remoto. Cada entrada identifica la versión a la que corresponde y describe únicamente cambios integrados y comprobados para esa versión; no se presentan cambios futuros ni funciones no disponibles como publicadas. El número visible se deriva de los metadatos de compilación y no de una constante independiente. Una compilación de desarrollo no se presenta como versión publicada. La comprobación de HU-098.4 parte de datos existentes antes de actualizar y verifica favoritos, preferencias e incidencias de la cuenta después de la migración en cada plataforma afectada; si no hay evidencia de esa migración, el criterio permanece abierto.
 
 **Análisis INVEST:**
 
