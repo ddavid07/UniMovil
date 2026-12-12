@@ -6,7 +6,7 @@
 - **Titulación:** Doble Grado en Ingeniería Informática y Matemáticas.
 - **Centro:** Facultad de Informática, Universidad Complutense de Madrid (UCM).
 - **Curso académico:** 2026/2027.
-- **Fecha de corte documental:** 26 de noviembre de 2026.
+- **Fecha de corte documental:** 12 de diciembre de 2026.
 - **Equipo y responsabilidades:** Equipo UniMovil. Las responsabilidades de Product Owner, Scrum Master y Developers se describen en la [metodología](../methodology/README.md).
 - **Repositorio de código y documentación versionada:** [github.com/ddavid07/UniMovil](https://github.com/ddavid07/UniMovil).
 - **Wiki del proyecto:** [Wiki de UniMovil](https://github.com/ddavid07/UniMovil/wiki).
@@ -69,7 +69,7 @@ El proyecto busca:
 
 El producto público tiene como plataformas objetivo Android, iOS y navegador web. El incremento publicado de los Sprints 1–7 incluye mapa y búsqueda, consulta puntual de ubicación, filtros, cliente web, servicios cercanos, rutas peatonales, información estática de EMT, recursos de movilidad, cuentas, favoritos e incidencias.
 
-La administración es una aplicación separada (`apps/admin/`). Los incrementos de gestión de incidencias y auditoría del Sprint 8 (`#65`–`#74`) y de avisos oficiales del Sprint 9 (`#75`–`#78`) están cerrados en `main`; el incremento de catálogo, accesibilidad, salud de datos y cuentas/roles del Sprint 10 está integrado (`#85`–`#87`, `#89`, `#92`), aceptado por el Product Owner y cerrado con la excepción de validación nativa Android documentada.
+La administración es una aplicación separada (`apps/admin/`). Los incrementos de gestión de incidencias y auditoría del Sprint 8 (`#65`–`#74`), avisos oficiales del Sprint 9 (`#75`–`#78`) y catálogo/accesibilidad/salud de datos/cuentas del Sprint 10 están cerrados en `main`. El Sprint 11 (gestión e importación GTFS y salud de fuentes; `#97`–`#100`) fue aceptado por el Product Owner el 12/12/2026; sus pruebas de CI pasaron y el cierre registra la excepción de validación nativa Android/iOS. Sprint 12 está en curso: PR #102 integra la base de datos y API para preferencias, rutas e historial privados; la experiencia de cliente y las notificaciones aún requieren trabajo.
 
 Quedan fuera de las capacidades actuales la llegada de autobuses en tiempo real, una red ciclista verificada, una ruta que pueda afirmarse accesible sin atributos confirmados, la publicación de incidencias reales desde el entorno de desarrollo, un servicio Supabase de producción y la navegación en interiores. El Product Backlog y los planes de Sprint registran el trabajo futuro y sus dependencias.
 
@@ -93,7 +93,7 @@ La descripción del proceso, el refinamiento y la trazabilidad se mantienen en [
 
 Scrum contempla Sprint Planning, Daily Scrum, Sprint Review y Sprint Retrospective. La metodología del proyecto describe su propósito y relación con los artefactos. Los planes de Sprint recogen alcance y resultados; las actas se conservan por separado en [docs/meetings/](../meetings/) cuando existen registros de reuniones.
 
-A la fecha de corte, la carpeta de reuniones no contiene actas. Por ello, esta memoria y los planes de Sprint describen el trabajo y la evidencia disponible sin presentarlos como actas ni atribuir feedback o acuerdos a eventos no registrados.
+La carpeta de reuniones contiene actas de Revisiones Técnicas Formales (RTF) de los Grupos 6 y 7. Las aceptaciones PO de Sprint 10 y Sprint 11 están registradas en sus planes y no se presentan como reuniones. No consta una retrospectiva para el Sprint 11; la acción M-02 de la RTF del Grupo 6 sigue pendiente de evaluación en una retrospectiva real.
 
 ### 2.3. Artefactos y Definition of Done
 
@@ -123,7 +123,7 @@ Las fuentes, licencias, fechas y límites de cada conjunto están en [Fuentes de
 ### 3.3. Riesgos de accesibilidad, privacidad y operación
 
 - **Información de accesibilidad:** OpenStreetMap no acredita por sí solo que un acceso o camino sea accesible. Los atributos sin evidencia se muestran como desconocidos. HU-024 permanece abierta mientras no exista una ruta real respaldada por datos confirmados.
-- **Validación nativa iOS:** los Sprints 1–7 registran la excepción de no realizar build ni prueba nativa iOS por falta de macOS/Xcode. Una exportación JavaScript iOS no cuenta como validación nativa.
+- **Validación nativa:** los Sprints 1–7 registran la excepción iOS por falta de macOS/Xcode. En los Sprints 10–11 no se ejecutó validación nativa Android por decisión PO; tampoco se ejecutó validación iOS. Las excepciones de cierre están limitadas a cada Sprint y sus exportaciones JavaScript no cuentan como validación nativa.
 - **Servicio gestionado y cuentas:** Supabase está elegido como plataforma objetivo y se usa localmente en los Sprints 6–7 con cuentas sintéticas. No hay un proyecto Supabase remoto configurado; SMTP gestionado, alojamiento, titularidad y políticas institucionales siguen sin resolverse para operación con datos reales.
 - **Incidencias:** los informes reales empiezan privados y las evidencias se guardan en un bucket privado. La moderación institucional y el panel de gestión aún no están implementados; la consulta pública local se prueba con datos sintéticos.
 - **Dependencias y mantenimiento:** cada Sprint conserva sus riesgos y comprobaciones en su plan. Los resultados históricos no se interpretan como una auditoría recién ejecutada.
@@ -147,7 +147,7 @@ La relación de una persona con la UCM es un dato opcional de perfil y no conced
 
 El catálogo vigente contiene **69 historias de usuario y 354 criterios de aceptación**, organizados en nueve áreas: cuentas; mapa, búsqueda y lugares; rutas y transporte; accesibilidad y recursos; incidencias y avisos; personalización y notificaciones; administración y datos; seguridad, privacidad y calidad; y cliente público web.
 
-Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). El Sprint 8 está cerrado e integrado en `main` (`#65`–`#74`: roles, gestión de incidencias, auditoría y seguimiento en móvil/web). El Sprint 9 también está cerrado e integrado (`#75`–`#78`: ciclo de vida administrativo y consulta pública de avisos). El Sprint 10 se implementó e integró (`#85`–`#87`, `#89`, `#92`: catálogo, accesibilidad, salud de datos y cuentas/roles), pasó CI y fue aceptado por el Product Owner; no se realizó validación nativa Android y la excepción consta en el cierre. HU-097 permanece abierta para ampliar la cobertura de auditoría; Sprint 11 tiene refinamiento PO registrado, pendiente de Sprint Planning/selección, y Sprints 12–13 siguen sujetos a refinamiento/decisión.
+Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Los Sprints 8–9 están cerrados e integrados (`#65`–`#78`). El Sprint 10 (`#85`–`#92`) fue aceptado con excepción de validación nativa Android. El Sprint 11 (`#97`–`#100`) fue aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. Sprint 12 tiene el corte backend/privacidad integrado mediante PR #102; la PR #103 con trabajo de cliente se cerró sin fusionarse y no forma parte de `main`. Sprint 12 sigue en curso y Sprint 13 continúa propuesto. HU-097 permanece abierta para ampliar la cobertura de auditoría.
 
 El backlog mantiene HU-024 abierta porque todavía no se puede demostrar una ruta accesible respaldada por atributos confirmados. HU-099 tiene prioridad por acordar. Los detalles y estados por historia figuran en el [Product Backlog](../backlog/product-backlog.md).
 
@@ -177,13 +177,13 @@ El Product Backlog utiliza un guion en la columna de puntos cuando no existe un 
 
 El repositorio utiliza npm Workspaces y mantiene estos componentes:
 
-| Ruta                | Responsabilidad y estado                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| apps/mobile/        | Aplicación Expo para Android e iOS y cliente público exportable a web.                                                                                  |
-| apps/api/           | API NestJS para salud, identidad, cuentas e incidencias.                                                                                                |
-| packages/contracts/ | Esquemas Zod, tipos compartidos y validación de cobertura aproximada del campus.                                                                        |
-| supabase/           | Configuración reproducible del stack local de Supabase.                                                                                                 |
-| apps/admin/         | Aplicación administrativa React/Vite (cola de incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles y auditoría en Sprints 8–10). |
+| Ruta                | Responsabilidad y estado                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| apps/mobile/        | Aplicación Expo para Android e iOS y cliente público exportable a web.                                                                                        |
+| apps/api/           | API NestJS para salud, identidad, cuentas e incidencias.                                                                                                      |
+| packages/contracts/ | Esquemas Zod, tipos compartidos y validación de cobertura aproximada del campus.                                                                              |
+| supabase/           | Configuración reproducible del stack local de Supabase.                                                                                                       |
+| apps/admin/         | Aplicación administrativa React/Vite (incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles, auditoría y gestión GTFS en Sprints 8–11). |
 
 Las migraciones de PostgreSQL se mantienen con Drizzle en apps/api/drizzle/. El cliente y el API comparten los contratos disponibles desde packages/contracts/.
 
@@ -220,7 +220,7 @@ La toolchain fijada usa Node.js 26.13.1, npm 11.20.0, TypeScript estricto, ESLin
 
 Los workflows de CodeQL y Dependency Review y la configuración de Dependabot también están versionados. En la inspección de solo lectura del 26 de noviembre de 2026 se comprobó que `main` tiene protección estricta, requiere pull request y tres checks de CI, no exige aprobaciones, bloquea force-push y borrado, y aplica las reglas a administradores. Auto-merge está habilitado con squash; merge commits y rebase merge están deshabilitados. No hay rulesets. También están habilitados Dependabot security updates, secret scanning y push protection; la detección de patrones no asociados a proveedores está deshabilitada. CodeQL se ejecuta mediante el workflow del repositorio y su check es requerido, aunque GitHub code scanning default setup figura como `not-configured`. El detalle se mantiene en [ADR-0006](../adr/0006-github-governance-and-ci.md); estos valores pueden cambiar y deben volver a verificarse cuando se modifique la configuración.
 
-Las decisiones de arquitectura y configuración aceptadas se encuentran en los [20 ADR del proyecto](../adr/README.md).
+Las decisiones de arquitectura y configuración aceptadas se encuentran en los [22 ADR del proyecto](../adr/README.md).
 
 ---
 
@@ -238,11 +238,11 @@ Las decisiones de arquitectura y configuración aceptadas se encuentran en los [
 | [8 — gestión de incidencias y auditoría](../iterations/sprint-08/README.md)       | Cerrado e integrado en `main` (`#65`–`#74`): roles, máquina de estados, auditoría, protección de evidencias, `apps/admin`, historial propio y confirmaciones en móvil/web (`api:test` `34/34`, `admin:test` `9/9`, `test:ci` `69/69`, `test:web` y CI Supabase en verde). Exportación Hermes Android (`export:android`) y bundles web verificados.                                           |
 | [9 — avisos y restricciones](../iterations/sprint-09/README.md)                   | Cerrado: ciclo de vida de avisos (`ADR-0019`), contratos, migración `0005`, `NoticesService`, vista administrativa en `apps/admin`, auditoría inmutable, pantalla pública `/notices` (`NoticesScreen.tsx`), banner de afección a rutas (`RoutePlanner.tsx`), `api:test` `34/34`, `admin:test` `9/9`, `test:ci` `84/84`, `typecheck` (4 workspaces) y smoke test web multi-viewport en verde. |
 | [10 — administración de catálogo](../iterations/sprint-10/README.md)              | Integrado en `main` (`#85`–`#87`, `#89`, `#92`: `ADR-0020`, migración `0006`, gestión administrativa y consumo público de catálogo/accesibilidad/salud/roles). CI de PR #92, incluida integración Supabase local y exportaciones/plataformas, pasó; el Product Owner aceptó el incremento. La validación nativa Android no se ejecutó y está documentada como excepción.                     |
-| [11 — importación y salud de fuentes](../iterations/sprint-11/README.md)          | En curso (`T1`–`T8`): `ADR-0021`, migración `0007` y API GTFS/transporte (`#97`), panel explicable en `apps/admin` (`#98`), consumo público móvil/web (`#99`), pruebas RBAC/controlador + ZIP hostil + ampliación e2e `test-local-supabase.mjs` (`test/sprint-11-qa-security-e2e-and-docs`); pendiente ejecución CI Docker Supabase, validación nativa aplicable y cierre PO.                |
-| [12 — preferencias y notificaciones](../iterations/sprint-12/README.md)           | Plan propuesto; requiere refinar historias y aceptar decisiones sobre notificaciones y proveedor.                                                                                                                                                                                                                                                                                            |
+| [11 — importación y salud de fuentes](../iterations/sprint-11/README.md)          | Cerrado y aceptado el 12/12/2026: `ADR-0021`, migración `0007`, API/importación GTFS, administración y clientes públicos (`#97`–`#99`); CI de PR #100 pasó RBAC, ZIP hostil, Supabase local, exportaciones y smoke web. Validación nativa Android/iOS exceptuada y riesgo aceptado.                                                                                                          |
+| [12 — preferencias y notificaciones](../iterations/sprint-12/README.md)           | En curso: ADR-0022, migración `0008`, aislamiento RLS, API y contratos de preferencias, rutas e historial integrados en PR #102. La PR #103 con preferencias/enlaces/i18n cliente se cerró sin fusionar. Interfaz y decisión/servicio de notificaciones siguen pendientes.                                                                                                                   |
 | [13 — resiliencia y preparación de versión](../iterations/sprint-13/README.md)    | Plan propuesto; incluye accesibilidad, regresión, compatibilidad y preparación de versión.                                                                                                                                                                                                                                                                                                   |
 
-Los Sprints 1–10 están cerrados e integrados; Sprint 10 conserva la excepción de verificación nativa Android descrita en su resultado. Sprint 11 tiene refinamiento PO registrado, pendiente de Sprint Planning/selección; Sprints 12–13 siguen propuestos y sujetos a refinamiento/decisión. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
+Los Sprints 1–11 están cerrados e integrados, con las excepciones nativas específicas documentadas para los Sprints 10 y 11. Sprint 12 está en curso y Sprint 13 sigue propuesto. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
 
 ---
 
@@ -252,7 +252,7 @@ Los Sprints 1–10 están cerrados e integrados; Sprint 10 conserva la excepció
 
 Los informes de Sprint registran las comprobaciones realizadas en cada incremento. Entre ellas figuran pruebas de dominio, componentes, API e integración con Supabase local, validación de builds, exportaciones de plataformas y recorridos web. La evidencia se consulta en cada [plan y cierre de Sprint](../iterations/README.md); esta memoria no suma resultados de ejecuciones distintas en una cifra única.
 
-La matriz de navegador automatizada cubre Chromium en escritorio (1280 × 800) y ventana estrecha (390 × 844). No equivale a una validación completa de Firefox, Safari, Edge o lectores de pantalla. La ejecución nativa Android se registró en un emulador Android API 36 en Sprints anteriores; Sprint 10 no tuvo validación nativa Android por decisión del Product Owner, y su exportación JavaScript no se presenta como sustituto. No se realizaron builds ni pruebas nativas iOS en los Sprints 1–7; sus exportaciones JavaScript no se presentan como sustituto.
+La matriz de navegador automatizada cubre Chromium en escritorio (1280 × 800) y ventana estrecha (390 × 844). No equivale a una validación completa de Firefox, Safari, Edge o lectores de pantalla. La ejecución nativa Android se registró en un emulador Android API 36 en Sprints anteriores; en los Sprints 10 y 11 no se ejecutaron pruebas nativas Android por decisión PO, y las exportaciones JavaScript no se presentan como sustituto. No se realizaron builds ni pruebas nativas iOS por falta de macOS/Xcode.
 
 Las comprobaciones con autenticación, cuentas, favoritos e incidencias usan Supabase local e identidades sintéticas. Las pruebas no enviaron mensajes a cuentas reales y no existe un entorno de producción configurado.
 
@@ -264,10 +264,10 @@ Las comprobaciones con autenticación, cuentas, favoritos e incidencias usan Sup
 - Los horarios EMT son programados; la aplicación no ofrece información ETA ni incidencias sincronizadas.
 - No existe red ciclista verificada para calcular rutas en bicicleta.
 - La instancia gestionada Supabase, SMTP, políticas institucionales de privacidad/retención y proceso de moderación no están configurados.
-- La aplicación administrativa (`apps/admin`) cubre en los Sprints 8–10 la gestión y auditoría de incidencias, avisos oficiales, catálogo de lugares/categorías, accesibilidad, salud de datos y cuentas/roles con datos sintéticos locales, pero la gestión de transporte GTFS e importación externa corresponde al Sprint 11 y no existe aún una operación institucional real ni un servicio alojado.
+- La aplicación administrativa (`apps/admin`) cubre en los Sprints 8–11 la gestión y auditoría de incidencias, avisos oficiales, catálogo de lugares/categorías, accesibilidad, salud de datos, cuentas/roles y transporte GTFS con datos locales/sintéticos. La gestión operativa institucional y un servicio alojado no están configurados.
 
 ### 7.3. Conclusiones y siguientes incrementos
 
 Los primeros siete incrementos establecen una base pública de mapa, búsqueda y movilidad y amplían después la experiencia con cuentas e incidencias. La documentación mantiene separados los hechos comprobados, las fuentes externas, las decisiones aceptadas y los planes futuros. El estado detallado de cada historia se conserva en el Product Backlog y no se deduce solo de que exista código.
 
-El trabajo futuro está ordenado en los planes 8–13: moderación y auditoría, avisos del campus, administración de datos, importación y salud de fuentes, preferencias/notificaciones y resiliencia/preparación de versión. Cada plan deberá refinarse y seleccionarse antes de empezar. La memoria se actualizará junto con las historias, decisiones, verificaciones y cambios de alcance que produzcan esos incrementos.
+El trabajo de los Sprints 8–11 está cerrado. Sprint 12 continúa con privacidad, preferencias, rutas compartidas y notificaciones; Sprint 13 planifica resiliencia, accesibilidad y preparación de versión. La memoria se actualizará junto con las historias, decisiones, verificaciones y cambios de alcance que produzcan esos incrementos.
