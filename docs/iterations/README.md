@@ -18,19 +18,18 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 | 8      | Gestión de incidencias, auditoría y seguimiento propio     | [Plan, verificación y cierre](sprint-08/README.md)                       |
 | 9      | Avisos oficiales, restricciones y afección a rutas         | [Plan, verificación y cierre](sprint-09/README.md)                       |
 | 10     | Administración del catálogo, accesibilidad y permisos      | [Plan, verificación y cierre con excepción Android](sprint-10/README.md) |
+| 11     | Transporte, importación GTFS y salud de fuentes            | [Plan, verificación y cierre con excepción nativa](sprint-11/README.md)  |
 
-## Sprint en preparación
+## Sprint activo
 
-El Sprint 10 está cerrado con aceptación del Product Owner el 02/12/2026. La validación nativa Android queda como excepción documentada; los checks de CI y la integración de Supabase local pasaron en PR #92. Sprint 11 tiene refinamiento del Product Owner registrado y sigue como candidato pendiente de Sprint Planning y selección.
+El Sprint 11 quedó aceptado por el Product Owner el 12/12/2026. La ejecución nativa Android/iOS no se realizó y permanece como riesgo aceptado en su cierre; la CI de PR #100 pasó, incluida la integración de Supabase local. El Sprint 12 está en curso: su primer corte de API/privacidad se integró en PR #102 y el trabajo de cliente de la PR #103 cerró sin fusionarse.
 
-- [Sprint 11 — transporte, importación y salud de fuentes](sprint-11/README.md)
-
-## Planes propuestos
-
-Sprint 11 está refinado por el Product Owner, pero aún pendiente de Sprint Planning y selección. Sprints 12–13 siguen pendientes de refinamiento y decisión antes de iniciar su implementación.
-
-- [Sprint 11 — transporte, importación y salud de fuentes](sprint-11/README.md)
 - [Sprint 12 — preferencias, rutas guardadas y notificaciones](sprint-12/README.md)
+
+## Sprint futuro
+
+El Sprint 13 sigue propuesto, pendiente de refinamiento y planificación.
+
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
 
 Las actas de reuniones se mantienen en [`../meetings/`](../meetings/) y registran únicamente reuniones celebradas; los planes de Sprint no las sustituyen.

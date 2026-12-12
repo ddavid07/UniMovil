@@ -25,12 +25,12 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 ### 2.3. Gestor de movilidad
 
 - Revisar incidencias y mantener datos o avisos cuando exista autorización.
-- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad, salud del catálogo y permisos se implementó en Sprint 10 y fue aceptada por el Product Owner; la validación nativa Android queda como excepción documentada. El alcance de administración de fuentes se refinó por PO para Sprint 11, pendiente de selección.
+- **Estado:** el panel administrativo y la gestión de incidencias/avisos se implementaron en los Sprints 8–9. La gestión de lugares, categorías, accesibilidad, salud del catálogo y permisos se aceptó en Sprint 10; la administración e importación GTFS y su consumo público se implementaron y aceptaron en Sprint 11. La validación nativa Android/iOS de Sprint 11 queda como excepción documentada.
 
 ### 2.4. Administrador
 
 - Administrar roles, fuentes y configuración global.
-- **Estado:** el panel y las operaciones de gestión de incidencias/avisos, cuentas/roles y catálogo están implementados en los Sprints 8–10. El flujo de administración e integración de fuentes se ha refinado por PO para Sprint 11, pero aún no está seleccionado ni implementado.
+- **Estado:** el panel y las operaciones de gestión de incidencias/avisos, cuentas/roles, catálogo y fuentes GTFS están implementados en los Sprints 8–11. Sprint 11 incorporó el flujo explicable de importación manual y salud de datos; la operación institucional real de estas fuentes sigue fuera del alcance documentado.
 
 ## 3. Registro, acceso y cuenta
 
@@ -81,7 +81,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Filtrar categorías y abrir un punto como referencia o destino.
 - Consultar recursos cercanos desde una ubicación elegida; la distancia geográfica aproximada se distingue de la distancia de una ruta.
 - No se infieren operación, disponibilidad, horario, entrada o accesibilidad a partir de una geometría o etiqueta OSM.
-- La gestión editorial de lugares, categorías, accesibilidad, salud de vigencia y permisos se ha implementado en el Sprint 10 (`#86`, `#87`, `#89`); la integración e importación de GTFS está refinada por PO para Sprint 11, pendiente de selección e implementación.
+- La gestión editorial de lugares, categorías, accesibilidad, salud de vigencia y permisos se implementó en Sprint 10 (`#86`, `#87`, `#89`); la gestión manual/transporte GTFS, importación atómica y señalización de vigencia se implementaron y aceptaron en Sprint 11 (`#97`–`#100`). La validación nativa Android/iOS se mantiene como riesgo aceptado en el [cierre del Sprint 11](../iterations/sprint-11/README.md).
 
 ## 7. Planificación de rutas
 
@@ -190,7 +190,7 @@ El proyecto no envía notificaciones push. Su diseño depende de una decisión a
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
 - La gestión de lugares, categorías, accesibilidad, salud de datos y cuentas/roles está implementada e integrada en `main` en el Sprint 10 (`#86`, `#87`, `#89`, `#92`); CI, incluida la prueba de Supabase local, pasó y el Product Owner aceptó el incremento el 02/12/2026. La validación nativa Android no se realizó y queda como excepción en el [cierre del Sprint](../iterations/sprint-10/README.md).
-- La gestión de transporte manual, importación atómica GTFS EMT y visualización de vigencia con cuatro fechas separadas (`Sprint 11`, `ADR-0021`) cuenta con API/migración `0007` (`#97`), panel administrativo (`#98`) y consumo público móvil/web (`T7`); queda pendiente la ampliación e2e en `test:local-supabase` y el cierre de aceptación PO.
+- La gestión de transporte manual, importación atómica del GTFS EMT y visualización de vigencia con cuatro fechas separadas (`Sprint 11`, `ADR-0021`) cuentan con API/migración `0007` (`#97`), panel administrativo (`#98`), consumo público móvil/web (`#99`) y pruebas de autorización, archivos hostiles e integración Supabase (`#100`). CI pasó y el Product Owner aceptó el incremento el 12/12/2026; la excepción de validación nativa Android/iOS se registra en el [cierre del Sprint](../iterations/sprint-11/README.md).
 - Ningún cliente público recibe borradores ni debe poder conceder roles de gestión.
 
 ## 17. Estadísticas y análisis
