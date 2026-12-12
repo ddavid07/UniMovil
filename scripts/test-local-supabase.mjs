@@ -849,8 +849,13 @@ async function run() {
       body: JSON.stringify({ expectedRevision: 1 }),
     },
   );
-  assert.equal(scheduledNoticeResponse.status, 200);
-  const scheduledNotice = (await json(scheduledNoticeResponse)).notice;
+  const scheduledNoticeBody = await json(scheduledNoticeResponse);
+  assert.equal(
+    scheduledNoticeResponse.status,
+    200,
+    `scheduled notice request failed: ${JSON.stringify(scheduledNoticeBody)}`,
+  );
+  const scheduledNotice = scheduledNoticeBody.notice;
   assert.equal(scheduledNotice.effectiveState, 'scheduled');
 
   const publicWhileScheduled = await json(await api('/notices'));
