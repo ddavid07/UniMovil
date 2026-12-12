@@ -13,6 +13,11 @@ const apiProcess = spawn(
   { cwd: root, env: process.env, stdio: ['ignore', 'ignore', 'pipe'] },
 );
 let apiErrorOutput = '';
+let apiLogOutput = '';
+apiProcess.stdout.setEncoding('utf8');
+apiProcess.stdout.on('data', (chunk) => {
+  apiLogOutput = `${apiLogOutput}${chunk}`.slice(-8000);
+});
 apiProcess.stderr.setEncoding('utf8');
 apiProcess.stderr.on('data', (chunk) => {
   apiErrorOutput = `${apiErrorOutput}${chunk}`.slice(-4000);
@@ -48,6 +53,11 @@ try {
   if (result.error) throw result.error;
   if (result.status !== 0) {
     process.exitCode = result.status ?? 1;
+    if (apiLogOutput) {
+      process.stderr.write(
+        `\nLocal API output before the integration failure:\n${apiLogOutput}\n`,
+      );
+    }
     if (apiErrorOutput) {
       process.stderr.write(
         `\nLocal API stderr before the integration failure:\n${apiErrorOutput}\n`,
