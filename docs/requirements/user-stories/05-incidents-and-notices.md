@@ -151,7 +151,7 @@
 
 **Análisis INVEST:**
 
-- **I · Independiente.** Requiere el ciclo de vida acordado y control transaccional en servidor; la notificación externa puede conectarse después en Sprint 12.
+- **I · Independiente.** Requiere el ciclo de vida acordado y control transaccional en servidor. El buzón definido en HU-064 es complementario y no incorpora notificaciones push remotas ni correo en este alcance.
 - **N · Negociable.** Se puede ajustar la redacción de las respuestas y su presentación sin cambiar la matriz de transiciones acordada.
 - **V · Valiosa.** Mantiene informado al informante y aporta trazabilidad real de principio a cierre.
 - **E · Estimable.** Máquina de estados, historial inmutable y validación de rol en servidor permiten estimar el corte con exactitud.

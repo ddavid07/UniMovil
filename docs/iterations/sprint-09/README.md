@@ -27,7 +27,7 @@ El público puede consultar avisos vigentes sobre el campus y ver sus zonas afec
 - Refinar tipos de aviso, fuente autorizada, prioridad, zonas, horario/uso horario, fecha de inicio, caducidad, publicación y retirada; definir quién confirma que una restricción física es cierta.
 - Los incidentes reportados por usuarios no se convierten automáticamente en cierre ni en aviso oficial. Un dato sin revisión mantiene su naturaleza de aportación.
 - Solo se cambian rutas frente a restricciones activas si la restricción está confirmada, geográficamente bien delimitada y el motor puede recalcularla con seguridad. Este incremento dispone de puntos y referencias de catálogo, no de polígonos verificados; muestra la ubicación puntual resoluble y un aviso informativo sin afirmar que la ruta cruce el área ni desviar el trazado.
-- Notificaciones push, programación masiva, comunicación fuera de app y publicación en canales institucionales quedan fuera; se abordan como HU-063/064 en Sprint 12.
+- Las notificaciones push, la programación masiva, el correo y la publicación en canales institucionales quedan fuera de este Sprint. HU-063/064 se refinan en Sprint 12 como preferencias, buzón privado y presentación local/foreground; ADR-0023 descarta el envío push remoto y la entrega en segundo plano.
 
 ### Cliente público web
 

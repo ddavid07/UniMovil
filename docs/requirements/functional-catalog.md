@@ -168,19 +168,27 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 ## 14. Notificaciones
 
 **Historias relacionadas:** HU-063–064.
-**Estado:** no implementadas; propuestas para el Sprint 12.
+**Estado:** implementadas en el Sprint 12 mediante buzón privado sincronizado y presentación local/foreground opcional.
 
-El proyecto no envía notificaciones push. Su diseño depende de una decisión aceptada sobre proveedor, permisos, eventos de origen, seguridad, retención y compatibilidad web/móvil, además del refinamiento de las historias.
+- El servidor genera eventos idempotentes tras la publicación de un aviso oficial y tras cambios de estado de incidencias propias, aplicando las preferencias de categoría de la cuenta.
+- Cada cuenta consulta, marca como leídos y elimina sus propios avisos; se conservan hasta los 100 eventos más recientes y se borran en cascada al eliminar la cuenta.
+- Móvil puede mostrar avisos locales al sincronizar el buzón en primer plano; el navegador puede usar Notification API mientras la aplicación está abierta. La falta de permiso no elimina el evento del buzón.
+- No se envían notificaciones push ni se promete entrega en segundo plano. Los textos externos son genéricos y los destinos se validan antes de navegar.
+- La excepción de validación nativa Android/iOS de este Sprint está registrada en su plan; las exportaciones JavaScript y la integración CI no demuestran ejecución nativa.
 
 ## 15. Personalización del usuario
 
 **Historias relacionadas:** HU-029, HU-060–066.
-**Estado:** favoritos persistentes implementados; otras preferencias y funciones guardadas son futuras.
+**Estado:** favoritos, preferencias de cuenta, rutas guardadas, historial reciente, enlaces compartidos y presentación localizada implementados en las superficies refinadas en el Sprint 12.
 
 - Guardar y eliminar favoritos privados de lugares y recursos en una cuenta.
 - Mantener navegación pública disponible sin iniciar sesión.
 - Preferencias de accesibilidad de Sprint 5 limitadas a la sesión.
-- Historial de rutas y búsquedas, rutas guardadas, enlaces compartidos, notificaciones y preferencias de presentación están propuestos para Sprint 12.
+- Las preferencias generales de movilidad se sincronizan con la cuenta y no sustituyen HU-040; el usuario puede restablecer secciones y ajustar la retención del historial.
+- Las rutas guardadas quedan privadas por cuenta con límite de 50; el historial puede optarse por no guardar, tiene un máximo de 30 entradas y se puede borrar de forma individual o completa.
+- Los enlaces compartidos usan formato público versionado y una lista permitida de campos; se recalculan con los datos vigentes y no incluyen identidad, sesión ni historial.
+- El resumen de datos personales informa recuentos, fines y retención; la implementación local sigue usando Supabase local y datos sintéticos, sin instancia de producción.
+- La cobertura `es`/`en` y de unidades/horario está verificada en las superficies incluidas en el Sprint; no se afirma paridad fuera de ese alcance.
 
 ## 16. Área de administración y gestión de contenidos
 

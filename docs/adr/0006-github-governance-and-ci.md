@@ -3,7 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-23
 - **Decisores:** Equipo UniMovil
-- **Última verificación de configuración remota:** 2026-11-26
+- **Última verificación de configuración remota:** 2026-12-12
 
 ## Contexto
 
@@ -14,8 +14,8 @@ El repositorio es público y contiene código bajo Apache-2.0. Las reglas descri
 ### Flujo de cambios
 
 - `main` será la rama estable. No se trabajará directamente sobre ella; cada cambio entrará mediante pull request y deberá superar todos los checks de CI requeridos. **No se exigirá aprobación ni revisión de otra persona para fusionar.**
-- Se habilitará auto-merge con squash: el autor podrá activarlo en su PR y, cuando CI esté en verde, GitHub lo fusionará sin esperar a una revisión. Si auto-merge no estuviera disponible, el autor podrá fusionar manualmente al pasar los checks.
-- Se deshabilitarán merge commits y rebase merge para mantener un historial lineal y breve; se impedirá el force-push y borrado de `main`.
+- Auto-merge con squash es el flujo ordinario descrito por esta decisión: el autor puede activarlo y, cuando CI esté en verde, GitHub fusiona sin esperar una revisión. Una instrucción explícita del Product Owner puede seleccionar merge commit para un cierre o entrega concretos.
+- Rebase merge permanecerá deshabilitado. La configuración actual permite merge commits y squash; se impiden el force-push y el borrado de `main`.
 - La revisión por otra persona puede hacerse de forma voluntaria, pero nunca será una condición de merge ni un check obligatorio.
 - Ramas con prefijos `feat/`, `fix/`, `docs/`, `test/`, `build/` o `ci/`, más una referencia breve a la historia cuando aplique.
 - Los PR incluirán objetivo, alcance, historias asociadas, evidencia y lista de comprobaciones ejecutadas. Se incorporarán plantillas de PR y de incidencias.
@@ -31,17 +31,17 @@ El repositorio es público y contiene código bajo Apache-2.0. Las reglas descri
 
 ### Aplicación de la configuración remota
 
-Los archivos versionados describen workflows, Dependabot y plantillas. Las reglas de rama y los controles que viven en Settings se verifican por separado. En la comprobación de solo lectura del **26 de noviembre de 2026** se observó:
+Los archivos versionados describen workflows, Dependabot y plantillas. Las reglas de rama y los controles que viven en Settings se verifican por separado. En la comprobación de solo lectura del **12 de diciembre de 2026** se observó:
 
 - `main` tiene protección clásica con checks estrictos y requiere una pull request.
 - Los tres checks requeridos son `Quality, platform bundles and web smoke test`, `Analyze TypeScript` y `Review dependency changes`.
 - El número de aprobaciones obligatorias es **cero**; se aplica la regla también a administradores.
 - No se permiten force-push ni borrado de `main`.
-- Auto-merge está habilitado. Squash está permitido; merge commits y rebase merge están deshabilitados. No se encontraron rulesets.
+- Auto-merge está habilitado. Merge commits y squash están permitidos; rebase merge está deshabilitado. No se encontraron rulesets.
 - Dependabot security updates, secret scanning y secret scanning push protection están habilitados. La detección de patrones de secretos que no son de proveedores está deshabilitada.
-- CodeQL se ejecuta mediante el workflow versionado y su check es requerido; GitHub code scanning default setup figura como `not-configured`.
+- `Analyze TypeScript` está en la lista de checks requeridos. CodeQL se ejecuta mediante el workflow versionado, pero no figura entre esos tres contextos requeridos; GitHub code scanning default setup figura como `not-configured`.
 
-Esta comprobación describe el estado observado en esa fecha; debe repetirse si cambia la configuración o los workflows. No se modificaron Settings durante la revisión.
+La protección de rama, sus checks y los métodos de fusión se volvieron a comprobar el 12 de diciembre. Dependabot security updates, secret scanning y push protection se habían comprobado el 26 de noviembre; su estado se debe verificar de nuevo si cambia la configuración. No se modificaron Settings durante estas comprobaciones.
 
 ## Alternativas consideradas
 
