@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../shared/theme';
+import { formatDistanceWithPreferences } from '../../../shared/i18n';
+import { usePreferences } from '../../../shared/preferences/PreferencesContext';
 import {
   CATEGORY_LABELS,
   createSearchIndex,
@@ -27,6 +29,7 @@ export function NearbyPlaces({
   onViewPlace,
   onRouteToPlace,
 }: NearbyPlacesProps) {
+  const { preferences, t } = usePreferences();
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [referenceId, setReferenceId] = useState<string | null>(null);
@@ -58,8 +61,8 @@ export function NearbyPlaces({
         style={styles.heading}
       >
         <View style={styles.headingCopy}>
-          <Text style={styles.title}>Servicios y lugares cercanos</Text>
-          <Text style={styles.subtitle}>Distancia en línea recta aproximada</Text>
+          <Text style={styles.title}>{t('nearbyHeading')}</Text>
+          <Text style={styles.subtitle}>{t('nearbySubtitle')}</Text>
         </View>
         <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
       </Pressable>
@@ -162,7 +165,10 @@ export function NearbyPlaces({
                   <View style={styles.resultCopy}>
                     <Text style={styles.resultName}>{place.name}</Text>
                     <Text style={styles.distance}>
-                      {formatEstimatedDistance(distanceMeters)}
+                      {preferences.distanceUnit === 'metric' &&
+                      preferences.language === 'es'
+                        ? formatEstimatedDistance(distanceMeters)
+                        : `${formatDistanceWithPreferences(distanceMeters, preferences.distanceUnit, preferences.language)} aprox.`}
                     </Text>
                   </View>
                   <Pressable

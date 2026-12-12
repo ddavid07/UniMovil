@@ -9,6 +9,8 @@ import {
   View,
 } from 'react-native';
 import { colors } from '../../../shared/theme';
+import { formatClockTime } from '../../../shared/i18n';
+import { usePreferences } from '../../../shared/preferences/PreferencesContext';
 import {
   effectiveTransitValidityState,
   formatTransitServicePeriod,
@@ -43,6 +45,7 @@ export function TransitPanel({
   onRouteToStop,
   now: suppliedNow,
 }: TransitPanelProps) {
+  const { preferences } = usePreferences();
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
@@ -297,7 +300,9 @@ export function TransitPanel({
                       key={`${departure.lineId}-${departure.scheduledTime}-${departure.headsign}`}
                       style={styles.departure}
                     >
-                      {departure.lineReference} · {departure.scheduledTime} ·{' '}
+                      {departure.lineReference} ·{' '}
+                      {formatClockTime(departure.scheduledTime, preferences.timeFormat)}{' '}
+                      ·{' '}
                       {departure.minutesUntil === 0
                         ? 'ahora, según horario'
                         : `en ${departure.minutesUntil} min`}{' '}

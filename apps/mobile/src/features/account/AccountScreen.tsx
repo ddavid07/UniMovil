@@ -17,6 +17,9 @@ import { placeCategoryName, type Place } from '../campus/domain/places';
 import { CAMPUS_TRANSIT } from '../campus/domain/transit';
 import { favoriteTypes } from '@unimovil/contracts';
 import { colors } from '../../shared/theme';
+import { usePreferences } from '../../shared/preferences/PreferencesContext';
+import { PreferencesPanel } from './PreferencesPanel';
+import { SavedRoutesHistoryPanel } from './SavedRoutesHistoryPanel';
 
 type FavoriteType = (typeof favoriteTypes)[number];
 type FavoriteResource = {
@@ -50,6 +53,7 @@ type FormMode = 'sign-in' | 'sign-up' | 'recovery';
 export function AccountScreen() {
   const { user, loading, signUp, signIn, signOut, requestRecovery, request, refresh } =
     useAuth();
+  const { t } = usePreferences();
   const [mode, setMode] = useState<FormMode>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -240,26 +244,29 @@ export function AccountScreen() {
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.topBar}>
         <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
-          <Text style={styles.backLink}>‹ Volver al campus</Text>
+          <Text style={styles.backLink}>{t('navBackToCampus')}</Text>
         </Pressable>
         <Link href="/incidents" style={styles.backLink}>
-          Incidencias
+          {t('navIncidents')}
         </Link>
       </View>
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>UNIMOVIL · CUENTA</Text>
+        <Text style={styles.eyebrow}>{t('accountEyebrow')}</Text>
         <Text accessibilityRole="header" style={styles.pageTitle}>
-          Tu cuenta y favoritos
+          {t('accountTitle')}
         </Text>
-        <Text style={styles.copy}>
-          El mapa, las rutas y la información pública siguen disponibles sin iniciar
-          sesión.
-        </Text>
+        <Text style={styles.copy}>{t('accountIntro')}</Text>
       </View>
+
+      <PreferencesPanel
+        signedIn={Boolean(user)}
+        onNotice={setNotice}
+        onError={setError}
+      />
 
       <View style={styles.card}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>
-          Privacidad y datos
+          {t('privacySectionTitle')}
         </Text>
         <Text style={styles.copy}>
           El mapa y la información pública no necesitan cuenta. Si autorizas la
@@ -521,6 +528,8 @@ export function AccountScreen() {
               })
             )}
           </View>
+
+          <SavedRoutesHistoryPanel onError={setError} onNotice={setNotice} />
 
           <View style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>

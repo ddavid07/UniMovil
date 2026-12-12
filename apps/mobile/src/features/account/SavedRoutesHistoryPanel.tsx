@@ -1,0 +1,301 @@
+import { useState } from 'react';
+import { router, type Href } from 'expo-router';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  buildPublicRouteShareUrl,
+  type RecentHistoryEntry,
+  type SavedRoute,
+} from '@unimovil/contracts';
+import { usePreferences } from '../../shared/preferences/PreferencesContext';
+import { colors } from '../../shared/theme';
+
+interface SavedRoutesHistoryPanelProps {
+  onError: (message: string) => void;
+  onNotice: (message: string) => void;
+}
+
+export function SavedRoutesHistoryPanel({
+  onError,
+  onNotice,
+}: SavedRoutesHistoryPanelProps) {
+  const {
+    savedRoutes,
+    recentHistory,
+    t,
+    updateSavedRoute,
+    deleteSavedRoute,
+    deleteHistoryEntry,
+    clearHistory,
+  } = usePreferences();
+
+  const [editingRouteId, setEditingRouteId] = useState<string | null>(null);
+  const [editingLabel, setEditingLabel] = useState('');
+
+  function openRouteOnCampus(
+    route: Pick<SavedRoute, 'origin' | 'destination' | 'preferredMode'>,
+  ): void {
+    const shareUrl = buildPublicRouteShareUrl('https://unimovil.local', {
+      origin: route.origin,
+      destination: route.destination,
+      mode: route.preferredMode,
+    });
+    const queryIndex = shareUrl.indexOf('?');
+    const queryString = queryIndex >= 0 ? shareUrl.slice(queryIndex) : '';
+    router.push(`/${queryString}` as Href);
+  }
+
+  function repeatHistoryEntry(entry: RecentHistoryEntry): void {
+    if (entry.entryType === 'search' && entry.queryText) {
+      router.push(`/?query=${encodeURIComponent(entry.queryText)}` as Href);
+      return;
+    }
+    if (entry.entryType === 'route' && entry.origin && entry.destination) {
+      openRouteOnCampus({
+        origin: entry.origin,
+        destination: entry.destination,
+        preferredMode: entry.preferredMode ?? 'walking',
+      });
+    }
+  }
+
+  async function submitRename(route: SavedRoute): Promise<void> {
+    const clean = editingLabel.trim();
+    if (!clean) {
+      onError('Indica un nombre para la ruta.');
+      return;
+    }
+    onError('');
+    try {
+      await updateSavedRoute(route.id, {
+        label: clean,
+        expectedRevision: route.revision,
+      });
+      setEditingRouteId(null);
+      setEditingLabel('');
+      onNotice('Ruta actualizada.');
+    } catch (cause) {
+      onError(cause instanceof Error ? cause.message : 'No se pudo renombrar la ruta.');
+    }
+  }
+
+  return (
+    <>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          {t('savedRoutesTitle')}
+        </Text>
+        {savedRoutes.length === 0 ? (
+          <Text style={styles.copy}>{t('savedRoutesEmpty')}</Text>
+        ) : (
+          savedRoutes.map((route) => (
+            <View key={route.id} style={styles.itemRow}>
+              <Text style={styles.itemTitle}>{route.label}</Text>
+              <Text style={styles.explanation}>
+                {route.origin.label} → {route.destination.label} (
+                {route.preferredMode === 'transit'
+                  ? t('routeModeBus')
+                  : t('routeModeWalk')}
+                )
+              </Text>
+              {editingRouteId === route.id ? (
+                <View style={styles.editBox}>
+                  <TextInput
+                    accessibilityLabel={t('renameAction')}
+                    onChangeText={setEditingLabel}
+                    style={styles.input}
+                    value={editingLabel}
+                  />
+                  <View style={styles.actionRow}>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void submitRename(route)}
+                      style={styles.secondaryButton}
+                    >
+                      <Text style={styles.secondaryButtonText}>{t('saveAction')}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => {
+                        setEditingRouteId(null);
+                        setEditingLabel('');
+                      }}
+                      style={styles.neutralButton}
+                    >
+                      <Text style={styles.neutralButtonText}>{t('cancelAction')}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.actionRow}>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => openRouteOnCampus(route)}
+                    style={styles.secondaryButton}
+                  >
+                    <Text style={styles.secondaryButtonText}>{t('repeatAction')}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => {
+                      setEditingRouteId(route.id);
+                      setEditingLabel(route.label);
+                    }}
+                    style={styles.neutralButton}
+                  >
+                    <Text style={styles.neutralButtonText}>{t('renameAction')}</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      void deleteSavedRoute(route.id).catch((cause: unknown) =>
+                        onError(
+                          cause instanceof Error
+                            ? cause.message
+                            : 'No se pudo eliminar la ruta.',
+                        ),
+                      )
+                    }
+                    style={styles.dangerButton}
+                  >
+                    <Text style={styles.dangerButtonText}>{t('deleteAction')}</Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          ))
+        )}
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.sectionHeader}>
+          <Text accessibilityRole="header" style={styles.sectionTitle}>
+            {t('recentHistoryTitle')}
+          </Text>
+          {recentHistory.length > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                void clearHistory()
+                  .then(() => onNotice('Historial reciente vaciado.'))
+                  .catch((cause: unknown) =>
+                    onError(
+                      cause instanceof Error
+                        ? cause.message
+                        : 'No se pudo vaciar el historial.',
+                    ),
+                  )
+              }
+              style={styles.dangerButton}
+            >
+              <Text style={styles.dangerButtonText}>{t('clearHistoryAction')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        {recentHistory.length === 0 ? (
+          <Text style={styles.copy}>{t('recentHistoryEmpty')}</Text>
+        ) : (
+          recentHistory.map((entry) => (
+            <View key={entry.id} style={styles.itemRow}>
+              <Text style={styles.itemTitle}>
+                {entry.entryType === 'search'
+                  ? `Búsqueda: ${entry.queryText ?? ''}`
+                  : `Ruta: ${entry.origin?.label ?? ''} → ${entry.destination?.label ?? ''}`}
+              </Text>
+              <View style={styles.actionRow}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => repeatHistoryEntry(entry)}
+                  style={styles.secondaryButton}
+                >
+                  <Text style={styles.secondaryButtonText}>{t('repeatAction')}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() =>
+                    void deleteHistoryEntry(entry.id).catch((cause: unknown) =>
+                      onError(
+                        cause instanceof Error
+                          ? cause.message
+                          : 'No se pudo eliminar la entrada.',
+                      ),
+                    )
+                  }
+                  style={styles.neutralButton}
+                >
+                  <Text style={styles.neutralButtonText}>{t('deleteAction')}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ))
+        )}
+      </View>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    gap: 10,
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800', flex: 1 },
+  copy: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  itemRow: {
+    gap: 6,
+    paddingVertical: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.hairline,
+  },
+  itemTitle: { color: colors.ink, fontSize: 13, fontWeight: '700' },
+  actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  editBox: { gap: 8 },
+  input: {
+    minHeight: 40,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    backgroundColor: colors.canvas,
+    color: colors.ink,
+  },
+  secondaryButton: {
+    minHeight: 34,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: '#F2E3E7',
+  },
+  secondaryButtonText: {
+    color: colors.universityRedDark,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  neutralButton: {
+    minHeight: 34,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  neutralButtonText: { color: colors.ink, fontSize: 11, fontWeight: '700' },
+  dangerButton: {
+    minHeight: 34,
+    justifyContent: 'center',
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: '#FCE8EC',
+  },
+  dangerButtonText: { color: colors.error, fontSize: 11, fontWeight: '800' },
+});
