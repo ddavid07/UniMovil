@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Header,
   HttpCode,
   Inject,
   Param,
@@ -37,12 +38,14 @@ export class PersonalizationController {
   ) {}
 
   @Get('notifications')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Consultar el buzón privado de avisos de la cuenta' })
   async listNotifications(@CurrentUser() user: AuthenticatedUser) {
     return { notifications: await this.notifications.listForUser(user.id) };
   }
 
   @Patch('notifications/:id/read')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Marcar como leído un aviso propio' })
   async markNotificationRead(
     @CurrentUser() user: AuthenticatedUser,
@@ -52,6 +55,7 @@ export class PersonalizationController {
   }
 
   @Delete('notifications/:id')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar un aviso propio del buzón' })
   async deleteNotification(
@@ -62,6 +66,7 @@ export class PersonalizationController {
   }
 
   @Delete('notifications')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(204)
   @ApiOperation({ summary: 'Vaciar el buzón de avisos propio' })
   async clearNotifications(@CurrentUser() user: AuthenticatedUser) {
@@ -69,12 +74,14 @@ export class PersonalizationController {
   }
 
   @Get('preferences')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Consultar preferencias privadas de la cuenta' })
   async getPreferences(@CurrentUser() user: AuthenticatedUser) {
     return { preferences: await this.personalization.getPreferences(user.id) };
   }
 
   @Patch('preferences')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Actualizar preferencias privadas con control de revisión' })
   async updatePreferences(
     @CurrentUser() user: AuthenticatedUser,
@@ -92,6 +99,7 @@ export class PersonalizationController {
   }
 
   @Post('preferences/reset')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Restablecer preferencias a valores por defecto' })
   async resetPreferences(
     @CurrentUser() user: AuthenticatedUser,
@@ -107,12 +115,14 @@ export class PersonalizationController {
   }
 
   @Get('saved-routes')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Listar rutas habituales guardadas en la cuenta' })
   async listSavedRoutes(@CurrentUser() user: AuthenticatedUser) {
     return { routes: await this.personalization.listSavedRoutes(user.id) };
   }
 
   @Post('saved-routes')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Guardar una ruta habitual privada' })
   async createSavedRoute(
     @CurrentUser() user: AuthenticatedUser,
@@ -130,6 +140,7 @@ export class PersonalizationController {
   }
 
   @Patch('saved-routes/:id')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Editar una ruta habitual guardada' })
   async updateSavedRoute(
     @CurrentUser() user: AuthenticatedUser,
@@ -148,6 +159,7 @@ export class PersonalizationController {
   }
 
   @Delete('saved-routes/:id')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar una ruta guardada propia' })
   async deleteSavedRoute(
@@ -158,12 +170,14 @@ export class PersonalizationController {
   }
 
   @Get('history')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Consultar búsquedas y rutas recientes de la cuenta' })
   async listRecentHistory(@CurrentUser() user: AuthenticatedUser) {
     return { entries: await this.personalization.listRecentHistory(user.id) };
   }
 
   @Post('history')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Registrar búsqueda o ruta reciente si está habilitado' })
   async recordRecentHistory(
     @CurrentUser() user: AuthenticatedUser,
@@ -179,6 +193,7 @@ export class PersonalizationController {
   }
 
   @Delete('history/:id')
+  @Header('Cache-Control', 'no-store')
   @HttpCode(204)
   @ApiOperation({ summary: 'Eliminar una entrada concreta del historial reciente' })
   async deleteRecentHistoryEntry(
@@ -189,12 +204,14 @@ export class PersonalizationController {
   }
 
   @Delete('history')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Vaciar el historial reciente completo de la cuenta' })
   async clearRecentHistory(@CurrentUser() user: AuthenticatedUser) {
     return this.personalization.clearRecentHistory(user.id);
   }
 
   @Get('personal-data')
+  @Header('Cache-Control', 'no-store')
   @ApiOperation({ summary: 'Consultar resumen comprensible de los datos personales' })
   async getPersonalDataOverview(@CurrentUser() user: AuthenticatedUser) {
     return this.personalization.getPersonalDataOverview(user);
