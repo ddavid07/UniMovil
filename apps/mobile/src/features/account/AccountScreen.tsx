@@ -362,17 +362,29 @@ export function AccountScreen() {
           </Pressable>
           <View style={styles.linkRow}>
             {mode !== 'sign-in' && (
-              <Pressable onPress={() => setMode('sign-in')}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => setMode('sign-in')}
+              >
                 <Text style={styles.inlineLink}>{t('authSignInAction')}</Text>
               </Pressable>
             )}
             {mode !== 'sign-up' && (
-              <Pressable onPress={() => setMode('sign-up')}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => setMode('sign-up')}
+              >
                 <Text style={styles.inlineLink}>{t('authCreateAction')}</Text>
               </Pressable>
             )}
             {mode !== 'recovery' && (
-              <Pressable onPress={() => setMode('recovery')}>
+              <Pressable
+                accessibilityRole="button"
+                disabled={busy}
+                onPress={() => setMode('recovery')}
+              >
                 <Text style={styles.inlineLink}>{t('authForgotPassword')}</Text>
               </Pressable>
             )}
@@ -401,7 +413,11 @@ export function AccountScreen() {
               </Pressable>
             </View>
             <Text style={styles.label}>{t('accountRelationLabel')}</Text>
-            <View style={styles.relationships}>
+            <View
+              accessibilityLabel={t('accountRelationLabel')}
+              accessibilityRole="radiogroup"
+              style={styles.relationships}
+            >
               {RELATIONSHIPS.map((item) => (
                 <Pressable
                   accessibilityRole="radio"
@@ -436,7 +452,11 @@ export function AccountScreen() {
               {t('favoritesHeading')}
             </Text>
             <Text style={styles.copy}>{t('favoritesDescription')}</Text>
-            <View style={styles.linkRow}>
+            <View
+              accessibilityLabel={t('favoritesHeading')}
+              accessibilityRole="radiogroup"
+              style={styles.linkRow}
+            >
               {(
                 [
                   { id: 'all', label: t('favoritesAllFilter') },
@@ -600,8 +620,10 @@ const styles = StyleSheet.create({
   },
   topBar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     minHeight: 42,
   },
   backLink: { color: colors.universityRedDark, fontSize: 13, fontWeight: '700' },
@@ -622,7 +644,12 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  sectionHeading: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  sectionHeading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 12,
+  },
   sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800' },
   input: {
     minHeight: 46,
@@ -702,6 +729,7 @@ const styles = StyleSheet.create({
   favoriteRow: {
     minHeight: 50,
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 10,
     paddingVertical: 6,

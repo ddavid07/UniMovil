@@ -114,7 +114,9 @@ export function TransitPanel({
             Horarios programados y recorridos del campus
           </Text>
         </View>
-        <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
+        <Text accessibilityElementsHidden style={styles.expandIcon}>
+          {expanded ? '−' : '+'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.content}>
@@ -133,15 +135,15 @@ export function TransitPanel({
             style={styles.input}
             value={query}
           />
-          {lines.length === 0 ? <StateBanner state="empty" /> : null}
-          {dataset.lines.length === 0 ? (
-            <Text style={styles.notice}>
-              No hay líneas de autobús activas en el conjunto publicado.
-            </Text>
-          ) : lines.length === 0 ? (
-            <Text style={styles.notice}>
-              Ninguna línea activa coincide con la búsqueda.
-            </Text>
+          {lines.length === 0 ? (
+            <StateBanner
+              state="empty"
+              message={
+                dataset.lines.length === 0
+                  ? 'No hay líneas de autobús activas en el conjunto publicado.'
+                  : 'Ninguna línea activa coincide con la búsqueda.'
+              }
+            />
           ) : (
             <ScrollView
               horizontal
@@ -173,7 +175,7 @@ export function TransitPanel({
                     >
                       {line.reference}
                     </Text>
-                    <Text numberOfLines={1} style={styles.lineDirection}>
+                    <Text numberOfLines={2} style={styles.lineDirection}>
                       {direction}
                     </Text>
                   </Pressable>
@@ -226,6 +228,7 @@ export function TransitPanel({
               <ScrollView style={styles.stops}>
                 {orderedStops.map((stop, index) => (
                   <Pressable
+                    accessibilityLabel={`Parada ${index + 1}: ${stop.name}`}
                     accessibilityRole="button"
                     accessibilityState={{ selected: stop.id === selectedStopId }}
                     key={`${index}-${stop.id}`}

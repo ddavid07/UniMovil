@@ -49,11 +49,11 @@ function IssueListTable({ issues }: { issues: readonly GtfsValidationIssue[] }) 
       <table className="audit-table">
         <thead>
           <tr>
-            <th>Severidad</th>
-            <th>Categoría</th>
-            <th>Archivo</th>
-            <th>Fila / Campo</th>
-            <th>Detalle accionable</th>
+            <th scope="col">Severidad</th>
+            <th scope="col">Categoría</th>
+            <th scope="col">Archivo</th>
+            <th scope="col">Fila / Campo</th>
+            <th scope="col">Detalle accionable</th>
           </tr>
         </thead>
         <tbody>
@@ -493,12 +493,12 @@ export function GtfsImportPanel({
                   <table className="audit-table">
                     <thead>
                       <tr>
-                        <th>Fecha</th>
-                        <th>Archivo y SHA-256</th>
-                        <th>Estado</th>
-                        <th>Alcance / Vigencia</th>
-                        <th>Errores</th>
-                        <th>Detalle</th>
+                        <th scope="col">Fecha</th>
+                        <th scope="col">Archivo y SHA-256</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Alcance / Vigencia</th>
+                        <th scope="col">Errores</th>
+                        <th scope="col">Detalle</th>
                       </tr>
                     </thead>
                     <tbody>

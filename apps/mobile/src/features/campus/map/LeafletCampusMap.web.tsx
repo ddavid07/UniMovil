@@ -459,8 +459,9 @@ const styles = StyleSheet.create({
   errorOverlay: {
     position: 'absolute',
     top: 12,
+    left: 12,
     right: 12,
-    maxWidth: 320,
+    maxWidth: 288,
     gap: 8,
     padding: 14,
     borderRadius: 14,

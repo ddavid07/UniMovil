@@ -231,6 +231,21 @@ async function checkPageWidth(page, viewport) {
   );
 }
 
+async function checkKeyboardAndTextAlternative(page) {
+  await page.keyboard.press('Tab');
+  const activeTag = await page.evaluate("document.activeElement?.tagName ?? 'BODY'");
+  assert.notEqual(
+    activeTag,
+    'BODY',
+    `Keyboard Tab should move focus to an interactive element on ${page.url()}.`,
+  );
+  const toggle = page.getByTestId('toggle-map-list');
+  await toggle.waitFor();
+  await toggle.click();
+  await page.getByRole('heading', { name: 'Lugares del campus' }).waitFor();
+  await toggle.click();
+}
+
 async function verifyIncidents(page) {
   await page.getByRole('link', { name: 'Incidencias', exact: true }).click();
   await page.waitForURL(`${baseUrl}/incidents`);
@@ -429,6 +444,7 @@ async function verifyViewport(browser, viewport) {
     await page.getByRole('heading', { name: 'UniMovil' }).waitFor();
     await page.getByLabel('Buscar lugares del campus').waitFor();
     await page.locator('.leaflet-container').waitFor();
+    await checkKeyboardAndTextAlternative(page);
 
     const placeSearch = page.getByLabel('Buscar lugares del campus');
     await placeSearch.fill('biblioteca');
@@ -625,6 +641,7 @@ try {
   });
   await verifyViewport(browser, { width: 1280, height: 800 });
   await verifyViewport(browser, { width: 390, height: 844 });
+  await verifyViewport(browser, { width: 320, height: 640 });
 } finally {
   await browser?.close();
 }
