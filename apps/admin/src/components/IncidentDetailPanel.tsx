@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   incidentCategories,
@@ -26,7 +27,7 @@ interface IncidentDetailPanelProps {
   incident: AdminIncidentDetail | null;
   managers: readonly ManagerSummary[];
   loading: boolean;
-  error: string;
+  error: import('../api/admin-client').AdminApiError | null;
   onReload: () => void;
   onIncidentUpdated: (updated: AdminIncidentDetail, notice: string) => void;
 }
@@ -98,10 +99,16 @@ export function IncidentDetailPanel({
     return (
       <section className="card">
         <div role="alert" className="alert-error">
-          <p style={{ margin: '0 0 0.5rem' }}>{error}</p>
-          <button type="button" className="button button-secondary" onClick={onReload}>
-            Reintentar
-          </button>
+          <p style={{ margin: '0 0 0.5rem' }}>{error.message}</p>
+          {error.retryable ? (
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={onReload}
+            >
+              Reintentar
+            </button>
+          ) : null}
         </div>
       </section>
     );
@@ -135,9 +142,7 @@ export function IncidentDetailPanel({
       });
       onIncidentUpdated(response.incident, 'Clasificación y asignación actualizadas.');
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : 'No se pudo actualizar la incidencia.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -176,9 +181,7 @@ export function IncidentDetailPanel({
         `Estado actualizado a «${STATUS_LABELS[toStatus]}».`,
       );
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : 'No se pudo cambiar el estado.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -213,11 +216,7 @@ export function IncidentDetailPanel({
           : 'Publicación retirada; el estado operativo se conserva.',
       );
     } catch (cause) {
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo actualizar la publicación.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -235,11 +234,7 @@ export function IncidentDetailPanel({
         return { ...prev, [attachmentId]: objectUrl };
       });
     } catch (cause) {
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo cargar la evidencia privada.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }

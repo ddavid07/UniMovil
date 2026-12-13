@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { StateBanner, classifyFailure, type Failure } from '../../shared/errors';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { PersonalNotification } from '@unimovil/contracts';
@@ -10,12 +12,17 @@ interface NotificationInboxPanelProps {
   onNotice: (message: string) => void;
 }
 
-export function NotificationInboxPanel({
-  onError,
-  onNotice,
-}: NotificationInboxPanelProps) {
-  const { notifications, preferences, t, markNotificationRead, clearNotifications } =
-    usePreferences();
+export function NotificationInboxPanel({ onNotice }: NotificationInboxPanelProps) {
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const {
+    syncError,
+    syncing,
+    notifications,
+    preferences,
+    t,
+    markNotificationRead,
+    clearNotifications,
+  } = usePreferences();
 
   function getText(notification: PersonalNotification): string {
     if (notification.eventType === 'incident_status_changed') {
@@ -35,10 +42,11 @@ export function NotificationInboxPanel({
 
   async function openNotification(notification: PersonalNotification): Promise<void> {
     if (!notification.readAt) {
+      setFailure(null);
       try {
         await markNotificationRead(notification.id);
       } catch (cause) {
-        onError(cause instanceof Error ? cause.message : t('notificationReadFailed'));
+        setFailure(classifyFailure(cause));
       }
     }
     router.push(
@@ -47,16 +55,18 @@ export function NotificationInboxPanel({
   }
 
   async function clearInbox(): Promise<void> {
+    setFailure(null);
     try {
       await clearNotifications();
       onNotice(t('notificationInboxEmpty'));
     } catch (cause) {
-      onError(cause instanceof Error ? cause.message : t('notificationClearFailed'));
+      setFailure(classifyFailure(cause));
     }
   }
 
   return (
     <View style={styles.card}>
+      {failure ? <StateBanner state={failure} /> : null}
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.title}>
           {t('notificationInboxTitle')}
@@ -73,7 +83,9 @@ export function NotificationInboxPanel({
         ) : null}
       </View>
       {notifications.length === 0 ? (
-        <Text style={styles.copy}>{t('notificationInboxEmpty')}</Text>
+        syncError || syncing ? null : (
+          <StateBanner state="empty" message={t('notificationInboxEmpty')} />
+        )
       ) : (
         notifications.map((notification) => {
           const date = new Date(notification.createdAt).toLocaleString(

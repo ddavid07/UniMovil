@@ -212,7 +212,12 @@ describe('catalog & accessibility admin domain helpers', () => {
         'Motivo',
         async () =>
           new Response(
-            JSON.stringify({ message: 'Categoría en uso por lugares activos.' }),
+            JSON.stringify({
+              code: 'CATEGORY_IN_USE',
+              category: 'conflict',
+              retryable: false,
+              message: 'private SQL',
+            }),
             { status: 409, headers: { 'content-type': 'application/json' } },
           ),
       ),
@@ -255,7 +260,10 @@ describe('catalog & accessibility admin domain helpers', () => {
         async () =>
           new Response(
             JSON.stringify({
-              message: 'No se puede retirar o bloquear al último administrador activo.',
+              code: 'LAST_ADMIN_PROTECTED',
+              category: 'conflict',
+              retryable: false,
+              message: 'private SQL',
             }),
             { status: 409, headers: { 'content-type': 'application/json' } },
           ),

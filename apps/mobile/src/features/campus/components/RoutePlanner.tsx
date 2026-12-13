@@ -1,3 +1,9 @@
+import {
+  StateBanner,
+  classifyFailure,
+  type Failure,
+  confirmDiscard,
+} from '../../../shared/errors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../shared/theme';
@@ -109,6 +115,7 @@ export function RoutePlanner({
   const [shareFeedback, setShareFeedback] = useState('');
   const [saveFormOpen, setSaveFormOpen] = useState(false);
   const [saveRouteLabel, setSaveRouteLabel] = useState('');
+  const [saveFailure, setSaveFailure] = useState<Failure | null>(null);
   const [saveRouteMessage, setSaveRouteMessage] = useState('');
   const lastRecordedHistoryKey = useRef('');
   const searchIndex = useMemo(() => createSearchIndex(places), [places]);
@@ -291,6 +298,7 @@ export function RoutePlanner({
         80,
       );
     setSaveRouteMessage('');
+    setSaveFailure(null);
     try {
       await createSavedRoute({
         label: cleanLabel,
@@ -302,9 +310,7 @@ export function RoutePlanner({
       setSaveRouteLabel('');
       setSaveRouteMessage(t('routeSavedNotice'));
     } catch (cause) {
-      setSaveRouteMessage(
-        cause instanceof Error ? cause.message : 'No se pudo guardar la ruta.',
-      );
+      setSaveFailure(classifyFailure(cause));
     }
   }
 
@@ -417,7 +423,9 @@ export function RoutePlanner({
           <Text style={styles.title}>{t('planRouteHeading')}</Text>
           <Text style={styles.subtitle}>{t('planRouteSubtitle')}</Text>
         </View>
-        <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
+        <Text accessibilityElementsHidden style={styles.expandIcon}>
+          {expanded ? '−' : '+'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.content}>
@@ -431,7 +439,11 @@ export function RoutePlanner({
             </Text>
           )}
           <Text style={styles.modeHeading}>{t('routeModesHeading')}</Text>
-          <View style={styles.modeRow}>
+          <View
+            accessibilityLabel={t('routeModesHeading')}
+            accessibilityRole="radiogroup"
+            style={styles.modeRow}
+          >
             <Pressable
               accessibilityRole="radio"
               accessibilityState={{ selected: selectedMode === 'walking' }}
@@ -493,7 +505,11 @@ export function RoutePlanner({
             </Pressable>
           </View>
           <Text style={styles.modeHeading}>{t('routePreferenceHeading')}</Text>
-          <View style={styles.preferenceRow}>
+          <View
+            accessibilityLabel={t('routePreferenceHeading')}
+            accessibilityRole="radiogroup"
+            style={styles.preferenceRow}
+          >
             <PreferenceButton
               label={t('routePreferenceShortest')}
               selected={preference === 'shortest'}
@@ -587,7 +603,15 @@ export function RoutePlanner({
               {signedIn ? (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => setSaveFormOpen((open) => !open)}
+                  onPress={() => {
+                    if (saveFormOpen && saveRouteLabel)
+                      confirmDiscard(t, () => {
+                        setSaveRouteLabel('');
+                        setSaveFailure(null);
+                        setSaveFormOpen(false);
+                      });
+                    else setSaveFormOpen((open) => !open);
+                  }}
                   style={styles.smallAction}
                   testID="toggle-save-route-button"
                 >
@@ -615,12 +639,20 @@ export function RoutePlanner({
             </View>
           ) : null}
           {shareFeedback ? (
-            <Text selectable style={styles.explanation} testID="share-route-feedback">
+            <Text
+              accessibilityLiveRegion="polite"
+              selectable
+              style={styles.explanation}
+              testID="share-route-feedback"
+            >
               {shareFeedback}
             </Text>
           ) : null}
+          {saveFailure ? <StateBanner state={saveFailure} /> : null}
           {saveRouteMessage ? (
-            <Text style={styles.explanation}>{saveRouteMessage}</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.explanation}>
+              {saveRouteMessage}
+            </Text>
           ) : null}
           {originUsesCurrentLocation && !currentLocation && (
             <Text accessibilityRole="alert" style={styles.resultMessage}>
@@ -684,20 +716,24 @@ export function RoutePlanner({
               </ScrollView>
             </View>
           )}
+          {result?.status === 'outside-network' ||
+          result?.status === 'no-connection' ? (
+            <StateBanner state="empty" />
+          ) : null}
           {result?.status === 'outside-network' && (
-            <Text accessibilityRole="alert" style={styles.resultMessage}>
+            <Text style={styles.resultMessage}>
               No hay camino cartografiado a menos de 100 m de uno de los extremos.
               Prueba otro acceso o lugar.
             </Text>
           )}
           {result?.status === 'no-connection' && (
-            <Text accessibilityRole="alert" style={styles.resultMessage}>
+            <Text style={styles.resultMessage}>
               La red cartografiada no conecta estos puntos. No se ha dibujado una línea
               recta como si fuera una ruta.
             </Text>
           )}
           {originId && destinationId && originId === destinationId && (
-            <Text accessibilityRole="alert" style={styles.resultMessage}>
+            <Text style={styles.resultMessage}>
               El origen y el destino son el mismo lugar.
             </Text>
           )}
@@ -732,15 +768,9 @@ function TransitRouteDetails({
             : 'Registro manual · Confirmado.'}
         </Text>
       ) : route.feedValidityState === 'outdated' ? (
-        <View accessibilityRole="alert" style={styles.noticeAlertCard}>
-          <Text style={styles.noticeAlertTitle}>
-            Horario GTFS desactualizado · el periodo de servicio declarado ha vencido.
-          </Text>
-        </View>
+        <StateBanner state="expired" />
       ) : route.feedValidityState === 'unknown' ? (
-        <Text style={styles.explanation}>
-          Vigencia del horario GTFS no declarada; verifica el servicio antes de viajar.
-        </Text>
+        <StateBanner state="undated" />
       ) : null}
       <Text style={styles.resultSummary}>
         {formatDistanceWithPreferences(
@@ -853,9 +883,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   suggestionText: { color: colors.ink, fontSize: 13 },
-  endpointActions: { flexDirection: 'row', gap: 8 },
+  endpointActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   smallAction: {
-    minHeight: 34,
+    minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
@@ -864,10 +894,10 @@ const styles = StyleSheet.create({
   actionText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
   mapHint: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
   modeHeading: { marginTop: 2, color: colors.ink, fontSize: 12, fontWeight: '700' },
-  modeRow: { flexDirection: 'row', gap: 6 },
+  modeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   modeCard: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 92,
     gap: 4,
     padding: 8,
     borderWidth: 1,
@@ -881,7 +911,7 @@ const styles = StyleSheet.create({
   },
   modeTitle: { color: colors.ink, fontSize: 11, fontWeight: '700' },
   modeDetail: { color: colors.muted, fontSize: 10, lineHeight: 14 },
-  preferenceRow: { flexDirection: 'row', gap: 8 },
+  preferenceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   accessibilityPreference: {
     minHeight: 40,
     flexDirection: 'row',
@@ -974,7 +1004,7 @@ const styles = StyleSheet.create({
   },
   noticeSource: {
     fontSize: 10,
-    color: '#B45309',
+    color: '#92400E',
   },
   routeShareActions: {
     flexDirection: 'row',

@@ -64,7 +64,9 @@ export function NearbyPlaces({
           <Text style={styles.title}>{t('nearbyHeading')}</Text>
           <Text style={styles.subtitle}>{t('nearbySubtitle')}</Text>
         </View>
-        <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
+        <Text accessibilityElementsHidden style={styles.expandIcon}>
+          {expanded ? '−' : '+'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.content}>

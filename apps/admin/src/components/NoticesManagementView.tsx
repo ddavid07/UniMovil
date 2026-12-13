@@ -1,3 +1,5 @@
+import { useDraftGuard } from './useDraftGuard';
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   noticeCategories,
@@ -56,11 +58,14 @@ export function NoticesManagementView({
   const [notices, setNotices] = useState<readonly AdminNoticeSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [loadingList, setLoadingList] = useState(false);
-  const [listError, setListError] = useState('');
+  const [listError, setListError] = useState<ReturnType<typeof adminFailure> | null>(
+    null,
+  );
 
   const [selectedNoticeId, setSelectedNoticeId] = useState<string | null>(null);
   const [selectedNotice, setSelectedNotice] = useState<AdminNoticeSummary | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const newGuard = useDraftGuard();
   const [creatingNew, setCreatingNew] = useState(false);
   const [draft, setDraft] = useState<NoticeFormDraft>(() => createEmptyNoticeDraft());
   const [withdrawalReason, setWithdrawalReason] = useState('');
@@ -70,7 +75,7 @@ export function NoticesManagementView({
 
   const loadNotices = useCallback(async () => {
     setLoadingList(true);
-    setListError('');
+    setListError(null);
     try {
       const response = await adminApiClient.listNotices({
         effectiveState: filters.effectiveState || undefined,
@@ -86,9 +91,7 @@ export function NoticesManagementView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setListError(
-        cause instanceof Error ? cause.message : 'No se pudo cargar la cola de avisos.',
-      );
+      setListError(adminFailure(cause));
       setNotices([]);
     } finally {
       setLoadingList(false);
@@ -123,11 +126,7 @@ export function NoticesManagementView({
               onSessionExpired();
             }
             setSelectedNotice(null);
-            setActionError(
-              cause instanceof Error
-                ? cause.message
-                : 'No se pudo cargar el detalle del aviso.',
-            );
+            setActionError(adminFailure(cause).message);
           },
           onLoadSettled: () => {
             setLoadingDetail(false);
@@ -154,6 +153,7 @@ export function NoticesManagementView({
   function startNewDraft() {
     detailLoader.cancel();
     setLoadingDetail(false);
+    if (!newGuard.replace()) return;
     setCreatingNew(true);
     setSelectedNoticeId(null);
     setSelectedNotice(null);
@@ -172,6 +172,7 @@ export function NoticesManagementView({
 
   async function handleSaveDraftOrChanges(event: FormEvent) {
     event.preventDefault();
+    if (creatingNew && !newGuard.canCreate()) return;
     if (!canMutateSelection) return;
     const validationError = validateNoticeFormDraft(draft);
     if (validationError) {
@@ -189,6 +190,7 @@ export function NoticesManagementView({
         setCreatingNew(false);
         setSelectedNoticeId(response.notice.id);
         setSelectedNotice(response.notice);
+        newGuard.clear();
         setDraft(noticeToFormDraft(response.notice));
         onStatusNotice(
           `Borrador ${response.notice.publicId} creado con trazabilidad registrada.`,
@@ -199,6 +201,7 @@ export function NoticesManagementView({
           buildNoticeUpdatePayload(selectedNotice.revision, draft),
         );
         setSelectedNotice(response.notice);
+        newGuard.clear();
         setDraft(noticeToFormDraft(response.notice));
         onStatusNotice(
           `Aviso ${response.notice.publicId} actualizado (revisión ${response.notice.revision}).`,
@@ -206,9 +209,8 @@ export function NoticesManagementView({
       }
       await loadNotices();
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : 'No se pudo guardar el aviso.',
-      );
+      if (creatingNew) newGuard.failed(cause);
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -246,6 +248,7 @@ export function NoticesManagementView({
           : null,
       });
       setSelectedNotice(published.notice);
+      newGuard.clear();
       setDraft(noticeToFormDraft(published.notice));
       onStatusNotice(
         published.notice.effectiveState === 'scheduled'
@@ -254,9 +257,7 @@ export function NoticesManagementView({
       );
       await loadNotices();
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : 'No se pudo publicar el aviso.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -277,6 +278,7 @@ export function NoticesManagementView({
         reason: withdrawalReason.trim(),
       });
       setSelectedNotice(response.notice);
+      newGuard.clear();
       setDraft(noticeToFormDraft(response.notice));
       setWithdrawalReason('');
       onStatusNotice(
@@ -284,9 +286,7 @@ export function NoticesManagementView({
       );
       await loadNotices();
     } catch (cause) {
-      setActionError(
-        cause instanceof Error ? cause.message : 'No se pudo retirar el aviso.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -420,14 +420,16 @@ export function NoticesManagementView({
           </p>
         ) : listError ? (
           <div className="alert-error" role="alert">
-            <p style={{ margin: '0 0 0.5rem' }}>{listError}</p>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => void loadNotices()}
-            >
-              Reintentar
-            </button>
+            <p style={{ margin: '0 0 0.5rem' }}>{listError.message}</p>
+            {listError.retryable ? (
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => void loadNotices()}
+              >
+                Reintentar
+              </button>
+            ) : null}
           </div>
         ) : notices.length === 0 ? (
           <div className="alert-info">
@@ -445,6 +447,7 @@ export function NoticesManagementView({
                   }
                   onClick={() => {
                     onStatusNotice('');
+                    if (!newGuard.replace()) return;
                     setCreatingNew(false);
                     setSelectedNoticeId(item.id);
                   }}
@@ -644,6 +647,7 @@ export function NoticesManagementView({
             ) : null}
 
             <form
+              {...newGuard.fields}
               className="section-stack"
               onSubmit={(event) => void handleSaveDraftOrChanges(event)}
             >

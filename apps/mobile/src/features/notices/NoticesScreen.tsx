@@ -1,3 +1,4 @@
+import { StateBanner, classifyFailure, type Failure } from '../../shared/errors';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -55,7 +56,7 @@ export function NoticesScreen({
     initialNotices ? new Date().toISOString() : null,
   );
   const [loading, setLoading] = useState(!initialNotices);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<Failure | null>(null);
 
   const loadNotices = useCallback(async () => {
     setLoading(true);
@@ -64,8 +65,8 @@ export function NoticesScreen({
       const result = await fetchPublicNotices(apiBaseUrl);
       setNotices(result.notices);
       setLastUpdatedAt(result.fetchedAt);
-    } catch {
-      setErrorMessage(noticesCopy.errorFallback);
+    } catch (cause) {
+      setErrorMessage(classifyFailure(cause));
     } finally {
       setLoading(false);
     }
@@ -192,16 +193,11 @@ export function NoticesScreen({
           <Text style={styles.stateText}>{noticesCopy.loading}</Text>
         </View>
       ) : errorMessage ? (
-        <View style={styles.stateBox} accessibilityRole="alert">
-          <Text style={styles.errorText}>{errorMessage}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void loadNotices()}
-            style={styles.primaryButton}
-          >
-            <Text style={styles.primaryButtonText}>{noticesCopy.retry}</Text>
-          </Pressable>
-        </View>
+        <StateBanner
+          state={errorMessage}
+          message={errorMessage === 'network' ? noticesCopy.errorFallback : undefined}
+          onRetry={loadNotices}
+        />
       ) : selectedNotice ? (
         <View
           style={styles.detailCard}
@@ -259,7 +255,7 @@ export function NoticesScreen({
         </View>
       ) : visibleNotices.length === 0 ? (
         <View style={styles.stateBox}>
-          <Text style={styles.stateText}>{noticesCopy.empty}</Text>
+          <StateBanner state="empty" message={noticesCopy.empty} />
         </View>
       ) : (
         <View style={styles.list}>
@@ -273,7 +269,9 @@ export function NoticesScreen({
             >
               <View style={styles.cardHeader}>
                 <Text style={styles.badge}>
-                  {noticeCategoryLabels[notice.category]}
+                  {notice.isRestriction
+                    ? `Restricción · ${noticeCategoryLabels[notice.category]}`
+                    : noticeCategoryLabels[notice.category]}
                 </Text>
                 <Text style={styles.priorityText}>
                   {noticePriorityLabels[notice.priority]}
@@ -371,8 +369,10 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
   },
   badge: {
     fontSize: 12,
@@ -435,6 +435,8 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     alignSelf: 'flex-start',
+    minHeight: 36,
+    justifyContent: 'center',
     paddingVertical: 4,
   },
   secondaryButtonText: {

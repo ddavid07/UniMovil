@@ -773,7 +773,7 @@ export class IncidentManagementService {
           entityId: incidentId,
           incidentRevision: error.incidentRevision,
         });
-        throw error.httpError;
+        throw Object.assign(error.httpError, { businessCode: error.reasonCode });
       }
       throw error;
     }

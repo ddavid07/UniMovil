@@ -336,11 +336,7 @@ describe('RoutePlanner', () => {
     );
 
     await fireEvent.press(view.getByText('Autobús'));
-    expect(
-      view.getByText(
-        'Horario GTFS desactualizado · el periodo de servicio declarado ha vencido.',
-      ),
-    ).toBeTruthy();
+    expect(view.getByText('Vigencia vencida')).toBeTruthy();
 
     const manualProvisionalDataset = parseTransitDataset({
       ...baseDataset,

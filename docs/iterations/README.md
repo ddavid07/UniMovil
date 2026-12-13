@@ -25,9 +25,9 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 
 Los Sprints 1–12 están cerrados. El Sprint 12 se aceptó el 12/12/2026 tras pasar los checks requeridos de la [PR #109](https://github.com/ddavid07/UniMovil/pull/109), incluida la integración con Supabase local. La validación nativa Android/iOS no se ejecutó y el riesgo residual se registra en su plan. No consta una retrospectiva de Sprint 12.
 
-## Sprint 13 — refinamiento y siguientes pasos
+## Sprint 13 — estado actual
 
-El refinamiento del Product Owner de HU-094, HU-095, HU-096 y HU-098 está registrado en el [plan del Sprint 13](sprint-13/README.md). La selección del Sprint Backlog y la capacidad quedan pendientes de Sprint Planning; el trabajo de implementación y validación no consta como realizado.
+El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). El primer corte (`HU-094`, errores recuperables y conservación de borradores) quedó integrado en `main` (`#115`), y el segundo corte (`HU-095`, `T4`–`T5`, junto con mejoras de tooltips bajo puntero en mapa web, respaldo en dos niveles para paradas de autobús a `<= 900 m` y simplificación de giros peatonales en `routing.ts`) se encuentra en la rama `feat/sprint-13-accessibility-hu095`. Quedan pendientes la validación CI web, `HU-096`/`HU-098` (`T6`), el recorrido manual de accesibilidad con teclado y lector de pantalla, la validación nativa y el cierre del Sprint (`T7`–`T10`).
 
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
 

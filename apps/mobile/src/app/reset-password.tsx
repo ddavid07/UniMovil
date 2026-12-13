@@ -54,10 +54,8 @@ export default function ResetPasswordScreen() {
       setPassword('');
       setConfirmation('');
       setTimeout(() => router.replace('/account'), 900);
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo actualizar la contraseña.',
-      );
+    } catch {
+      setError('No se pudo actualizar la contraseña.');
     } finally {
       setBusy(false);
     }

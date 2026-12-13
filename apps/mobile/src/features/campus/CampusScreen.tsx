@@ -1,3 +1,9 @@
+import {
+  StateBanner,
+  classifyFailure,
+  HttpFailure,
+  type Failure,
+} from '../../shared/errors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, useLocalSearchParams, type Href } from 'expo-router';
 import {
@@ -124,6 +130,8 @@ export function CampusScreen({
   const [places, setPlaces] = useState<readonly Place[]>([]);
   const [publicIncidents, setPublicIncidents] = useState<readonly PublicIncident[]>([]);
   const [publicNotices, setPublicNotices] = useState<readonly PublicNotice[]>([]);
+  const [fallback, setFallback] = useState<Failure | null>(null);
+  const [feedFailure, setFeedFailure] = useState<Failure | null>(null);
   const [catalogState, setCatalogState] = useState<'loading' | 'ready' | 'error'>(
     'loading',
   );
@@ -237,12 +245,17 @@ export function CampusScreen({
   useEffect(() => {
     let isCurrent = true;
     setCatalogState('loading');
+    setFallback(null);
+    setFeedFailure(null);
+    const report = (cause: unknown) => {
+      if (isCurrent) setFallback(classifyFailure(cause));
+    };
 
     void Promise.all([
-      repository.list(),
-      repository.categories?.() ?? defaultCategories,
-      repository.accessibility?.() ?? [],
-      repository.transit?.() ?? CAMPUS_TRANSIT,
+      repository.list(report),
+      repository.categories?.(report) ?? defaultCategories,
+      repository.accessibility?.(report) ?? [],
+      repository.transit?.(report) ?? CAMPUS_TRANSIT,
     ])
       .then(([catalog, publishedCategories, resources, publishedTransit]) => {
         if (!isCurrent) return;
@@ -274,7 +287,8 @@ export function CampusScreen({
 
         setCatalogState('ready');
       })
-      .catch(() => {
+      .catch((cause) => {
+        report(cause);
         if (isCurrent) setCatalogState('error');
       });
 
@@ -289,18 +303,21 @@ export function CampusScreen({
       .then((response) =>
         response.ok
           ? response.json()
-          : Promise.reject(new Error('Public feed unavailable')),
+          : Promise.reject(new HttpFailure(response.status)),
       )
       .then((result: { incidents: PublicIncident[] }) => {
         if (isCurrent) setPublicIncidents(result.incidents);
       })
-      .catch(() => {
-        if (isCurrent) setPublicIncidents([]);
+      .catch((cause) => {
+        if (isCurrent) {
+          setFeedFailure(classifyFailure(cause));
+          setPublicIncidents([]);
+        }
       });
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [loadAttempt]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -308,7 +325,7 @@ export function CampusScreen({
       .then((response) =>
         response.ok
           ? response.json()
-          : Promise.reject(new Error('Public notices feed unavailable')),
+          : Promise.reject(new HttpFailure(response.status)),
       )
       .then((result: { items?: PublicNotice[] } | PublicNotice[]) => {
         if (isCurrent) {
@@ -316,13 +333,16 @@ export function CampusScreen({
           setPublicNotices(items);
         }
       })
-      .catch(() => {
-        if (isCurrent) setPublicNotices([]);
+      .catch((cause) => {
+        if (isCurrent) {
+          setFeedFailure(classifyFailure(cause));
+          setPublicNotices([]);
+        }
       });
     return () => {
       isCurrent = false;
     };
-  }, []);
+  }, [loadAttempt]);
 
   useEffect(() => {
     if (repeatQueryParam && appliedQueryKey.current !== repeatQueryParam) {
@@ -626,9 +646,7 @@ export function CampusScreen({
         <Text accessibilityRole="header" style={styles.title}>
           {t('appName')}
         </Text>
-        <Text numberOfLines={1} style={styles.subtitle}>
-          {t('campusSubtitle')}
-        </Text>
+        <Text style={styles.subtitle}>{t('campusSubtitle')}</Text>
       </View>
       <View style={styles.headerActions}>
         <Link href="/account" asChild>
@@ -667,22 +685,15 @@ export function CampusScreen({
       <View style={styles.searchPlaceholder}>
         {catalogState === 'loading' ? (
           <>
-            <ActivityIndicator color={colors.googleBlue} size="small" />
+            <ActivityIndicator
+              accessibilityLabel={t('loadingPlaces')}
+              color={colors.googleBlue}
+              size="small"
+            />
             <Text style={styles.statusText}>{t('loadingPlaces')}</Text>
           </>
         ) : (
-          <View style={styles.catalogError}>
-            <Text accessibilityRole="alert" style={styles.errorText}>
-              {t('catalogError')}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={retryCatalog}
-              style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.retryText}>{t('retryCatalog')}</Text>
-            </Pressable>
-          </View>
+          <StateBanner state={fallback ?? 'unknown'} onRetry={retryCatalog} offline />
         )}
       </View>
     );
@@ -746,7 +757,12 @@ export function CampusScreen({
         <Text style={styles.sharePlaceButtonText}>{t('sharePlace')}</Text>
       </Pressable>
       {shareLinkBanner ? (
-        <Text selectable style={styles.placeCardMeta} testID="share-place-feedback">
+        <Text
+          accessibilityLiveRegion="polite"
+          selectable
+          style={styles.placeCardMeta}
+          testID="share-place-feedback"
+        >
           {shareLinkBanner}
         </Text>
       ) : null}
@@ -798,7 +814,12 @@ export function CampusScreen({
         <Text style={styles.sharePlaceButtonText}>{t('sharePlace')}</Text>
       </Pressable>
       {shareLinkBanner ? (
-        <Text selectable style={styles.placeCardMeta} testID="share-place-feedback">
+        <Text
+          accessibilityLiveRegion="polite"
+          selectable
+          style={styles.placeCardMeta}
+          testID="share-place-feedback"
+        >
           {shareLinkBanner}
         </Text>
       ) : null}
@@ -807,6 +828,16 @@ export function CampusScreen({
 
   const toolsStack = (
     <View style={styles.toolsStack}>
+      {catalogState === 'ready' && (fallback || feedFailure) ? (
+        <StateBanner
+          state={fallback ?? feedFailure ?? 'unknown'}
+          offline={!!fallback}
+          onRetry={retryCatalog}
+        />
+      ) : null}
+      {catalogState === 'ready' && places.length === 0 ? (
+        <StateBanner state="empty" />
+      ) : null}
       <RoutePlanner
         accessibility={accessibility}
         currentLocation={currentLocation}
@@ -1357,6 +1388,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
@@ -1368,16 +1400,17 @@ const styles = StyleSheet.create({
   },
   titleGroup: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 120,
   },
   headerActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 4,
-    flexShrink: 0,
+    flexShrink: 1,
   },
   headerAction: {
-    minHeight: 32,
+    minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 8,
     borderRadius: 999,
@@ -1497,6 +1530,8 @@ const styles = StyleSheet.create({
   },
   mapActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
   },

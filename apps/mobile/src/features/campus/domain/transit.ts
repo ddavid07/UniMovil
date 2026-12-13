@@ -710,40 +710,47 @@ function slicePatternRideSegments(
 
 const MAX_TRANSIT_WAIT_SECONDS = 60 * 60;
 const MAX_TRANSIT_TOTAL_SECONDS = 90 * 60;
+const MAX_STOP_WALK_STRAIGHT_LINE_METERS = 900;
+const PRIMARY_NEARBY_STOP_LIMIT = 14;
 
-function walkingStopCandidates(
+function stopsWithinWalkRadius(
   coordinate: PlaceCoordinates,
   dataset: TransitDataset,
-  direction: 'to-stop' | 'from-stop',
-): readonly WalkingStopCandidate[] {
-  const nearby = dataset.stops
-    .map((stop) => ({
-      stop,
-      distance: straightLineDistance(coordinate, stop.coordinates),
-    }))
-    .filter(({ distance }) => distance <= 900)
-    .sort((first, second) => first.distance - second.distance)
-    .slice(0, 14);
-
-  return nearby.flatMap(({ stop }) => {
-    const result =
-      direction === 'to-stop'
-        ? calculateWalkingRoute(coordinate, stop.coordinates, CAMPUS_ROUTING_NETWORK)
-        : calculateWalkingRoute(stop.coordinates, coordinate, CAMPUS_ROUTING_NETWORK);
-    if (result.status !== 'found') return [];
-    const route = result.route;
-    const snapDistance =
-      route.originSnapDistanceMeters + route.destinationSnapDistanceMeters;
-    const distanceMeters = route.distanceMeters + snapDistance;
-    return [
-      {
+): readonly { stop: TransitStop; straightLineSeconds: number }[] {
+  return dataset.stops
+    .map((stop) => {
+      const distance = straightLineDistance(coordinate, stop.coordinates);
+      return {
         stop,
-        route,
-        distanceMeters,
-        durationSeconds: distanceMeters / 1.2,
-      },
-    ];
-  });
+        distance,
+        straightLineSeconds: distance / 1.2,
+      };
+    })
+    .filter(({ distance }) => distance <= MAX_STOP_WALK_STRAIGHT_LINE_METERS)
+    .sort((first, second) => first.distance - second.distance)
+    .map(({ stop, straightLineSeconds }) => ({ stop, straightLineSeconds }));
+}
+
+function buildWalkingStopCandidate(
+  coordinate: PlaceCoordinates,
+  stop: TransitStop,
+  direction: 'to-stop' | 'from-stop',
+): WalkingStopCandidate | null {
+  const result =
+    direction === 'to-stop'
+      ? calculateWalkingRoute(coordinate, stop.coordinates, CAMPUS_ROUTING_NETWORK)
+      : calculateWalkingRoute(stop.coordinates, coordinate, CAMPUS_ROUTING_NETWORK);
+  if (result.status !== 'found') return null;
+  const route = result.route;
+  const snapDistance =
+    route.originSnapDistanceMeters + route.destinationSnapDistanceMeters;
+  const distanceMeters = route.distanceMeters + snapDistance;
+  return {
+    stop,
+    route,
+    distanceMeters,
+    durationSeconds: distanceMeters / 1.2,
+  };
 }
 
 interface TransitRouteCandidate {
@@ -751,23 +758,18 @@ interface TransitRouteCandidate {
   arrivalDeltaSeconds: number;
 }
 
-/** Finds the fastest scheduled one-line bus journey with walkable campus access legs. */
-export function calculateTransitRoute(
-  origin: PlaceCoordinates,
+function searchTransitCandidates(
+  originStops: ReadonlyMap<string, { stop: TransitStop; straightLineSeconds: number }>,
+  destinationStops: ReadonlyMap<
+    string,
+    { stop: TransitStop; straightLineSeconds: number }
+  >,
+  getOriginCandidate: (stop: TransitStop) => WalkingStopCandidate | null,
+  getDestinationCandidate: (stop: TransitStop) => WalkingStopCandidate | null,
   destination: PlaceCoordinates,
-  now: Date = new Date(),
-  dataset: TransitDataset = CAMPUS_TRANSIT,
+  now: Date,
+  dataset: TransitDataset,
 ): TransitRoute | null {
-  const origins = walkingStopCandidates(origin, dataset, 'to-stop');
-  const destinations = walkingStopCandidates(destination, dataset, 'from-stop');
-  if (origins.length === 0 || destinations.length === 0) return null;
-
-  const originById = new Map(
-    origins.map((candidate) => [candidate.stop.id, candidate]),
-  );
-  const destinationById = new Map(
-    destinations.map((candidate) => [candidate.stop.id, candidate]),
-  );
   const today = dateKeyInTimeZone(now, dataset.source.timeZone);
   const nowSeconds = currentSecondsInTimeZone(now, dataset.source.timeZone);
   const candidates: TransitRouteCandidate[] = [];
@@ -776,27 +778,36 @@ export function calculateTransitRoute(
     const serviceDate = shiftDateKey(today, serviceDateOffset);
     for (const line of dataset.lines) {
       for (const pattern of line.patterns) {
-        const destinationIndicesByStop = new Map<string, number[]>();
-        pattern.stopIds.forEach((stopId, index) => {
-          if (!destinationById.has(stopId)) return;
-          const indices = destinationIndicesByStop.get(stopId) ?? [];
-          indices.push(index);
-          destinationIndicesByStop.set(stopId, indices);
-        });
+        const hasDestinationStop = pattern.stopIds.some((stopId) =>
+          destinationStops.has(stopId),
+        );
+        if (!hasDestinationStop) continue;
 
         for (const [originIndex, originStopId] of pattern.stopIds.entries()) {
-          const originCandidate = originById.get(originStopId);
-          if (!originCandidate) continue;
+          const originEntry = originStops.get(originStopId);
+          if (!originEntry) continue;
+          const originStop = originEntry.stop;
+
           for (
             let destinationIndex = originIndex + 1;
             destinationIndex < pattern.stopIds.length;
             destinationIndex += 1
           ) {
-            const destinationStop = pattern.stopIds[destinationIndex];
-            if (!destinationStop || !destinationIndicesByStop.has(destinationStop))
+            const destinationStopId = pattern.stopIds[destinationIndex];
+            if (!destinationStopId) continue;
+            const destinationEntry = destinationStops.get(destinationStopId);
+            if (!destinationEntry) continue;
+            const destinationStop = destinationEntry.stop;
+            // Skip backwards or net-detour rides where alighting is not closer to destination than boarding.
+            if (
+              straightLineDistance(destinationStop.coordinates, destination) >=
+              straightLineDistance(originStop.coordinates, destination)
+            ) {
               continue;
-            const destinationCandidate = destinationById.get(destinationStop);
-            if (!destinationCandidate) continue;
+            }
+
+            let originCandidate: WalkingStopCandidate | null | undefined;
+            let destinationCandidate: WalkingStopCandidate | null | undefined;
 
             for (const trip of pattern.trips) {
               if (!isServiceActiveOnDate(dataset, trip.serviceId, serviceDate))
@@ -807,10 +818,28 @@ export function calculateTransitRoute(
                 continue;
               const departureDeltaSeconds =
                 departureSeconds + serviceDateOffset * 86_400 - nowSeconds;
-              const boardingBufferSeconds = originCandidate.durationSeconds;
-              if (departureDeltaSeconds < boardingBufferSeconds) continue;
+              if (departureDeltaSeconds < originEntry.straightLineSeconds) continue;
               const arrivalDeltaSeconds =
                 arrivalSeconds + serviceDateOffset * 86_400 - nowSeconds;
+              if (
+                arrivalDeltaSeconds + destinationEntry.straightLineSeconds <= 0 ||
+                arrivalDeltaSeconds + destinationEntry.straightLineSeconds >
+                  MAX_TRANSIT_TOTAL_SECONDS
+              ) {
+                continue;
+              }
+
+              if (originCandidate === undefined) {
+                originCandidate = getOriginCandidate(originStop);
+              }
+              if (!originCandidate) break;
+              if (destinationCandidate === undefined) {
+                destinationCandidate = getDestinationCandidate(destinationStop);
+              }
+              if (!destinationCandidate) break;
+
+              const boardingBufferSeconds = originCandidate.durationSeconds;
+              if (departureDeltaSeconds < boardingBufferSeconds) continue;
               const totalSeconds =
                 arrivalDeltaSeconds + destinationCandidate.durationSeconds;
               const waitSeconds = departureDeltaSeconds - boardingBufferSeconds;
@@ -835,6 +864,8 @@ export function calculateTransitRoute(
                       originCandidate.stop.coordinates,
                       destinationCandidate.stop.coordinates,
                     );
+              const totalWalkingDistanceMeters =
+                originCandidate.distanceMeters + destinationCandidate.distanceMeters;
               const rideSeconds = arrivalSeconds - departureSeconds;
               candidates.push({
                 route: {
@@ -853,9 +884,7 @@ export function calculateTransitRoute(
                   ),
                   walkingToStopDistanceMeters: originCandidate.distanceMeters,
                   walkingFromStopDistanceMeters: destinationCandidate.distanceMeters,
-                  walkingDistanceMeters:
-                    originCandidate.distanceMeters +
-                    destinationCandidate.distanceMeters,
+                  walkingDistanceMeters: totalWalkingDistanceMeters,
                   transitDistanceMeters,
                   totalDistanceMeters:
                     originCandidate.distanceMeters +
@@ -888,7 +917,72 @@ export function calculateTransitRoute(
   candidates.sort(
     (first, second) => first.arrivalDeltaSeconds - second.arrivalDeltaSeconds,
   );
-  const best = candidates[0];
-  if (!best) return null;
-  return best.route;
+  return candidates[0]?.route ?? null;
+}
+
+/** Finds the fastest scheduled one-line bus journey with walkable campus access legs. */
+export function calculateTransitRoute(
+  origin: PlaceCoordinates,
+  destination: PlaceCoordinates,
+  now: Date = new Date(),
+  dataset: TransitDataset = CAMPUS_TRANSIT,
+): TransitRoute | null {
+  const allOriginStops = stopsWithinWalkRadius(origin, dataset);
+  const allDestinationStops = stopsWithinWalkRadius(destination, dataset);
+  if (allOriginStops.length === 0 || allDestinationStops.length === 0) return null;
+
+  const originWalkCache = new Map<string, WalkingStopCandidate | null>();
+  const destinationWalkCache = new Map<string, WalkingStopCandidate | null>();
+  const getOriginCandidate = (stop: TransitStop): WalkingStopCandidate | null => {
+    if (!originWalkCache.has(stop.id)) {
+      originWalkCache.set(stop.id, buildWalkingStopCandidate(origin, stop, 'to-stop'));
+    }
+    return originWalkCache.get(stop.id) ?? null;
+  };
+  const getDestinationCandidate = (stop: TransitStop): WalkingStopCandidate | null => {
+    if (!destinationWalkCache.has(stop.id)) {
+      destinationWalkCache.set(
+        stop.id,
+        buildWalkingStopCandidate(destination, stop, 'from-stop'),
+      );
+    }
+    return destinationWalkCache.get(stop.id) ?? null;
+  };
+
+  // Prefer the closest stops first so extra walking only happens when no closer option exists.
+  const primaryRoute = searchTransitCandidates(
+    new Map(
+      allOriginStops
+        .slice(0, PRIMARY_NEARBY_STOP_LIMIT)
+        .map((entry) => [entry.stop.id, entry]),
+    ),
+    new Map(
+      allDestinationStops
+        .slice(0, PRIMARY_NEARBY_STOP_LIMIT)
+        .map((entry) => [entry.stop.id, entry]),
+    ),
+    getOriginCandidate,
+    getDestinationCandidate,
+    destination,
+    now,
+    dataset,
+  );
+  if (primaryRoute) return primaryRoute;
+
+  if (
+    allOriginStops.length <= PRIMARY_NEARBY_STOP_LIMIT &&
+    allDestinationStops.length <= PRIMARY_NEARBY_STOP_LIMIT
+  ) {
+    return null;
+  }
+
+  return searchTransitCandidates(
+    new Map(allOriginStops.map((entry) => [entry.stop.id, entry])),
+    new Map(allDestinationStops.map((entry) => [entry.stop.id, entry])),
+    getOriginCandidate,
+    getDestinationCandidate,
+    destination,
+    now,
+    dataset,
+  );
 }

@@ -176,9 +176,9 @@ describe('notices-client domain', () => {
         status: 500,
       } as unknown as Response);
 
-      await expect(fetchPublicNotices('http://localhost:3000')).rejects.toThrow(
-        'HTTP 500',
-      );
+      await expect(fetchPublicNotices('http://localhost:3000')).rejects.toMatchObject({
+        status: 500,
+      });
     });
   });
 });

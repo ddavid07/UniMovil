@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useState } from 'react';
 import type {
   AccountRole,
@@ -43,11 +44,7 @@ export function TransitManagementView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo cargar el estado de transporte e importaciones GTFS.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setLoading(false);
     }

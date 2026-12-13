@@ -160,11 +160,7 @@ describe('TransitPanel', () => {
     );
 
     await fireEvent.press(view.getByText('Autobuses y paradas'));
-    expect(
-      view.getByText(
-        'Horario GTFS desactualizado · periodo de servicio vencido (2026-11-01 a 2026-11-30).',
-      ),
-    ).toBeTruthy();
+    expect(view.getByText('2026-11-01 a 2026-11-30')).toBeTruthy();
     expect(
       view.getByText(
         'Periodo de servicio declarado: 2026-11-01 a 2026-11-30 · Estado: Desactualizado',
@@ -205,7 +201,7 @@ describe('TransitPanel', () => {
       />,
     );
 
-    expect(view.getByText('Vigencia del horario GTFS no declarada.')).toBeTruthy();
+    expect(view.getByText('Vigencia desconocida')).toBeTruthy();
     expect(
       view.getByText('No hay líneas de autobús activas en el conjunto publicado.'),
     ).toBeTruthy();

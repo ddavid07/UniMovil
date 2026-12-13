@@ -1,3 +1,4 @@
+import { StateBanner } from '../../../shared/errors';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Linking,
@@ -113,33 +114,18 @@ export function TransitPanel({
             Horarios programados y recorridos del campus
           </Text>
         </View>
-        <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
+        <Text accessibilityElementsHidden style={styles.expandIcon}>
+          {expanded ? '−' : '+'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.content}>
-          {validityState === 'outdated' && (
-            <View accessibilityRole="alert" style={styles.validityAlert}>
-              <Text style={styles.validityAlertTitle}>
-                Horario GTFS desactualizado · periodo de servicio vencido (
-                {servicePeriodLabel}).
-              </Text>
-              <Text style={styles.validityAlertBody}>
-                Se conserva el último conjunto válido publicado, pero su calendario no
-                equivale a una comprobación vigente.
-              </Text>
-            </View>
-          )}
-          {validityState === 'unknown' && (
-            <View accessibilityRole="alert" style={styles.validityNotice}>
-              <Text style={styles.validityNoticeTitle}>
-                Vigencia del horario GTFS no declarada.
-              </Text>
-              <Text style={styles.validityNoticeBody}>
-                El conjunto actual no declara un intervalo de servicio evaluable; no se
-                presenta como horario vigente.
-              </Text>
-            </View>
-          )}
+          {validityState !== 'valid' ? (
+            <StateBanner
+              state={validityState === 'outdated' ? 'expired' : 'undated'}
+              message={servicePeriodLabel}
+            />
+          ) : null}
           <TextInput
             accessibilityLabel="Buscar línea de autobús"
             autoCorrect={false}
@@ -149,14 +135,15 @@ export function TransitPanel({
             style={styles.input}
             value={query}
           />
-          {dataset.lines.length === 0 ? (
-            <Text style={styles.notice}>
-              No hay líneas de autobús activas en el conjunto publicado.
-            </Text>
-          ) : lines.length === 0 ? (
-            <Text style={styles.notice}>
-              Ninguna línea activa coincide con la búsqueda.
-            </Text>
+          {lines.length === 0 ? (
+            <StateBanner
+              state="empty"
+              message={
+                dataset.lines.length === 0
+                  ? 'No hay líneas de autobús activas en el conjunto publicado.'
+                  : 'Ninguna línea activa coincide con la búsqueda.'
+              }
+            />
           ) : (
             <ScrollView
               horizontal
@@ -188,7 +175,7 @@ export function TransitPanel({
                     >
                       {line.reference}
                     </Text>
-                    <Text numberOfLines={1} style={styles.lineDirection}>
+                    <Text numberOfLines={2} style={styles.lineDirection}>
                       {direction}
                     </Text>
                   </Pressable>
@@ -241,6 +228,7 @@ export function TransitPanel({
               <ScrollView style={styles.stops}>
                 {orderedStops.map((stop, index) => (
                   <Pressable
+                    accessibilityLabel={`Parada ${index + 1}: ${stop.name}`}
                     accessibilityRole="button"
                     accessibilityState={{ selected: stop.id === selectedStopId }}
                     key={`${index}-${stop.id}`}

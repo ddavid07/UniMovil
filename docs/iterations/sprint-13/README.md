@@ -1,6 +1,6 @@
 # Sprint 13 — resiliencia, accesibilidad web y móvil y preparación de versión
 
-- **Estado:** Refinamiento de Product Owner completado el 12/12/2026 para HU-094, HU-095, HU-096 y HU-098 (`#112`). Propuesta técnica preliminar documentada en [ADR-0024](../../adr/0024-resilience-offline-accessibility-and-release-readiness.md) (rama `docs/sprint-13-plan-and-adr`); la selección de elementos, la capacidad y la ejecución de Developers quedan pendientes y Sprint 13 no está cerrado.
+- **Estado:** Refinamiento de Product Owner completado el 12/12/2026 para HU-094, HU-095, HU-096 y HU-098 (`#112`). Primer corte técnico (`HU-094`: contrato de errores, filtro HTTP sin trazas, `StateBanner`, conservación de borradores y reintentos idempotentes) integrado en `main` (`#115`); segundo corte técnico (`HU-095`, `T4`–`T5`: contraste AA en tokens compartidos, etiquetas/roles/anuncios dinámicos, alternativas textuales al mapa, `scope="col"`/`skip-link` en `apps/admin`, tooltips bajo puntero en `LeafletCampusMap.web.tsx`, respaldo de paradas hasta `900 m` sin trayectos invertidos en `transit.ts`, depuración de giros en `routing.ts`, regresión Jest/Admin y reflow web `320 px` + teclado en `scripts/test-web.mjs`) en rama `feat/sprint-13-accessibility-hu095`. Quedan pendientes la validación CI web/e2e/nativa, `HU-096`/`HU-098` (`T6`), el recorrido manual de accesibilidad con lectores de pantalla y el cierre (`T7`–`T10`).
 
 ## Sprint Goal y valor
 

@@ -32,7 +32,7 @@ interface IncidentQueueViewProps {
   selectedIncidentId: string | null;
   total: number;
   loading: boolean;
-  error: string;
+  error: import('../api/admin-client').AdminApiError | null;
   onFiltersChange: (next: QueueFiltersState) => void;
   onSelectIncident: (incidentId: string) => void;
   onRetry: () => void;
@@ -174,10 +174,12 @@ export function IncidentQueueView({
 
       {error ? (
         <div role="alert" className="alert-error">
-          <p style={{ margin: '0 0 0.5rem' }}>{error}</p>
-          <button type="button" className="button button-secondary" onClick={onRetry}>
-            Reintentar carga
-          </button>
+          <p style={{ margin: '0 0 0.5rem' }}>{error.message}</p>
+          {error.retryable ? (
+            <button type="button" className="button button-secondary" onClick={onRetry}>
+              Reintentar carga
+            </button>
+          ) : null}
         </div>
       ) : null}
 

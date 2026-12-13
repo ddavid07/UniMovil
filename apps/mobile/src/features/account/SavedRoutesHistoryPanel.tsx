@@ -1,3 +1,9 @@
+import {
+  StateBanner,
+  classifyFailure,
+  type Failure,
+  confirmDiscard,
+} from '../../shared/errors';
 import { useState } from 'react';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -18,7 +24,10 @@ export function SavedRoutesHistoryPanel({
   onError,
   onNotice,
 }: SavedRoutesHistoryPanelProps) {
+  const [failure, setFailure] = useState<Failure | null>(null);
   const {
+    syncError,
+    syncing,
     savedRoutes,
     recentHistory,
     t,
@@ -65,6 +74,7 @@ export function SavedRoutesHistoryPanel({
       return;
     }
     onError('');
+    setFailure(null);
     try {
       await updateSavedRoute(route.id, {
         label: clean,
@@ -74,18 +84,21 @@ export function SavedRoutesHistoryPanel({
       setEditingLabel('');
       onNotice(t('savedRouteUpdated'));
     } catch (cause) {
-      onError(cause instanceof Error ? cause.message : t('savedRouteRenameFailed'));
+      setFailure(classifyFailure(cause));
     }
   }
 
   return (
     <>
       <View style={styles.card}>
+        {failure ? <StateBanner state={failure} /> : null}
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('savedRoutesTitle')}
         </Text>
         {savedRoutes.length === 0 ? (
-          <Text style={styles.copy}>{t('savedRoutesEmpty')}</Text>
+          syncError || syncing ? null : (
+            <StateBanner state="empty" message={t('savedRoutesEmpty')} />
+          )
         ) : (
           <View
             role="list"
@@ -125,8 +138,13 @@ export function SavedRoutesHistoryPanel({
                         accessibilityLabel={`${t('cancelAction')} · ${route.label}`}
                         accessibilityRole="button"
                         onPress={() => {
-                          setEditingRouteId(null);
-                          setEditingLabel('');
+                          const discard = () => {
+                            setEditingRouteId(null);
+                            setEditingLabel('');
+                            setFailure(null);
+                          };
+                          if (editingLabel !== route.label) confirmDiscard(t, discard);
+                          else discard();
                         }}
                         style={styles.neutralButton}
                       >
@@ -152,8 +170,19 @@ export function SavedRoutesHistoryPanel({
                       accessibilityLabel={`${t('renameAction')} · ${route.label}`}
                       accessibilityRole="button"
                       onPress={() => {
-                        setEditingRouteId(route.id);
-                        setEditingLabel(route.label);
+                        const edit = () => {
+                          setEditingRouteId(route.id);
+                          setEditingLabel(route.label);
+                          setFailure(null);
+                        };
+                        if (
+                          editingRouteId &&
+                          editingLabel !==
+                            savedRoutes.find((item) => item.id === editingRouteId)
+                              ?.label
+                        )
+                          confirmDiscard(t, edit);
+                        else edit();
                       }}
                       style={styles.neutralButton}
                     >
@@ -164,11 +193,7 @@ export function SavedRoutesHistoryPanel({
                       accessibilityRole="button"
                       onPress={() =>
                         void deleteSavedRoute(route.id).catch((cause: unknown) =>
-                          onError(
-                            cause instanceof Error
-                              ? cause.message
-                              : t('savedRouteDeleteFailed'),
-                          ),
+                          setFailure(classifyFailure(cause)),
                         )
                       }
                       style={styles.dangerButton}
@@ -195,11 +220,7 @@ export function SavedRoutesHistoryPanel({
               onPress={() =>
                 void clearHistory()
                   .then(() => onNotice(t('historyClearedNotice')))
-                  .catch((cause: unknown) =>
-                    onError(
-                      cause instanceof Error ? cause.message : t('historyClearFailed'),
-                    ),
-                  )
+                  .catch((cause: unknown) => setFailure(classifyFailure(cause)))
               }
               style={styles.dangerButton}
             >
@@ -208,7 +229,9 @@ export function SavedRoutesHistoryPanel({
           ) : null}
         </View>
         {recentHistory.length === 0 ? (
-          <Text style={styles.copy}>{t('recentHistoryEmpty')}</Text>
+          syncError || syncing ? null : (
+            <StateBanner state="empty" message={t('recentHistoryEmpty')} />
+          )
         ) : (
           <View
             role="list"
@@ -242,11 +265,7 @@ export function SavedRoutesHistoryPanel({
                       accessibilityRole="button"
                       onPress={() =>
                         void deleteHistoryEntry(entry.id).catch((cause: unknown) =>
-                          onError(
-                            cause instanceof Error
-                              ? cause.message
-                              : t('historyEntryDeleteFailed'),
-                          ),
+                          setFailure(classifyFailure(cause)),
                         )
                       }
                       style={styles.neutralButton}

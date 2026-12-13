@@ -250,12 +250,20 @@ describe('adminApiClient notices methods', () => {
     assert.ok(calls[0]?.url.includes('effectiveState=active'));
   });
 
-  it('throws AdminApiError with server message on 409 conflict', async () => {
+  it('throws AdminApiError with safe guidance on 409 conflict', async () => {
     const conflictFetch = (async () =>
-      new Response(JSON.stringify({ message: 'Conflicto de revisión en el aviso.' }), {
-        status: 409,
-        headers: { 'Content-Type': 'application/json' },
-      })) as unknown as typeof fetch;
+      new Response(
+        JSON.stringify({
+          code: 'CONFLICT_REVISION',
+          category: 'conflict',
+          retryable: false,
+          message: 'private SQL',
+        }),
+        {
+          status: 409,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      )) as unknown as typeof fetch;
 
     await assert.rejects(
       adminApiClient.withdrawNotice(
@@ -266,7 +274,8 @@ describe('adminApiClient notices methods', () => {
       (error: unknown) =>
         error instanceof AdminApiError &&
         error.status === 409 &&
-        error.message === 'Conflicto de revisión en el aviso.',
+        error.code === 'CONFLICT_REVISION' &&
+        error.message.includes('versión actual'),
     );
   });
 });
