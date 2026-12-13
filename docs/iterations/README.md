@@ -27,7 +27,7 @@ Los Sprints 1–12 están cerrados. El Sprint 12 se aceptó el 12/12/2026 tras p
 
 ## Sprint 13 — estado actual
 
-El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). Los dos primeros cortes (`HU-094` en `#115` y `HU-095` + mejoras de mapa/rutas en `#116`) están integrados en `main`. El tercer corte técnico (`ADR-0024`: builds reproducibles `build:verify`, matriz web Firefox/WebKit en `ci.yml` y workflow nativo Android/simulador iOS `native-builds.yml`) queda preparado en `build/sprint-13-reproducible-builds-and-workflows`. Siguen pendientes `HU-096`/`HU-098` (`T6`), las comprobaciones remotas de `native-builds.yml`/`web-browser-matrix`, el recorrido manual con lectores de pantalla y el cierre (`T7`–`T10`).
+El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). Los dos primeros cortes (`HU-094` en `#115` y `HU-095` + mejoras de mapa/rutas en `#116`) están integrados en `main`. La [PR #117](https://github.com/ddavid07/UniMovil/pull/117) integró los builds reproducibles y la matriz web. La [evidencia de CI](sprint-13/build-evidence.md) recoge los resultados de navegador, Android e iOS. Siguen pendientes HU-096, HU-098, la validación manual y el cierre del Sprint.
 
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
 
