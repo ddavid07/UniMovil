@@ -872,7 +872,7 @@ export class NoticesService {
           entityId: noticeId,
           incidentRevision: error.noticeRevision,
         });
-        throw error.httpError;
+        throw Object.assign(error.httpError, { businessCode: error.reasonCode });
       }
       throw error;
     }

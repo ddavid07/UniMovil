@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
 import { resolve } from 'node:path';
+import { HttpExceptionFilter } from './common/http-exception.filter';
 import { AppModule } from './app.module';
 
 dotenv.config({ path: resolve(process.cwd(), '.env.local') });
@@ -17,6 +18,7 @@ const allowedOrigins = new Set(
     .filter(Boolean),
 );
 
+app.useGlobalFilters(new HttpExceptionFilter());
 app.setGlobalPrefix('api');
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.enableCors({
