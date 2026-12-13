@@ -1,0 +1,23 @@
+# Historias de usuario: coherencia visual y experiencia de usuario
+
+## HU-100 — Utilizar una interfaz visualmente coherente y clara
+
+- **Prioridad:** Por acordar (propuesta)
+- **Estado:** Propuesta pendiente de validación, refinamiento y priorización del Product Owner (candidata para Sprint 14 tras el cierre del Sprint 13).
+- **Historia:** Como persona usuaria de UniMovil (pública, registrada o gestora), quiero interactuar con una interfaz visualmente coherente, limpia y legible en el cliente móvil, el cliente web y el panel administrativo, para orientarme y completar mis tareas con menor carga visual manteniendo la identidad universitaria.
+- **Criterios de aceptación:**
+  - **HU-100.1** Cliente móvil/web y panel administrativo comparten paleta AA, escala tipográfica (`>= 12 px`), espaciado, radios y elevaciones coherentes, reservando el granate institucional para identidad y acentos y el rojo de peligro para errores o acciones destructivas reales.
+  - **HU-100.2** La vista cartográfica principal presenta el mapa como protagonista con perímetro discreto, paridad visual de rutas y marcadores entre web y nativo, acceso rápido para iniciar ruta desde la ficha del lugar seleccionado y atribución OpenStreetMap siempre visible conforme a `ADR-0007`.
+  - **HU-100.3** Los banners de estado (carga, error, vacío, caducidad y falta de conexión) ofrecen diferenciación visual semántica y acción clara de recuperación sin alterar los contratos de error existentes.
+  - **HU-100.4** Las pantallas secundarias públicas (Cuenta, Preferencias, Incidencias y Avisos) comparten cabecera de navegación, contenedor centrado adaptable y controles homogéneos sin truncar textos ni perder funcionalidad.
+  - **HU-100.5** El panel administrativo ofrece navegación adaptable y estados seleccionados claramente legibles con contraste adecuado en controles, manteniendo las restricciones de rol y la operabilidad por teclado.
+- **Reglas y dependencias:** No sustituye los criterios obligatorios de accesibilidad WCAG 2.2 AA de `HU-095`, que se validan de forma independiente; respeta [ADR-0007](../../adr/0007-development-basemap-provider.md) (teselas OSM sin caché offline) y [ADR-0011](../../adr/0011-public-web-client-and-map-renderer.md); no modifica lógica de negocio ni contratos del API; su incorporación al backlog activo depende de la decisión del Product Owner.
+
+**Análisis INVEST:**
+
+- **I · Independiente.** Puede planificarse y validarse sobre la capa de presentación tras completar o estabilizar el alcance funcional de Sprint 13, sin bloquear historias funcionales previas ni depender de cambios de servidor.
+- **N · Negociable.** La densidad visual, la jerarquía exacta de cada pantalla y el orden de los cortes por superficie pueden ajustarse con el Product Owner y el equipo durante el refinamiento.
+- **V · Valiosa.** Mejora la legibilidad, reduce la fatiga visual en tareas cotidianas (buscar lugares, planificar rutas, revisar avisos o moderar incidencias) y unifica la identidad del producto en todas sus pantallas.
+- **E · Estimable.** Los archivos afectados, la [guía de tokens de diseño y criterios visuales AA](../../development/ui-design-tokens.md) y el reparto en cuatro PRs pequeñas por superficie acotan con precisión el esfuerzo técnico.
+- **S · Pequeña.** Se limita a tokens, primitivos ligeros y pulido de interfaz sin reestructurar navegación ni dominio, por lo que es abordable dentro de un único Sprint ligero o dividida por superficies si el PO lo prefiere.
+- **T · Comprobable.** Se verifica mediante comprobaciones de contraste AA, `test:ci`, `admin:test`, `export:web` y `test:web` (incluidos reflow a `320 px`, ampliación al `200 %`, recorrido por teclado y conservación de `testID` y roles accesibles).
