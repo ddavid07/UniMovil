@@ -1,3 +1,8 @@
+import {
+  apiErrorResponseSchema,
+  normalizeApiError,
+  type ApiErrorResponse,
+} from '@unimovil/contracts';
 import type {
   AccountRole,
   AccountStatus,
@@ -57,15 +62,38 @@ export interface SessionUser {
   accountStatus?: AccountStatus;
 }
 
+const businessMessages: Record<string, string> = {
+  CATEGORY_IN_USE: 'Categoría en uso. Reasigna sus lugares antes de desactivarla.',
+  LAST_ADMIN_PROTECTED:
+    'No puedes desactivar al último administrador activo. Asigna otro administrador primero.',
+  CONFLICT_REVISION:
+    'El registro ha cambiado. Consulta la versión actual y revisa tus cambios.',
+  GTFS_IMMUTABLE_SOURCE:
+    'Los datos de EMT GTFS proceden de una importación. Revisa la fuente.',
+};
 export class AdminApiError extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
+  readonly category: ApiErrorResponse['category'];
+  readonly code: string;
+  readonly retryable: boolean;
+  constructor(
+    readonly status: number,
+    payload: unknown,
+    readOnly: boolean,
+  ) {
+    const parsed = apiErrorResponseSchema.safeParse(payload);
+    const safe = normalizeApiError(status, payload);
+    super(businessMessages[safe.code] ?? safe.message);
+    this.category = safe.category;
+    this.code = safe.code;
+    this.retryable =
+      readOnly && safe.retryable && (!parsed.success || parsed.data.retryable);
   }
 }
-
+export function adminFailure(cause: unknown): AdminApiError {
+  return cause instanceof AdminApiError
+    ? cause
+    : new AdminApiError(200, undefined, false);
+}
 export function resolveApiBaseUrl(configured?: string): string {
   const value = configured?.trim();
   return value ? value.replace(/\/+$/, '') : '/api';
@@ -73,24 +101,20 @@ export function resolveApiBaseUrl(configured?: string): string {
 
 const API_BASE_URL = resolveApiBaseUrl(import.meta.env?.VITE_API_URL);
 
-async function parseErrorMessage(response: Response): Promise<string> {
+async function sendRequest(fetchImpl: typeof fetch, url: string, init: RequestInit) {
+  const readOnly = !init.method || init.method === 'GET';
+  let response: Response;
   try {
-    const payload = (await response.json()) as { message?: string | string[] };
-    if (Array.isArray(payload.message) && payload.message.length > 0) {
-      return payload.message.join(' ');
-    }
-    if (typeof payload.message === 'string' && payload.message.trim()) {
-      return payload.message;
-    }
+    response = await fetchImpl(url, init);
   } catch {
-    // Ignore malformed JSON bodies and fall back to status-based Spanish messages.
+    if (init.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
+    throw new AdminApiError(0, undefined, readOnly);
   }
-  if (response.status === 401) return 'Tu sesión ha caducado. Inicia sesión de nuevo.';
-  if (response.status === 403)
-    return 'No tienes permisos suficientes para esta operación.';
-  if (response.status === 409)
-    return 'La incidencia se actualizó mientras la consultabas. Recarga el detalle.';
-  return 'No se pudo completar la operación con el servidor.';
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => null);
+    throw new AdminApiError(response.status, payload, readOnly);
+  }
+  return response;
 }
 
 async function apiJson<T>(
@@ -99,7 +123,7 @@ async function apiJson<T>(
   fetchImpl: typeof fetch = fetch,
 ): Promise<T> {
   const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData;
-  const response = await fetchImpl(`${API_BASE_URL}${path}`, {
+  const response = await sendRequest(fetchImpl, `${API_BASE_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
@@ -107,11 +131,12 @@ async function apiJson<T>(
       ...init.headers,
     },
   });
-  if (!response.ok) {
-    throw new AdminApiError(response.status, await parseErrorMessage(response));
-  }
   if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new AdminApiError(502, undefined, !init.method || init.method === 'GET');
+  }
 }
 
 function buildSearchParams(
@@ -227,14 +252,16 @@ export const adminApiClient = {
     attachmentId: string,
     fetchImpl: typeof fetch = fetch,
   ): Promise<Blob> {
-    const response = await fetchImpl(
+    const response = await sendRequest(
+      fetchImpl,
       `${API_BASE_URL}/admin/incidents/${encodeURIComponent(incidentId)}/attachments/${encodeURIComponent(attachmentId)}`,
       { credentials: 'include' },
     );
-    if (!response.ok) {
-      throw new AdminApiError(response.status, await parseErrorMessage(response));
+    try {
+      return await response.blob();
+    } catch {
+      throw new AdminApiError(502, undefined, true);
     }
-    return response.blob();
   },
 
   listAuditEvents(query: Partial<AuditQueryInput>, fetchImpl?: typeof fetch) {

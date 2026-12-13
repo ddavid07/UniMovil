@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useState, type FormEvent } from 'react';
 import { adminApiClient, type SessionUser } from '../api/admin-client';
 
@@ -19,7 +20,7 @@ export function SignInView({ onSignedIn }: SignInViewProps) {
       const response = await adminApiClient.signIn(email.trim(), password);
       onSignedIn(response.user);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'No se pudo iniciar sesión.');
+      setError(adminFailure(cause).message);
     } finally {
       setBusy(false);
     }

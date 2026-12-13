@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useRef, useState, type FormEvent } from 'react';
 import type {
   AccountRole,
@@ -127,11 +128,7 @@ export function GtfsImportPanel({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo registrar la comprobación de la fuente.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -172,11 +169,7 @@ export function GtfsImportPanel({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo validar el archivo ZIP GTFS.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -201,11 +194,7 @@ export function GtfsImportPanel({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo aplicar el snapshot GTFS; los datos anteriores se conservan.',
-      );
+      setError(adminFailure(cause).message);
       await onRefresh();
     } finally {
       setBusyAction('');
@@ -257,6 +246,11 @@ export function GtfsImportPanel({
             <div className="badge-row" style={{ marginTop: '0.75rem' }}>
               <span className={validityBadgeClass(health.validityState)}>
                 {GTFS_VALIDITY_LABELS[health.validityState]}
+                {health.validityState === 'outdated'
+                  ? ' · Vigencia vencida. Comprueba el calendario de servicio.'
+                  : health.validityState === 'unknown'
+                    ? ' · Vigencia no declarada. Confirma el periodo en la fuente.'
+                    : null}
               </span>
               <span className="badge">{health.license}</span>
               <span className="badge">
@@ -490,7 +484,7 @@ export function GtfsImportPanel({
               <h4 style={{ margin: '0 0 0.5rem' }}>
                 Historial de intentos e importaciones recientes
               </h4>
-              {imports.length === 0 ? (
+              {(loading || error) && !imports.length ? null : imports.length === 0 ? (
                 <p className="muted-text">
                   No hay ejecuciones de importación registradas todavía.
                 </p>

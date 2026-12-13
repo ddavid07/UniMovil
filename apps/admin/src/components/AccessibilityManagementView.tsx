@@ -1,3 +1,5 @@
+import { useDraftGuard } from './useDraftGuard';
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   accessibilityCertaintyStatuses,
@@ -49,12 +51,15 @@ export function AccessibilityManagementView({
   const [places, setPlaces] = useState<readonly AdminCatalogPlace[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [listError, setListError] = useState('');
+  const [listError, setListError] = useState<ReturnType<typeof adminFailure> | null>(
+    null,
+  );
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedResource, setSelectedResource] =
     useState<AdminAccessibilityResource | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const newGuard = useDraftGuard();
   const [creatingNew, setCreatingNew] = useState(false);
   const [draft, setDraft] = useState<AccessibilityFormDraft>(() =>
     createEmptyAccessibilityDraft(),
@@ -74,7 +79,7 @@ export function AccessibilityManagementView({
 
   const loadResources = useCallback(async () => {
     setLoading(true);
-    setListError('');
+    setListError(null);
     try {
       const response = await adminApiClient.listAccessibilityResources({
         status: statusFilter || undefined,
@@ -88,11 +93,7 @@ export function AccessibilityManagementView({
       setTotal(response.total);
     } catch (cause) {
       handleUnauthorized(cause);
-      setListError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudieron cargar los recursos de accesibilidad.',
-      );
+      setListError(adminFailure(cause));
       setResources([]);
     } finally {
       setLoading(false);
@@ -145,11 +146,7 @@ export function AccessibilityManagementView({
           return;
         }
         handleUnauthorized(cause);
-        setActionError(
-          cause instanceof Error
-            ? cause.message
-            : 'No se pudo cargar el detalle del recurso.',
-        );
+        setActionError(adminFailure(cause).message);
       })
       .finally(() => {
         if (!cancelled) setLoadingDetail(false);
@@ -170,6 +167,7 @@ export function AccessibilityManagementView({
   const isReadOnly = !creatingNew && selectedResource?.status === 'deactivated';
 
   function startCreate() {
+    if (!newGuard.replace()) return;
     setCreatingNew(true);
     setSelectedId(null);
     setSelectedResource(null);
@@ -180,6 +178,7 @@ export function AccessibilityManagementView({
 
   async function handleSave(event: FormEvent) {
     event.preventDefault();
+    if (creatingNew && !newGuard.canCreate()) return;
     if (!canMutate) return;
     setActionError('');
     const validationError = validateAccessibilityDraft(draft, creatingNew);
@@ -197,6 +196,7 @@ export function AccessibilityManagementView({
         setCreatingNew(false);
         setSelectedId(response.resource.id);
         setSelectedResource(response.resource);
+        newGuard.clear();
         setDraft(accessibilityToFormDraft(response.resource));
         onStatusNotice(
           'Recurso de accesibilidad registrado con certeza inicial «unknown» (ADR-0017).',
@@ -207,17 +207,15 @@ export function AccessibilityManagementView({
           buildAccessibilityUpdatePayload(draft, selectedResource.revision),
         );
         setSelectedResource(response.resource);
+        newGuard.clear();
         setDraft(accessibilityToFormDraft(response.resource));
         onStatusNotice('Cambios de accesibilidad guardados en revisión pendiente.');
       }
       await loadResources();
     } catch (cause) {
+      if (creatingNew) newGuard.failed(cause);
       handleUnauthorized(cause);
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo guardar el recurso de accesibilidad.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -233,16 +231,13 @@ export function AccessibilityManagementView({
         selectedResource.revision,
       );
       setSelectedResource(response.resource);
+      newGuard.clear();
       setDraft(accessibilityToFormDraft(response.resource));
       onStatusNotice('Recurso de accesibilidad publicado en la proyección pública.');
       await loadResources();
     } catch (cause) {
       handleUnauthorized(cause);
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo publicar el recurso de accesibilidad.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -263,17 +258,14 @@ export function AccessibilityManagementView({
         deactivateReason.trim(),
       );
       setSelectedResource(response.resource);
+      newGuard.clear();
       setDraft(accessibilityToFormDraft(response.resource));
       setDeactivateReason('');
       onStatusNotice('Recurso desactivado lógicamente conservando su auditoría.');
       await loadResources();
     } catch (cause) {
       handleUnauthorized(cause);
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo desactivar el recurso de accesibilidad.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -371,14 +363,16 @@ export function AccessibilityManagementView({
 
         {listError ? (
           <div role="alert" className="alert-error">
-            <p style={{ margin: '0 0 0.5rem' }}>{listError}</p>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => void loadResources()}
-            >
-              Reintentar carga
-            </button>
+            <p style={{ margin: '0 0 0.5rem' }}>{listError.message}</p>
+            {listError.retryable ? (
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => void loadResources()}
+              >
+                Reintentar carga
+              </button>
+            ) : null}
           </div>
         ) : null}
 
@@ -401,6 +395,7 @@ export function AccessibilityManagementView({
                   !creatingNew && selectedId === item.id ? 'true' : undefined
                 }
                 onClick={() => {
+                  if (!newGuard.replace()) return;
                   setCreatingNew(false);
                   setSelectedId(item.id);
                 }}
@@ -467,7 +462,11 @@ export function AccessibilityManagementView({
             «Nuevo recurso».
           </p>
         ) : (
-          <form className="section-stack" onSubmit={(event) => void handleSave(event)}>
+          <form
+            {...newGuard.fields}
+            className="section-stack"
+            onSubmit={(event) => void handleSave(event)}
+          >
             <h3 style={{ margin: 0 }}>
               {creatingNew ? 'Nuevo recurso de accesibilidad' : selectedResource?.title}
             </h3>

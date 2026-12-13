@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useState } from 'react';
 import {
   auditActions,
@@ -31,11 +32,11 @@ export function AuditLogView() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ReturnType<typeof adminFailure> | null>(null);
 
   const loadAudit = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const response = await adminApiClient.listAuditEvents({
         actorId: actorId.trim() || undefined,
@@ -53,11 +54,7 @@ export function AuditLogView() {
       setEvents(response.events);
       setTotal(response.total);
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo consultar la auditoría administrativa.',
-      );
+      setError(adminFailure(cause));
       setEvents([]);
     } finally {
       setLoading(false);
@@ -196,14 +193,16 @@ export function AuditLogView() {
 
       {error ? (
         <div role="alert" className="alert-error">
-          <p style={{ margin: '0 0 0.5rem' }}>{error}</p>
-          <button
-            type="button"
-            className="button button-secondary"
-            onClick={() => void loadAudit()}
-          >
-            Reintentar
-          </button>
+          <p style={{ margin: '0 0 0.5rem' }}>{error.message}</p>
+          {error.retryable ? (
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => void loadAudit()}
+            >
+              Reintentar
+            </button>
+          ) : null}
         </div>
       ) : null}
 

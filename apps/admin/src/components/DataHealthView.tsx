@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useState } from 'react';
 import {
   accessibilityCertaintyStatuses,
@@ -41,7 +42,7 @@ export function DataHealthView({
   const [records, setRecords] = useState<readonly AdminDataHealthRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ReturnType<typeof adminFailure> | null>(null);
 
   const [editingDataset, setEditingDataset] = useState<AdminDataSourceSummary | null>(
     null,
@@ -52,7 +53,7 @@ export function DataHealthView({
 
   const loadHealth = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const response = await adminApiClient.getCatalogDataHealth({
         domain: domainFilter || undefined,
@@ -70,11 +71,7 @@ export function DataHealthView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo consultar el estado de los datos.',
-      );
+      setError(adminFailure(cause));
       setDatasets([]);
       setRecords([]);
     } finally {
@@ -97,7 +94,7 @@ export function DataHealthView({
   async function handleSaveDatasetHealth() {
     if (!editingDataset) return;
     setSavingDataset(true);
-    setError('');
+    setError(null);
     try {
       await adminApiClient.updateDataSourceHealth(editingDataset.datasetKey, {
         expectedRevision: editingDataset.revision,
@@ -117,11 +114,7 @@ export function DataHealthView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo actualizar el estado del conjunto de datos.',
-      );
+      setError(adminFailure(cause));
     } finally {
       setSavingDataset(false);
     }
@@ -153,14 +146,16 @@ export function DataHealthView({
 
         {error ? (
           <div role="alert" className="alert-error" style={{ marginTop: '0.75rem' }}>
-            <p style={{ margin: '0 0 0.5rem' }}>{error}</p>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => void loadHealth()}
-            >
-              Reintentar
-            </button>
+            <p style={{ margin: '0 0 0.5rem' }}>{error.message}</p>
+            {error.retryable ? (
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => void loadHealth()}
+              >
+                Reintentar
+              </button>
+            ) : null}
           </div>
         ) : null}
 
@@ -168,7 +163,7 @@ export function DataHealthView({
           <p aria-live="polite" className="muted-text">
             Cargando resumen de conjuntos...
           </p>
-        ) : datasets.length === 0 ? (
+        ) : error && !datasets.length ? null : datasets.length === 0 ? (
           <div className="alert-info" style={{ marginTop: '0.75rem' }}>
             No hay conjuntos de datos configurados en el entorno local.
           </div>
@@ -216,6 +211,12 @@ export function DataHealthView({
                     </dd>
                   </div>
                 </dl>
+                {dataset.isOverdue ? (
+                  <p role="status">
+                    Revisión vencida. Contrasta los datos con la fuente antes de
+                    publicarlos.
+                  </p>
+                ) : null}
                 {dataset.lastErrorSummary ? (
                   <p className="alert-error" style={{ margin: '0.4rem 0' }}>
                     Detalle interno: {dataset.lastErrorSummary}
@@ -282,7 +283,10 @@ export function DataHealthView({
               <button
                 type="button"
                 className="button button-secondary"
-                onClick={() => setEditingDataset(null)}
+                onClick={() => {
+                  if (window.confirm('¿Descartar los cambios en la fuente?'))
+                    setEditingDataset(null);
+                }}
               >
                 Cancelar
               </button>
@@ -381,7 +385,7 @@ export function DataHealthView({
           <p aria-live="polite" className="muted-text">
             Cargando registros supervisados...
           </p>
-        ) : records.length === 0 ? (
+        ) : error && !records.length ? null : records.length === 0 ? (
           <div className="alert-info">
             No se han encontrado registros con esos filtros de salud o caducidad.
           </div>

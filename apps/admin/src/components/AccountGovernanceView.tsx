@@ -1,3 +1,4 @@
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useState } from 'react';
 import {
   accountRoles,
@@ -29,7 +30,7 @@ export function AccountGovernanceView({
   const [accounts, setAccounts] = useState<readonly AdminAccountSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<ReturnType<typeof adminFailure> | null>(null);
 
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [selectedRole, setSelectedRole] = useState<AccountRole>('user');
@@ -42,7 +43,7 @@ export function AccountGovernanceView({
 
   const loadAccounts = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const response = await adminApiClient.listAdminAccounts({
         query: queryText.trim() || undefined,
@@ -57,11 +58,7 @@ export function AccountGovernanceView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo consultar el directorio de cuentas.',
-      );
+      setError(adminFailure(cause));
       setAccounts([]);
     } finally {
       setLoading(false);
@@ -118,11 +115,7 @@ export function AccountGovernanceView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo actualizar el rol de la cuenta.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -165,11 +158,7 @@ export function AccountGovernanceView({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setActionError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo actualizar el estado de la cuenta.',
-      );
+      setActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -257,14 +246,16 @@ export function AccountGovernanceView({
 
         {error ? (
           <div role="alert" className="alert-error">
-            <p style={{ margin: '0 0 0.5rem' }}>{error}</p>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => void loadAccounts()}
-            >
-              Reintentar
-            </button>
+            <p style={{ margin: '0 0 0.5rem' }}>{error.message}</p>
+            {error.retryable ? (
+              <button
+                type="button"
+                className="button button-secondary"
+                onClick={() => void loadAccounts()}
+              >
+                Reintentar
+              </button>
+            ) : null}
           </div>
         ) : null}
 
