@@ -335,6 +335,53 @@ async function verifyPrivateInbox(page) {
   await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
 }
 
+async function verifyNoticeRecovery(page, viewport) {
+  let attempts = 0;
+  const endpoint = '**/api/notices';
+  const simulate = (route) => {
+    attempts++;
+    if (attempts === 1) return route.abort('failed');
+    if (attempts === 2)
+      return route.fulfill({
+        status: 503,
+        json: {
+          message: 'SELECT token FROM users /srv/private',
+          stack: 'C:/private/trace',
+          category: 'server',
+          code: 'SERVER',
+          retryable: true,
+        },
+      });
+    return route.fulfill({ json: { items: [] } });
+  };
+  await page.route(endpoint, simulate);
+  try {
+    await page.goto(`${baseUrl}/notices`);
+    for (const [state, action] of [
+      ['network', 'Comprueba la conexión'],
+      ['server', 'Comprueba el resultado'],
+    ]) {
+      const banner = page.getByTestId(`state-${state}`);
+      await banner.getByRole('alert').getByText(new RegExp(action)).waitFor();
+      assert.equal(await page.getByTestId('state-empty').count(), 0);
+      assert.doesNotMatch(
+        await page.locator('body').innerText(),
+        /SELECT token|stack|C:\/private|\/srv\/private|Bearer /i,
+      );
+      await checkPageWidth(page, viewport);
+      await banner.getByRole('button', { name: 'Reintentar' }).click();
+    }
+    const empty = page.getByTestId('state-empty');
+    await empty.getByText('Sin resultados', { exact: true }).waitFor();
+    assert.equal(await empty.getByRole('alert').count(), 0);
+    assert.equal(await page.getByRole('button', { name: 'Reintentar' }).count(), 0);
+    assert.equal(attempts, 3);
+    await checkPageWidth(page, viewport);
+  } finally {
+    await page.unroute(endpoint, simulate);
+  }
+}
+
 async function verifyViewport(browser, viewport) {
   const page = await browser.newPage({ viewport });
   await page.addInitScript(() => {
@@ -377,6 +424,7 @@ async function verifyViewport(browser, viewport) {
     (route) => route.fulfill({ json: publicTransitDataset }),
   );
   try {
+    await verifyNoticeRecovery(page, viewport);
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await page.getByRole('heading', { name: 'UniMovil' }).waitFor();
     await page.getByLabel('Buscar lugares del campus').waitFor();
@@ -432,16 +480,13 @@ async function verifyViewport(browser, viewport) {
     await page.getByRole('heading', { name: 'Ruta a pie estimada' }).waitFor();
 
     await page.getByRole('button', { name: 'Autobuses y paradas' }).click();
-    await page
-      .getByText(
-        'Horario GTFS desactualizado · periodo de servicio vencido (2026-11-01 a 2026-11-20).',
-      )
-      .waitFor();
+    await page.getByText('2026-11-01 a 2026-11-20', { exact: true }).waitFor();
     await page
       .getByText(
         'Actualización del proveedor: 2026-11-25 · Importación: 2026-12-01 · Última comprobación: 2026-12-02',
       )
       .waitFor();
+    await page.getByTestId('state-expired').getByText('Vigencia vencida').waitFor();
     await page.getByLabel('Buscar línea de autobús').fill('44');
     await page.getByRole('button', { name: '44: Callao' }).click();
 
