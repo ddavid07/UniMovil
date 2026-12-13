@@ -2,7 +2,7 @@
 
 Comprobación local del 13/12/2026 en Windows sobre la base `af65cf8` con los cambios de esta rama. UniMovil 0.1.0, Node 26.13.1 y npm 11.20.0. Se usaron las dependencias instaladas. La instalación limpia en CI queda pendiente.
 
-## Resultados
+## Resultados locales
 
 | Salida                  | Resultado local                                                               | SHA-256 del árbol                                                  |
 | ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -44,6 +44,17 @@ La exportación web va al final porque las tres plataformas usan `apps/mobile/di
 
 Los recorridos cubren mapa y alternativa textual, búsqueda, rutas, transporte, incidencias, avisos y cuenta con datos de prueba. A 320 px en Firefox y WebKit, el botón «Lista» interceptó el clic sobre el marcador de Isaac Peral. La prueba selecciona la parada por su etiqueta en el listado de la línea 44. Queda pendiente comprobar la interacción directa con ese marcador. WebKit no acredita Safari.
 
-El [workflow nativo](../../../.github/workflows/native-builds.yml) prevé un APK debug de Gradle y una aplicación Release para simulador iOS. Comprueba los permisos antes y después de compilar. El resultado de lanzar la aplicación mediante `simctl` se registra aparte. En esta máquina faltan Android SDK y Xcode. Se comprobó que la verificación rechaza el manifiesto ausente en ambas plataformas.
+## Resultados de GitHub Actions
 
-Tras ejecutar [CI](../../../.github/workflows/ci.yml) y el workflow nativo, registrar el commit, enlaces de ejecución y resultados de cada job. Los informes se conservan 14 días en `ci-web-build-evidence`, `ci-browser-matrix-evidence`, `android-native-build-evidence` e `ios-simulator-build-evidence`. Verificar que se generaron los informes finales, además de los de prebuild. Siguen pendientes la ejecución nativa, los recorridos interactivos en Android e iOS y la validación con lectores de pantalla. T8 permanece abierta.
+El 13/12/2026 se integró la [PR #117](https://github.com/ddavid07/UniMovil/pull/117) en `main` como [`8250841`](https://github.com/ddavid07/UniMovil/commit/825084100061b7e329171f7815217d9ba5ca5ad3). Las ejecuciones siguientes corresponden a la revisión `e80f28d` de la PR.
+
+- **[CI web](https://github.com/ddavid07/UniMovil/actions/runs/49144283715)**. Pasaron la comparación de dos exportaciones web y los recorridos de Chromium, Firefox y WebKit en los tres tamaños. GitHub registró los artefactos `ci-web-build-evidence` y `ci-browser-matrix-evidence`.
+- **[Builds nativos](https://github.com/ddavid07/UniMovil/actions/runs/49144283591)**. Gradle generó el APK debug de Android. Xcode compiló la aplicación Release para el simulador iOS y `simctl` la instaló y lanzó correctamente. Pasaron las comprobaciones de permisos y la recogida de evidencias. GitHub registró `android-native-build-evidence` e `ios-simulator-build-evidence`.
+
+Los workflows conservan los informes durante 14 días. La compilación de Android no prueba el arranque del APK. El lanzamiento en iOS no acredita un recorrido funcional completo.
+
+En los [checks de la PR](https://github.com/ddavid07/UniMovil/pull/117/checks) también pasaron el análisis de TypeScript y la revisión de dependencias. CodeQL concluyó con estado neutro.
+
+## Validación pendiente
+
+Quedan por registrar los recorridos interactivos en Android e iOS, la navegación manual por teclado y las pruebas con TalkBack y VoiceOver. Estos resultados automáticos cubren la parte de compilación de T8. La aceptación del Sprint sigue pendiente.

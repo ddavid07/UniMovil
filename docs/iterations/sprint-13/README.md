@@ -1,6 +1,6 @@
 # Sprint 13 — resiliencia, accesibilidad web y móvil y preparación de versión
 
-- **Estado:** en curso. HU-094 (#115) y el segundo corte de HU-095 (#116) están integrados. El tercer corte técnico prepara T8 y parte de T9 en la rama `build/sprint-13-reproducible-builds-and-workflows`. Consulta la [evidencia por plataforma](build-evidence.md) y la [propuesta ADR-0024](../../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). Siguen pendientes HU-096, HU-098, validación manual, CI nativa y cierre.
+- **Estado:** en curso. HU-094 (#115) y el segundo corte de HU-095 (#116) están integrados. La [PR #117](https://github.com/ddavid07/UniMovil/pull/117) integró el tercer corte técnico. Pasaron la matriz web, la compilación de Android y la compilación y arranque en simulador iOS. Consulta la [evidencia por plataforma](build-evidence.md) y la [propuesta ADR-0024](../../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). Siguen pendientes HU-096, HU-098, validación manual y cierre.
 
 ## Sprint Goal y valor
 
