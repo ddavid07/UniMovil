@@ -107,7 +107,9 @@ describe('adminApiClient', () => {
       (error: unknown) =>
         error instanceof AdminApiError &&
         error.status === 403 &&
-        error.message === 'Permiso denegado por servidor.',
+        error.category === 'permission' &&
+        error.message.includes('permisos') &&
+        !error.retryable,
     );
   });
 });

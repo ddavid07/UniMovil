@@ -213,7 +213,10 @@ describe('adminApiClient Sprint 11 transit & GTFS methods', () => {
         ok: false,
         status: 409,
         json: async () => ({
-          message: 'Los campos procedentes de EMT GTFS no pueden editarse manualmente.',
+          code: 'GTFS_IMMUTABLE_SOURCE',
+          category: 'conflict',
+          retryable: false,
+          message: 'private SQL',
         }),
       }) as Response) as typeof fetch;
 
