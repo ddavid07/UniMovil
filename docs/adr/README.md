@@ -27,6 +27,7 @@ Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–
 21. [Gestión manual de transporte e importación atómica GTFS EMT](0021-transit-management-and-gtfs-import.md): separación `manual`/`gtfs_emt`, desactivación local persistente, validación defensiva ZIP/CSV, staging y reconciliación atómica idempotente (`Sprint 11`).
 22. [Aislamiento, sincronización y borrado de información personal](0022-personal-data-isolation-sync-and-deletion.md): RLS por propietario, preferencias sincronizadas con control de revisión, rutas guardadas, historial con opt-out y poda, cascada de borrado e idioma/enlaces compartibles `v=1` (`Sprint 12`).
 23. [Bandeja de avisos y presentación local](0023-in-app-notifications-and-local-presentation.md): eventos autenticados idempotentes, buzón privado limitado, permisos separados y presentación local/foreground en móvil y navegador (`Sprint 12`).
+24. [Resiliencia, estados de error, accesibilidad verificable y preparación de versión](0024-resilience-offline-accessibility-and-release-readiness.md): propuesta de taxonomía común de errores y estados vacíos, límites offline (`ADR-0007`), criterios WCAG 2.2 AA y ruta `/help` con FAQ, versión y novedades incluidas en el artefacto (`Sprint 13`, propuesta).
 
 ## Convención
 

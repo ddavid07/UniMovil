@@ -1,6 +1,6 @@
 # Sprint 13 — resiliencia, accesibilidad web y móvil y preparación de versión
 
-- **Estado:** Refinamiento de Product Owner completado el 12/12/2026 para HU-094, HU-095, HU-096 y HU-098. La selección de elementos, la capacidad y el plan de Developers quedan pendientes; Sprint 13 no está cerrado.
+- **Estado:** Refinamiento de Product Owner completado el 12/12/2026 para HU-094, HU-095, HU-096 y HU-098 (`#112`). Propuesta técnica preliminar documentada en [ADR-0024](../../adr/0024-resilience-offline-accessibility-and-release-readiness.md) (rama `docs/sprint-13-plan-and-adr`); la selección de elementos, la capacidad y la ejecución de Developers quedan pendientes y Sprint 13 no está cerrado.
 
 ## Sprint Goal y valor
 
@@ -52,6 +52,13 @@ Este refinamiento prepara las historias para que Scrum Team las inspeccione en S
 - Generar notas de versión desde cambios confirmados y comprobar actualización/migración sin pérdida de preferencias, favoritos o incidencias.
 - Completar comprobaciones de seguridad y accesibilidad acordadas; incidentes críticos, vulnerabilidades severas o fallos de datos bloquean la aceptación hasta resolverse o tener una decisión válida de riesgo.
 
+### Matriz de verificación y límites del incremento
+
+- **Superficies cubiertas:** cliente público web (`apps/mobile/dist/`), aplicación móvil Android e iOS (`apps/mobile/`), API REST (`apps/api/`) y panel administrativo (`apps/admin/`).
+- **Matriz web y de accesibilidad (WCAG 2.2 AA):** las pruebas automatizadas cubren Chromium de escritorio (`1280 × 800`), ventana móvil estrecha (`390 × 844`), comprobación de redistribución a `320 px` CSS y ampliación de texto al `200 %`, además de contratos, workspaces y `test:local-supabase` en CI. Navegadores adicionales (Firefox, Safari, Edge) y recorridos manuales con teclado, TalkBack y VoiceOver requieren registro explícito antes de declarar conformidad.
+- **Límites de operación sin conexión (`ADR-0007`):** `Modo A` cubre catálogo base local, grafo peatonal y snapshot GTFS empaquetado etiquetados con fecha y estado; no promete mapa base offline ni precarga o descarga de teselas OSM.
+- **Exclusiones y condiciones abiertas de la versión candidata:** `HU-028` (tiempo real), `HU-024` (rutas accesibles certificadas sin atributos de campo confirmados) y `HU-078`/`HU-079` (estadísticas/exportación) quedan fuera; `HU-096.3` y `HU-096.4` permanecen abiertas mientras no exista un canal de soporte aprobado.
+
 ## Responsabilidades por rol
 
 | Rol           | Responsabilidades en el Sprint                                                                 |
@@ -67,18 +74,27 @@ Este refinamiento prepara las historias para que Scrum Team las inspeccione en S
 
 ### Responsabilidades y tareas
 
-| ID  | Actividad y entregable                                                                                                                                                                                     | Depende de             | Área funcional        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------- |
-| T1  | Consolidar defectos, criterios de aceptación y matriz de dispositivos/tecnologías de asistencia para los flujos del objetivo; criterios de HU-094/095 refinados por PO.                                    | Incrementos anteriores | PO + Developers       |
-| T2  | Revisar estados de error en móvil/web/API/admin; estandarizar códigos y mensajes sin exponer stack traces o datos sensibles.                                                                               | T1                     | API + experiencia     |
-| T3  | Revisar operación sin red y caché permitida; conservar formularios solo con consentimiento y permitir reintentos idempotentes.                                                                             | T2, ADR-0007           | Dominio + privacidad  |
-| T4  | Ejecutar revisión de accesibilidad manual y automática en web, móvil y administración: controles, formularios, mapa, rutas, tablas y mensajes dinámicos.                                                   | T1                     | Accesibilidad/calidad |
-| T5  | Corregir los defectos priorizados por impacto; añadir regresiones automatizadas para cada criterio corregido.                                                                                              | T2–T4                  | Developers            |
-| T6  | Preparar ayuda, canal de contacto solo si tiene destino y responsable aprobados, versión y notas ligadas a un artefacto identificable para web y móvil; contenido y reglas de HU-096/098 refinados por PO. | T1                     | Producto + clientes   |
-| T7  | Completar pruebas unitarias, componentes, integración API/DB, E2E móvil, web y admin, seguridad de roles, migración y regresión.                                                                           | T5, T6                 | Calidad               |
-| T8  | Ejecutar build web reproducible y builds nativos limpios Android/iOS; usar CI macOS/simulador si no hay entorno local; guardar evidencia sin secretos.                                                     | T7                     | Integración           |
-| T9  | Revisar licencias/procedencia, SBOM/dependencias según controles adoptados, variables de entorno y guía de reproducción; actualizar docs y release notes.                                                  | T7, T8                 | Calidad/documentación |
-| T10 | Inspeccionar criterios de la versión; registrar defectos abiertos, decisiones de riesgo aprobadas y elementos excluidos.                                                                                   | T9                     | Scrum Team            |
+| ID  | Actividad y entregable                                                                                                                                                                                     | Depende de             | Área funcional        | Estado de preparación                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| T1  | Consolidar defectos, criterios de aceptación y matriz de dispositivos/tecnologías de asistencia para los flujos del objetivo; criterios de HU-094/095 refinados por PO.                                    | Incrementos anteriores | PO + Developers       | Refinamiento PO completado el 12/12 (`#112`); propuesta `ADR-0024` y matriz en borrador pendientes de Sprint Planning. |
+| T2  | Revisar estados de error en móvil/web/API/admin; estandarizar códigos y mensajes sin exponer stack traces o datos sensibles.                                                                               | T1                     | API + experiencia     | Propuesta definida en `ADR-0024` (`packages/contracts/src/errors.ts` y filtro global); pendiente implementación.       |
+| T3  | Revisar operación sin red y caché permitida; conservar formularios solo con consentimiento y permitir reintentos idempotentes.                                                                             | T2, ADR-0007           | Dominio + privacidad  | Propuesta definida en `ADR-0024` con `ADR-0007` e `Idempotency-Key`; pendiente implementación.                         |
+| T4  | Ejecutar revisión de accesibilidad manual y automática en web, móvil y administración: controles, formularios, mapa, rutas, tablas y mensajes dinámicos.                                                   | T1                     | Accesibilidad/calidad | Pendiente de plantilla/registro manual (WCAG 2.2 AA, TalkBack, VoiceOver) y auditoría automatizada sobre `main`.       |
+| T5  | Corregir los defectos priorizados por impacto; añadir regresiones automatizadas para cada criterio corregido.                                                                                              | T2–T4                  | Developers            | Pendiente de hallazgos de `T4`.                                                                                        |
+| T6  | Preparar ayuda, canal de contacto solo si tiene destino y responsable aprobados, versión y notas ligadas a un artefacto identificable para web y móvil; contenido y reglas de HU-096/098 refinados por PO. | T1                     | Producto + clientes   | Refinamiento PO registrado el 12/12; ruta `/help` ligada a `apps/mobile/app.json` propuesta en `ADR-0024`, pendiente.  |
+| T7  | Completar pruebas unitarias, componentes, integración API/DB, E2E móvil, web y admin, seguridad de roles, migración y regresión.                                                                           | T5, T6                 | Calidad               | Pendiente de los cortes funcionales `T2`–`T6`.                                                                         |
+| T8  | Ejecutar build web reproducible y builds nativos limpios Android/iOS; usar CI macOS/simulador si no hay entorno local; guardar evidencia sin secretos.                                                     | T7                     | Integración           | Pendiente de `T7`.                                                                                                     |
+| T9  | Revisar licencias/procedencia, SBOM/dependencias según controles adoptados, variables de entorno y guía de reproducción; actualizar docs y release notes.                                                  | T7, T8                 | Calidad/documentación | Pendiente de evidencia de `T7`–`T8`.                                                                                   |
+| T10 | Inspeccionar criterios de la versión; registrar defectos abiertos, decisiones de riesgo aprobadas y elementos excluidos.                                                                                   | T9                     | Scrum Team            | Pendiente de cierre e inspección del Product Owner.                                                                    |
+
+### Secuencia propuesta de cortes técnicos y documentales
+
+1. **Corte documental previo (Fase 1):** alineación de este plan (`T1`) con el refinamiento PO del 12/12 y propuesta [ADR-0024](../../adr/0024-resilience-offline-accessibility-and-release-readiness.md) en `docs/sprint-13-plan-and-adr`.
+2. **Corte técnico 1 (`HU-094`, `T2`–`T3`):** contrato común `packages/contracts/src/errors.ts`, filtro global `apps/api/src/common/http-exception.filter.ts`, diferenciación explícita entre error, estado vacío y vigencia de dato, conservación de formularios y reintento seguro con `Idempotency-Key` en `apps/mobile/` y `apps/admin/`.
+3. **Corte técnico 2 (`HU-095`, `T4`–`T5`):** auditoría y correcciones de accesibilidad (WCAG 2.2 AA en web, `320 px` reflow, ampliación `200 %`, foco/teclado, TalkBack/VoiceOver y alternativas textuales al mapa/rutas) con regresiones en Jest y `scripts/test-web.mjs`.
+4. **Corte técnico 3 (`HU-096`, `HU-098`, `T6`):** vista `/help` y módulo `apps/mobile/src/shared/release/` con FAQ verificadas (sin canal de soporte inventado), versión derivada de `apps/mobile/app.json`, notas empaquetadas con el artefacto y comprobación de migración sin pérdida de datos.
+5. **Corte técnico 4 (`T7`–`T8`):** batería transversal de regresión, E2E web/Supabase (incluyendo actualización previa sin pérdida de favoritos/preferencias/incidencias) y verificación de builds web, Android e iOS.
+6. **Cierre documental (`T9`–`T10`):** auditoría de licencias/dependencias y guía de reproducción, sincronización de trazabilidad, backlog, memoria, guía RTF y Wiki con evidencia real, defectos abiertos y excepciones aprobadas.
 
 ### Archivos y sistemas previstos
 
