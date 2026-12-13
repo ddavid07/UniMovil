@@ -1,3 +1,4 @@
+import { usePreferences } from '../../../shared/preferences/PreferencesContext';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -155,6 +156,7 @@ export function LeafletCampusMap({
   selectedNoticeId = null,
   onSelectNotice = () => undefined,
 }: CampusMapProps) {
+  const { t } = usePreferences();
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [tileAttempt, setTileAttempt] = useState(0);
   const selectedPlace = places.find((place) => place.id === selectedId);
@@ -411,9 +413,7 @@ export function LeafletCampusMap({
           <Text accessibilityRole="alert" style={styles.errorTitle}>
             No se pudo cargar el mapa base.
           </Text>
-          <Text style={styles.errorText}>
-            Puedes seguir consultando los lugares en la lista textual.
-          </Text>
+          <Text style={styles.errorText}>{t('localMode')}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={retryMap}
@@ -425,7 +425,7 @@ export function LeafletCampusMap({
       )}
       {showEmptyState && mapState !== 'error' && (
         <View style={styles.emptyPlaces}>
-          <Text accessibilityRole="alert" style={styles.emptyPlacesText}>
+          <Text style={styles.emptyPlacesText}>
             No hay lugares visibles con estas categorías.
           </Text>
           <Pressable

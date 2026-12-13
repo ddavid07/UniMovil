@@ -1,3 +1,9 @@
+import {
+  StateBanner,
+  classifyFailure,
+  type Failure,
+  confirmDiscard,
+} from '../../../shared/errors';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../shared/theme';
@@ -109,6 +115,7 @@ export function RoutePlanner({
   const [shareFeedback, setShareFeedback] = useState('');
   const [saveFormOpen, setSaveFormOpen] = useState(false);
   const [saveRouteLabel, setSaveRouteLabel] = useState('');
+  const [saveFailure, setSaveFailure] = useState<Failure | null>(null);
   const [saveRouteMessage, setSaveRouteMessage] = useState('');
   const lastRecordedHistoryKey = useRef('');
   const searchIndex = useMemo(() => createSearchIndex(places), [places]);
@@ -291,6 +298,7 @@ export function RoutePlanner({
         80,
       );
     setSaveRouteMessage('');
+    setSaveFailure(null);
     try {
       await createSavedRoute({
         label: cleanLabel,
@@ -302,9 +310,7 @@ export function RoutePlanner({
       setSaveRouteLabel('');
       setSaveRouteMessage(t('routeSavedNotice'));
     } catch (cause) {
-      setSaveRouteMessage(
-        cause instanceof Error ? cause.message : 'No se pudo guardar la ruta.',
-      );
+      setSaveFailure(classifyFailure(cause));
     }
   }
 
@@ -587,7 +593,15 @@ export function RoutePlanner({
               {signedIn ? (
                 <Pressable
                   accessibilityRole="button"
-                  onPress={() => setSaveFormOpen((open) => !open)}
+                  onPress={() => {
+                    if (saveFormOpen && saveRouteLabel)
+                      confirmDiscard(t, () => {
+                        setSaveRouteLabel('');
+                        setSaveFailure(null);
+                        setSaveFormOpen(false);
+                      });
+                    else setSaveFormOpen((open) => !open);
+                  }}
                   style={styles.smallAction}
                   testID="toggle-save-route-button"
                 >
@@ -619,6 +633,7 @@ export function RoutePlanner({
               {shareFeedback}
             </Text>
           ) : null}
+          {saveFailure ? <StateBanner state={saveFailure} /> : null}
           {saveRouteMessage ? (
             <Text style={styles.explanation}>{saveRouteMessage}</Text>
           ) : null}
@@ -684,20 +699,24 @@ export function RoutePlanner({
               </ScrollView>
             </View>
           )}
+          {result?.status === 'outside-network' ||
+          result?.status === 'no-connection' ? (
+            <StateBanner state="empty" />
+          ) : null}
           {result?.status === 'outside-network' && (
-            <Text accessibilityRole="alert" style={styles.resultMessage}>
+            <Text style={styles.resultMessage}>
               No hay camino cartografiado a menos de 100 m de uno de los extremos.
               Prueba otro acceso o lugar.
             </Text>
           )}
           {result?.status === 'no-connection' && (
-            <Text accessibilityRole="alert" style={styles.resultMessage}>
+            <Text style={styles.resultMessage}>
               La red cartografiada no conecta estos puntos. No se ha dibujado una línea
               recta como si fuera una ruta.
             </Text>
           )}
           {originId && destinationId && originId === destinationId && (
-            <Text accessibilityRole="alert" style={styles.resultMessage}>
+            <Text style={styles.resultMessage}>
               El origen y el destino son el mismo lugar.
             </Text>
           )}
@@ -732,15 +751,9 @@ function TransitRouteDetails({
             : 'Registro manual · Confirmado.'}
         </Text>
       ) : route.feedValidityState === 'outdated' ? (
-        <View accessibilityRole="alert" style={styles.noticeAlertCard}>
-          <Text style={styles.noticeAlertTitle}>
-            Horario GTFS desactualizado · el periodo de servicio declarado ha vencido.
-          </Text>
-        </View>
+        <StateBanner state="expired" />
       ) : route.feedValidityState === 'unknown' ? (
-        <Text style={styles.explanation}>
-          Vigencia del horario GTFS no declarada; verifica el servicio antes de viajar.
-        </Text>
+        <StateBanner state="undated" />
       ) : null}
       <Text style={styles.resultSummary}>
         {formatDistanceWithPreferences(
