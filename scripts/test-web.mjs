@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { extname, join, resolve, sep } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join, resolve, sep } from 'node:path';
 import { stdout } from 'node:process';
 import { fileURLToPath, URL, URLSearchParams } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
+import {
+  buildWebMatrixReport,
+  DEFAULT_WEB_VIEWPORTS,
+  parseWebMatrixOptions,
+} from './lib/web-matrix.mjs';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const exportDirectory = join(repositoryRoot, 'apps/mobile/dist');
@@ -523,7 +528,9 @@ async function verifyViewport(browser, viewport) {
 
     const sharedStop = findSharedStopForLine44();
     const stopButton = page
-      .getByRole('button', { name: new RegExp(sharedStop.name, 'i') })
+      .getByRole('button', {
+        name: new RegExp('^Parada [0-9]+: ' + RegExp.escape(sharedStop.name), 'i'),
+      })
       .first();
     await stopButton.scrollIntoViewIfNeeded();
     await stopButton.click();
@@ -651,16 +658,65 @@ assert.ok(
   existsSync(join(exportDirectory, 'index.html')),
   'Run npm run export:web first.',
 );
-let browser;
 
-try {
-  browser = await chromium.launch({
-    headless: true,
-    channel: process.env.PLAYWRIGHT_CHANNEL,
+const browserLaunchers = new Map([
+  ['chromium', chromium],
+  ['firefox', firefox],
+  ['webkit', webkit],
+]);
+const options = parseWebMatrixOptions(
+  process.argv.slice(2),
+  process.env,
+  repositoryRoot,
+);
+const appConfig = JSON.parse(
+  readFileSync(join(repositoryRoot, 'apps/mobile/app.json'), 'utf8'),
+);
+const matrixResults = [];
+
+for (const browserName of options.browsers) {
+  const launcher = browserLaunchers.get(browserName);
+  const launchOptions =
+    browserName === 'chromium' && process.env.PLAYWRIGHT_CHANNEL
+      ? { headless: true, channel: process.env.PLAYWRIGHT_CHANNEL }
+      : { headless: true };
+  let browser;
+  const viewportsPassed = [];
+
+  try {
+    browser = await launcher.launch(launchOptions);
+    for (const viewport of DEFAULT_WEB_VIEWPORTS) {
+      await verifyViewport(browser, viewport);
+      viewportsPassed.push(`${viewport.width}x${viewport.height}`);
+    }
+    matrixResults.push({
+      browser: browserName,
+      version: browser.version(),
+      viewportsPassed,
+      status: 'passed',
+    });
+    stdout.write(
+      `Browser matrix smoke passed for ${browserName} (${browser.version()}) across ${viewportsPassed.join(', ')}\n`,
+    );
+  } catch (error) {
+    matrixResults.push({
+      browser: browserName,
+      version: browser?.version() ?? null,
+      viewportsPassed,
+      status: 'failed',
+    });
+    console.error(browserName, error);
+    process.exitCode = 1;
+  } finally {
+    await browser?.close();
+  }
+}
+
+if (options.reportPath) {
+  const report = buildWebMatrixReport({
+    appVersion: appConfig.expo?.version ?? '0.1.0',
+    results: matrixResults,
   });
-  await verifyViewport(browser, { width: 1280, height: 800 });
-  await verifyViewport(browser, { width: 390, height: 844 });
-  await verifyViewport(browser, { width: 320, height: 640 });
-} finally {
-  await browser?.close();
+  mkdirSync(dirname(options.reportPath), { recursive: true });
+  writeFileSync(options.reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 }

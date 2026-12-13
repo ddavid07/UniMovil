@@ -81,6 +81,9 @@ Para exportar el sitio y ejecutar la comprobación de navegador (instala Chromiu
 npm run export:web
 npx playwright install chromium
 npm run test:web
+# Matriz ampliada del Sprint 13
+npx playwright install firefox webkit
+npm run test:web:matrix -- --report tmp/web-matrix.json
 npm run api:test
 npm run admin:test
 npm run admin:build
@@ -109,6 +112,8 @@ npm run test:web
 ```
 
 `test:web` requiere instalar Chromium una vez y ejecuta los flujos web de búsqueda, rutas y transporte en tamaños de escritorio y móvil. Las exportaciones validan el bundle JavaScript de cada plataforma; no sustituyen una compilación nativa ni una prueba en dispositivo.
+
+Consulta la [evidencia del Sprint 13](docs/iterations/sprint-13/build-evidence.md) para reproducir los builds y revisar los resultados por plataforma.
 
 ## Estructura
 

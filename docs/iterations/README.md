@@ -27,7 +27,7 @@ Los Sprints 1–12 están cerrados. El Sprint 12 se aceptó el 12/12/2026 tras p
 
 ## Sprint 13 — estado actual
 
-El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). El primer corte (`HU-094`, errores recuperables y conservación de borradores) quedó integrado en `main` (`#115`), y el segundo corte (`HU-095`, `T4`–`T5`, junto con mejoras de tooltips bajo puntero en mapa web, respaldo en dos niveles para paradas de autobús a `<= 900 m` y simplificación de giros peatonales en `routing.ts`) se encuentra en la rama `feat/sprint-13-accessibility-hu095`. Quedan pendientes la validación CI web, `HU-096`/`HU-098` (`T6`), el recorrido manual de accesibilidad con teclado y lector de pantalla, la validación nativa y el cierre del Sprint (`T7`–`T10`).
+El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). Los dos primeros cortes (`HU-094` en `#115` y `HU-095` + mejoras de mapa/rutas en `#116`) están integrados en `main`. El tercer corte técnico (`ADR-0024`: builds reproducibles `build:verify`, matriz web Firefox/WebKit en `ci.yml` y workflow nativo Android/simulador iOS `native-builds.yml`) queda preparado en `build/sprint-13-reproducible-builds-and-workflows`. Siguen pendientes `HU-096`/`HU-098` (`T6`), las comprobaciones remotas de `native-builds.yml`/`web-browser-matrix`, el recorrido manual con lectores de pantalla y el cierre (`T7`–`T10`).
 
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
 
