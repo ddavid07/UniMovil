@@ -22,6 +22,11 @@ describe('i18n catalog completeness and formatters (HU-065)', () => {
     }
   });
 
+  it('explains the required quiet hours format in both languages', () => {
+    expect(translate('es', 'quietHoursInvalid')).toMatch(/distintas.*HH:MM/);
+    expect(translate('en', 'quietHoursInvalid')).toMatch(/different.*HH:MM/);
+  });
+
   it('formats metric and imperial distances cleanly', () => {
     expect(formatDistanceWithPreferences(350, 'metric', 'es')).toBe('350 m');
     expect(formatDistanceWithPreferences(1460, 'metric', 'es')).toBe('1,5 km');

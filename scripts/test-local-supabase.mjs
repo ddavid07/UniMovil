@@ -72,6 +72,56 @@ function authHeaders(token) {
   return { Authorization: `Bearer ${token}` };
 }
 
+const privateTables = [
+  'user_preferences',
+  'saved_routes',
+  'recent_history',
+  'personal_notifications',
+];
+
+async function verifyPrivateRowPolicies(ownerId, otherId) {
+  await database.query('BEGIN');
+  try {
+    await database.query('SET LOCAL ROLE authenticated');
+    for (const actorId of [ownerId, otherId]) {
+      await database.query(
+        `SELECT set_config('request.jwt.claim.sub', $1, true),
+                set_config('request.jwt.claim.role', 'authenticated', true),
+                set_config('request.jwt.claims', $2, true)`,
+        [actorId, JSON.stringify({ sub: actorId, role: 'authenticated' })],
+      );
+      for (const table of privateTables) {
+        const rows = await database.query(
+          `SELECT user_id FROM unimovil.${table} WHERE user_id = $1`,
+          [ownerId],
+        );
+        if (actorId === ownerId) {
+          assert.ok(
+            rows.rowCount > 0,
+            `Owner has a fixture in ${table} before deletion`,
+          );
+          continue;
+        }
+        assert.equal(rows.rowCount, 0, `RLS read isolation for ${table}`);
+        // The inbox only grants authenticated users UPDATE on read_at.
+        const column = table === 'personal_notifications' ? 'read_at' : 'user_id';
+        const update = await database.query(
+          `UPDATE unimovil.${table} SET ${column} = ${column} WHERE user_id = $1`,
+          [ownerId],
+        );
+        assert.equal(update.rowCount, 0, `RLS update isolation for ${table}`);
+        const deletion = await database.query(
+          `DELETE FROM unimovil.${table} WHERE user_id = $1`,
+          [ownerId],
+        );
+        assert.equal(deletion.rowCount, 0, `RLS delete isolation for ${table}`);
+      }
+    }
+  } finally {
+    await database.query('ROLLBACK');
+  }
+}
+
 async function run() {
   await database.connect();
   const healthResponse = await api('/health');
@@ -1868,6 +1918,7 @@ async function run() {
     }
   }
 
+  await verifyPrivateRowPolicies(first.id, second.id);
   const deleted = await api('/me', {
     method: 'DELETE',
     headers: authHeaders(first.accessToken),
@@ -1893,31 +1944,22 @@ async function run() {
     0,
     'attachment metadata is deleted with account',
   );
-  const [remainingPrefs, remainingSavedRoutes, remainingHistory] = await Promise.all([
-    database.query('SELECT user_id FROM unimovil.user_preferences WHERE user_id = $1', [
-      first.id,
-    ]),
-    database.query('SELECT id FROM unimovil.saved_routes WHERE user_id = $1', [
-      first.id,
-    ]),
-    database.query('SELECT id FROM unimovil.recent_history WHERE user_id = $1', [
-      first.id,
-    ]),
-  ]);
-  assert.equal(
-    remainingPrefs.rowCount,
-    0,
-    'user preferences cascade on account deletion',
-  );
-  assert.equal(
-    remainingSavedRoutes.rowCount,
-    0,
-    'saved routes cascade on account deletion',
-  );
-  assert.equal(
-    remainingHistory.rowCount,
-    0,
-    'recent history cascades on account deletion',
+  for (const table of privateTables) {
+    const remaining = await database.query(
+      `SELECT user_id FROM unimovil.${table} WHERE user_id = $1`,
+      [first.id],
+    );
+    assert.equal(remaining.rowCount, 0, `Account deletion cascades ${table}`);
+  }
+  const survivingInbox = await api('/me/notifications', {
+    headers: authHeaders(second.accessToken),
+  });
+  assert.equal(survivingInbox.status, 200);
+  assert.ok(
+    (await json(survivingInbox)).notifications.some(
+      (item) => item.id === secondNotificationId,
+    ),
+    'Deleting the first account preserves the second account’s inbox',
   );
   console.log('✓ account deletion cascades private records and evidence');
 
