@@ -65,7 +65,7 @@ export function StateBanner({
       testID={`state-${state}`}
       style={{ backgroundColor: '#fff', padding: 10, flexShrink: 1 }}
     >
-      <View accessibilityRole={isError ? 'alert' : undefined}>
+      <View accessible accessibilityRole={isError ? 'alert' : undefined}>
         <Text style={{ fontWeight: '700', color: '#172643' }}>{title}</Text>
         {message ? <Text style={{ color: '#172643' }}>{message}</Text> : null}
         <Text style={{ color: '#172643' }}>{action}</Text>

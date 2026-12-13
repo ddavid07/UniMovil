@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import type { ReactNode } from 'react';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { IncidentsScreen } from './IncidentsScreen';
@@ -187,4 +188,47 @@ it('discards a private detail still loading when the account changes', async () 
   expect(await screen.findByText('Todavía no has enviado incidencias.')).toBeTruthy();
   expect(screen.queryByText('Estado actual: Resuelta')).toBeNull();
   expect(screen.queryByText('Parte privado')).toBeNull();
+});
+
+it('retains the active report, confirms discard and reuses the same key after a timeout', async () => {
+  mockRequest
+    .mockResolvedValueOnce(json({ incidents: [] }))
+    .mockRejectedValueOnce(new TypeError('Failed to fetch SELECT secret'))
+    .mockResolvedValueOnce(json({ publicId: 'received-1', status: 'received' }))
+    .mockResolvedValueOnce(json({ incidents: [] }));
+  const view = await render(<IncidentsScreen />);
+  await fireEvent.changeText(view.getByLabelText('Latitud de la incidencia'), '40.45');
+  await fireEvent.changeText(view.getByLabelText('Longitud de la incidencia'), '-3.72');
+  const description = view.getByLabelText('Descripción de la incidencia');
+  await fireEvent.changeText(description, 'Acceso bloqueado');
+  await fireEvent.press(view.getByText('Enviar incidencia privada'));
+  expect(await view.findByTestId('state-network')).toBeTruthy();
+  expect(view.queryByText(/SELECT secret/)).toBeNull();
+  const dialog = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  await fireEvent.press(view.getByText('Descartar borrador'));
+  expect(dialog).toHaveBeenCalledWith(
+    '¿Descartar los cambios sin guardar?',
+    undefined,
+    expect.any(Array),
+  );
+  expect(view.getByDisplayValue('Acceso bloqueado')).toBeTruthy();
+  await fireEvent.press(view.getByText('Reintentar'));
+  expect(await view.findByText(/received-1/)).toBeTruthy();
+  const keys = mockRequest.mock.calls
+    .filter(([path]) => path === '/incidents')
+    .map(
+      ([, options]) => (options?.headers as Record<string, string>)['Idempotency-Key'],
+    );
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toBeTruthy();
+  expect(keys[1]).toBe(keys[0]);
+  await fireEvent.changeText(description, 'Segundo informe');
+  await fireEvent.press(view.getByText('Descartar borrador'));
+  await act(async () => {
+    dialog.mock.calls
+      .at(-1)?.[2]
+      ?.find((button) => button.style === 'destructive')
+      ?.onPress?.();
+  });
+  expect(view.queryByDisplayValue('Segundo informe')).toBeNull();
 });

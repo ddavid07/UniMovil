@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { userPreferencesPatchSchema } from '@unimovil/contracts';
 import { FALLBACK_PREFERENCES } from '../../shared/preferences/PreferencesContext';
@@ -70,9 +71,15 @@ describe('PreferencesPanel', () => {
       expect(screen.getByRole('radio', { name, checked: true })).toBeTruthy();
     }
     expect(screen.getByText('Distance units')).toBeTruthy();
+    const dialog = jest
+      .spyOn(Alert, 'alert')
+      .mockImplementation((_title, _message, buttons) =>
+        buttons?.find((button) => button.style === 'destructive')?.onPress?.(),
+      );
     await fireEvent.press(
       screen.getByRole('button', { name: /Reset section · Language/ }),
     );
+    expect(dialog).toHaveBeenCalledTimes(1);
     for (const name of ['Español (base)', 'Métrico (m / km)', '24 horas (14:30)']) {
       expect(screen.getByRole('radio', { name, checked: true })).toBeTruthy();
     }
