@@ -87,82 +87,99 @@ export function SavedRoutesHistoryPanel({
         {savedRoutes.length === 0 ? (
           <Text style={styles.copy}>{t('savedRoutesEmpty')}</Text>
         ) : (
-          savedRoutes.map((route) => (
-            <View key={route.id} style={styles.itemRow}>
-              <Text style={styles.itemTitle}>{route.label}</Text>
-              <Text style={styles.explanation}>
-                {route.origin.label} → {route.destination.label} (
-                {route.preferredMode === 'transit'
-                  ? t('routeModeBus')
-                  : t('routeModeWalk')}
-                )
-              </Text>
-              {editingRouteId === route.id ? (
-                <View style={styles.editBox}>
-                  <TextInput
-                    accessibilityLabel={t('renameAction')}
-                    onChangeText={setEditingLabel}
-                    style={styles.input}
-                    value={editingLabel}
-                  />
+          <View
+            role="list"
+            accessibilityLabel={t('savedRoutesTitle')}
+            style={styles.list}
+          >
+            {savedRoutes.map((route) => (
+              <View key={route.id} role="listitem" style={styles.itemRow}>
+                <Text style={styles.itemTitle}>{route.label}</Text>
+                <Text style={styles.explanation}>
+                  {route.origin.label} → {route.destination.label} (
+                  {route.preferredMode === 'transit'
+                    ? t('routeModeBus')
+                    : t('routeModeWalk')}
+                  )
+                </Text>
+                {editingRouteId === route.id ? (
+                  <View style={styles.editBox}>
+                    <TextInput
+                      accessibilityLabel={t('renameAction')}
+                      onChangeText={setEditingLabel}
+                      style={styles.input}
+                      value={editingLabel}
+                    />
+                    <View style={styles.actionRow}>
+                      <Pressable
+                        accessibilityLabel={`${t('saveAction')} · ${route.label}`}
+                        accessibilityRole="button"
+                        onPress={() => void submitRename(route)}
+                        style={styles.secondaryButton}
+                      >
+                        <Text style={styles.secondaryButtonText}>
+                          {t('saveAction')}
+                        </Text>
+                      </Pressable>
+                      <Pressable
+                        accessibilityLabel={`${t('cancelAction')} · ${route.label}`}
+                        accessibilityRole="button"
+                        onPress={() => {
+                          setEditingRouteId(null);
+                          setEditingLabel('');
+                        }}
+                        style={styles.neutralButton}
+                      >
+                        <Text style={styles.neutralButtonText}>
+                          {t('cancelAction')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ) : (
                   <View style={styles.actionRow}>
                     <Pressable
+                      accessibilityLabel={`${t('repeatAction')} · ${route.label}`}
                       accessibilityRole="button"
-                      onPress={() => void submitRename(route)}
+                      onPress={() => openRouteOnCampus(route)}
                       style={styles.secondaryButton}
                     >
-                      <Text style={styles.secondaryButtonText}>{t('saveAction')}</Text>
+                      <Text style={styles.secondaryButtonText}>
+                        {t('repeatAction')}
+                      </Text>
                     </Pressable>
                     <Pressable
+                      accessibilityLabel={`${t('renameAction')} · ${route.label}`}
                       accessibilityRole="button"
                       onPress={() => {
-                        setEditingRouteId(null);
-                        setEditingLabel('');
+                        setEditingRouteId(route.id);
+                        setEditingLabel(route.label);
                       }}
                       style={styles.neutralButton}
                     >
-                      <Text style={styles.neutralButtonText}>{t('cancelAction')}</Text>
+                      <Text style={styles.neutralButtonText}>{t('renameAction')}</Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityLabel={`${t('deleteAction')} · ${route.label}`}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        void deleteSavedRoute(route.id).catch((cause: unknown) =>
+                          onError(
+                            cause instanceof Error
+                              ? cause.message
+                              : t('savedRouteDeleteFailed'),
+                          ),
+                        )
+                      }
+                      style={styles.dangerButton}
+                    >
+                      <Text style={styles.dangerButtonText}>{t('deleteAction')}</Text>
                     </Pressable>
                   </View>
-                </View>
-              ) : (
-                <View style={styles.actionRow}>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => openRouteOnCampus(route)}
-                    style={styles.secondaryButton}
-                  >
-                    <Text style={styles.secondaryButtonText}>{t('repeatAction')}</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => {
-                      setEditingRouteId(route.id);
-                      setEditingLabel(route.label);
-                    }}
-                    style={styles.neutralButton}
-                  >
-                    <Text style={styles.neutralButtonText}>{t('renameAction')}</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() =>
-                      void deleteSavedRoute(route.id).catch((cause: unknown) =>
-                        onError(
-                          cause instanceof Error
-                            ? cause.message
-                            : t('savedRouteDeleteFailed'),
-                        ),
-                      )
-                    }
-                    style={styles.dangerButton}
-                  >
-                    <Text style={styles.dangerButtonText}>{t('deleteAction')}</Text>
-                  </Pressable>
-                </View>
-              )}
-            </View>
-          ))
+                )}
+              </View>
+            ))}
+          </View>
         )}
       </View>
 
@@ -173,6 +190,7 @@ export function SavedRoutesHistoryPanel({
           </Text>
           {recentHistory.length > 0 ? (
             <Pressable
+              accessibilityLabel={t('clearHistoryAction')}
               accessibilityRole="button"
               onPress={() =>
                 void clearHistory()
@@ -192,39 +210,54 @@ export function SavedRoutesHistoryPanel({
         {recentHistory.length === 0 ? (
           <Text style={styles.copy}>{t('recentHistoryEmpty')}</Text>
         ) : (
-          recentHistory.map((entry) => (
-            <View key={entry.id} style={styles.itemRow}>
-              <Text style={styles.itemTitle}>
-                {entry.entryType === 'search'
-                  ? `${t('historySearchPrefix')}: ${entry.queryText ?? ''}`
-                  : `${t('historyRoutePrefix')}: ${entry.origin?.label ?? ''} → ${entry.destination?.label ?? ''}`}
-              </Text>
-              <View style={styles.actionRow}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => repeatHistoryEntry(entry)}
-                  style={styles.secondaryButton}
-                >
-                  <Text style={styles.secondaryButtonText}>{t('repeatAction')}</Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() =>
-                    void deleteHistoryEntry(entry.id).catch((cause: unknown) =>
-                      onError(
-                        cause instanceof Error
-                          ? cause.message
-                          : t('historyEntryDeleteFailed'),
-                      ),
-                    )
-                  }
-                  style={styles.neutralButton}
-                >
-                  <Text style={styles.neutralButtonText}>{t('deleteAction')}</Text>
-                </Pressable>
-              </View>
-            </View>
-          ))
+          <View
+            role="list"
+            accessibilityLabel={t('recentHistoryTitle')}
+            style={styles.list}
+          >
+            {recentHistory.map((entry) => {
+              const description =
+                entry.queryText ??
+                [entry.origin?.label, entry.destination?.label].join(' → ');
+              return (
+                <View key={entry.id} role="listitem" style={styles.itemRow}>
+                  <Text style={styles.itemTitle}>
+                    {entry.entryType === 'search'
+                      ? `${t('historySearchPrefix')}: ${entry.queryText ?? ''}`
+                      : `${t('historyRoutePrefix')}: ${entry.origin?.label ?? ''} → ${entry.destination?.label ?? ''}`}
+                  </Text>
+                  <View style={styles.actionRow}>
+                    <Pressable
+                      accessibilityLabel={`${t('repeatAction')} · ${description}`}
+                      accessibilityRole="button"
+                      onPress={() => repeatHistoryEntry(entry)}
+                      style={styles.secondaryButton}
+                    >
+                      <Text style={styles.secondaryButtonText}>
+                        {t('repeatAction')}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityLabel={`${t('deleteAction')} · ${description}`}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        void deleteHistoryEntry(entry.id).catch((cause: unknown) =>
+                          onError(
+                            cause instanceof Error
+                              ? cause.message
+                              : t('historyEntryDeleteFailed'),
+                          ),
+                        )
+                      }
+                      style={styles.neutralButton}
+                    >
+                      <Text style={styles.neutralButtonText}>{t('deleteAction')}</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
         )}
       </View>
     </>
@@ -249,6 +282,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800', flex: 1 },
   copy: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  list: { gap: 10 },
   itemRow: {
     gap: 6,
     paddingVertical: 8,
