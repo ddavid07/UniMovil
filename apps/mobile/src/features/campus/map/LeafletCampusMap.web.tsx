@@ -234,11 +234,7 @@ export function LeafletCampusMap({
             position={[place.coordinates.latitude, place.coordinates.longitude]}
             title={`${place.name}, ${placeCategoryName(place)}`}
           >
-            {place.id === selectedId && (
-              <Tooltip direction="top" permanent>
-                {place.name}
-              </Tooltip>
-            )}
+            <Tooltip direction="top">{place.name}</Tooltip>
           </Marker>
         ))}
         {transitRoute && (
@@ -316,16 +312,7 @@ export function LeafletCampusMap({
               position={[stop.coordinates.latitude, stop.coordinates.longitude]}
               title={`${stop.name}, parada de autobús`}
             >
-              <Tooltip
-                direction="top"
-                permanent={
-                  stop.id === selectedTransitStop?.id ||
-                  isBoardingStop ||
-                  isAlightingStop
-                }
-              >
-                {tooltipLabel}
-              </Tooltip>
+              <Tooltip direction="top">{tooltipLabel}</Tooltip>
             </Marker>
           );
         })}
@@ -359,7 +346,7 @@ export function LeafletCampusMap({
               title={label}
               zIndexOffset={isSelected ? 1200 : 1000}
             >
-              <Tooltip permanent={isSelected}>{notice.title}</Tooltip>
+              <Tooltip>{notice.title}</Tooltip>
             </Marker>
           );
         })}

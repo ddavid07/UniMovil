@@ -468,6 +468,11 @@ async function verifyViewport(browser, viewport) {
     await page
       .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
       .waitFor();
+    assert.equal(
+      await page.locator('.leaflet-tooltip').count(),
+      0,
+      'Selecting a place should not leave a permanent tooltip open over nearby markers.',
+    );
     await page.getByText('Información antigua · revisión pendiente.').waitFor();
     await page.getByRole('button', { name: /Accesibilidad y movilidad/ }).click();
     await page.getByRole('heading', { name: 'Rampa de la biblioteca' }).waitFor();
@@ -512,6 +517,11 @@ async function verifyViewport(browser, viewport) {
       .first();
     await stopButton.scrollIntoViewIfNeeded();
     await stopButton.click();
+    assert.equal(
+      await page.locator('.leaflet-tooltip').count(),
+      0,
+      'Selecting a transit stop should not leave a permanent tooltip open over nearby markers.',
+    );
 
     await page.getByRole('heading', { name: /^Línea 44:/ }).waitFor();
     await page

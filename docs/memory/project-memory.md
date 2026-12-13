@@ -6,7 +6,7 @@
 - **Titulación:** Doble Grado en Ingeniería Informática y Matemáticas.
 - **Centro:** Facultad de Informática, Universidad Complutense de Madrid (UCM).
 - **Curso académico:** 2026/2027.
-- **Fecha de corte documental:** 12 de diciembre de 2026.
+- **Fecha de corte documental:** 13 de diciembre de 2026.
 - **Equipo y responsabilidades:** Equipo UniMovil. Las responsabilidades de Product Owner, Scrum Master y Developers se describen en la [metodología](../methodology/README.md).
 - **Repositorio de código y documentación versionada:** [github.com/ddavid07/UniMovil](https://github.com/ddavid07/UniMovil).
 - **Wiki del proyecto:** [Wiki de UniMovil](https://github.com/ddavid07/UniMovil/wiki).
@@ -240,9 +240,9 @@ Las decisiones de arquitectura y configuración aceptadas se encuentran en los [
 | [10 — administración de catálogo](../iterations/sprint-10/README.md)              | Integrado en `main` (`#85`–`#87`, `#89`, `#92`: `ADR-0020`, migración `0006`, gestión administrativa y consumo público de catálogo/accesibilidad/salud/roles). CI de PR #92, incluida integración Supabase local y exportaciones/plataformas, pasó; el Product Owner aceptó el incremento. La validación nativa Android no se ejecutó y está documentada como excepción.                     |
 | [11 — importación y salud de fuentes](../iterations/sprint-11/README.md)          | Cerrado y aceptado el 12/12/2026: `ADR-0021`, migración `0007`, API/importación GTFS, administración y clientes públicos (`#97`–`#99`); CI de PR #100 pasó RBAC, ZIP hostil, Supabase local, exportaciones y smoke web. Validación nativa Android/iOS exceptuada y riesgo aceptado.                                                                                                          |
 | [12 — preferencias y notificaciones](../iterations/sprint-12/README.md)           | Cerrado y aceptado el 12/12/2026 mediante PR #109: ADR-0022/0023, migraciones `0008`/`0009`, preferencias, rutas, historial, enlaces, localización y buzón privado. CI de Supabase local, exportaciones y smoke web pasaron. Validación nativa Android/iOS exceptuada y riesgo aceptado.                                                                                                     |
-| [13 — resiliencia y preparación de versión](../iterations/sprint-13/README.md)    | En curso: `HU-094` integrada en `main` (`#115`); corte 2 de accesibilidad (`HU-095`, `T4`–`T5`) en `feat/sprint-13-accessibility-hu095` con regresión Jest/Admin/`320 px` web; pendientes `HU-096`/`HU-098`, recorrido manual lector de pantalla/nativo y cierre PO.                                                                                                                         |
+| [13 — resiliencia y preparación de versión](../iterations/sprint-13/README.md)    | En curso: `HU-094` integrada en `main` (`#115`); corte 2 de accesibilidad y mejoras de mapa/rutas (`HU-095`, `T4`–`T5`, tooltips bajo puntero, respaldo GTFS a `<= 900 m`, giros peatonales) en `feat/sprint-13-accessibility-hu095` con regresión Jest/Admin/`320 px` web; pendientes `HU-096`/`HU-098`, recorrido manual lector de pantalla/nativo y cierre PO.                            |
 
-Los Sprints 1–12 están cerrados e integrados, con las excepciones nativas específicas documentadas para los Sprints 10–12. Para Sprint 13 se completó el refinamiento PO de las cuatro historias candidatas; no consta selección de Developers ni ejecución o cierre del Sprint. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
+Los Sprints 1–12 están cerrados e integrados, con las excepciones nativas específicas documentadas para los Sprints 10–12. En Sprint 13 están implementados `HU-094` (`#115`) y el corte `HU-095` (`feat/sprint-13-accessibility-hu095`); quedan pendientes `HU-096`/`HU-098`, validación manual y el cierre del Sprint. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
 
 ---
 
@@ -252,7 +252,7 @@ Los Sprints 1–12 están cerrados e integrados, con las excepciones nativas esp
 
 Los informes de Sprint registran las comprobaciones realizadas en cada incremento. Entre ellas figuran pruebas de dominio, componentes, API e integración con Supabase local, validación de builds, exportaciones de plataformas y recorridos web. La evidencia se consulta en cada [plan y cierre de Sprint](../iterations/README.md); esta memoria no suma resultados de ejecuciones distintas en una cifra única.
 
-La matriz de navegador automatizada cubre Chromium en escritorio (1280 × 800) y ventana estrecha (390 × 844). No equivale a una validación completa de Firefox, Safari, Edge o lectores de pantalla. La ejecución nativa Android se registró en un emulador Android API 36 en Sprints anteriores; en los Sprints 10 y 11 no se ejecutaron pruebas nativas Android por decisión PO, y las exportaciones JavaScript no se presentan como sustituto. No se realizaron builds ni pruebas nativas iOS por falta de macOS/Xcode.
+La matriz de navegador automatizada cubre Chromium en escritorio (1280 × 800), ventana estrecha (390 × 844) y reflow WCAG (320 × 640). No equivale a una validación completa de Firefox, Safari, Edge o lectores de pantalla. La ejecución nativa Android se registró en un emulador Android API 36 en Sprints anteriores; en los Sprints 10 y 11 no se ejecutaron pruebas nativas Android por decisión PO, y las exportaciones JavaScript no se presentan como sustituto. No se realizaron builds ni pruebas nativas iOS por falta de macOS/Xcode.
 
 Las comprobaciones con autenticación, cuentas, favoritos e incidencias usan Supabase local e identidades sintéticas. Las pruebas no enviaron mensajes a cuentas reales y no existe un entorno de producción configurado.
 
@@ -270,4 +270,4 @@ Las comprobaciones con autenticación, cuentas, favoritos e incidencias usan Sup
 
 Los primeros siete incrementos establecen una base pública de mapa, búsqueda y movilidad y amplían después la experiencia con cuentas e incidencias. La documentación mantiene separados los hechos comprobados, las fuentes externas, las decisiones aceptadas y los planes futuros. El estado detallado de cada historia se conserva en el Product Backlog y no se deduce solo de que exista código.
 
-El trabajo de los Sprints 8–12 está cerrado. Sprint 12 amplió la cuenta con privacidad, preferencias, rutas compartidas y notificaciones; para Sprint 13 están refinadas las historias de resiliencia, accesibilidad, ayuda y preparación de versión, y queda pendiente su selección e implementación. La memoria se actualizará junto con las historias, decisiones, verificaciones y cambios de alcance que produzcan esos incrementos.
+El trabajo de los Sprints 8–12 está cerrado. En el Sprint 13 están integrados los estados de error (`HU-094`, `#115`) y preparado el corte de accesibilidad y mejoras de mapa/rutas (`HU-095`, `feat/sprint-13-accessibility-hu095`); quedan pendientes ayuda y notas de versión (`HU-096`/`HU-098`), recorrido manual de accesibilidad, pruebas nativas aplicables y aceptación PO. La memoria se actualizará junto con las historias, decisiones, verificaciones y cambios de alcance que produzcan esos incrementos.
