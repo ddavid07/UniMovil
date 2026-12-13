@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { stdout } from 'node:process';
-import { fileURLToPath, URL } from 'node:url';
+import { fileURLToPath, URL, URLSearchParams } from 'node:url';
 import { chromium } from 'playwright';
 
 const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -275,8 +275,74 @@ async function verifyNotices(page) {
   await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
 }
 
+async function verifyPrivateInbox(page) {
+  const user = { id: 'smoke-user', email: 'smoke@example.invalid' };
+  const notification = {
+    id: '11111111-1111-4111-8111-111111111111',
+    category: 'general',
+    eventType: 'notice_published',
+    resourceType: 'notice',
+    resourceId: publicNotice.publicId,
+    createdAt: new Date().toISOString(),
+    readAt: null,
+  };
+  const responses = new Map([
+    ['/api/auth/session', { user }],
+    ['/api/me', { ...user, relationship: 'student' }],
+    ['/api/me/favorites', { favorites: [] }],
+    ['/api/me/preferences', {}],
+    ['/api/me/personal-data', {}],
+    ['/api/me/saved-routes', { routes: [] }],
+    ['/api/me/history', { entries: [] }],
+    ['/api/me/notifications', { notifications: [notification] }],
+  ]);
+  const readPath = `/api/me/notifications/${notification.id}/read`;
+  let markedRead = false;
+  await page.route(
+    (url) => responses.has(url.pathname) || url.pathname === readPath,
+    (route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      const headers = {
+        'Access-Control-Allow-Origin': baseUrl,
+        'Access-Control-Allow-Credentials': 'true',
+        'Access-Control-Allow-Methods': 'GET, PATCH, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      };
+      if (request.method() === 'OPTIONS')
+        return route.fulfill({ status: 204, headers });
+      if (path === readPath && request.method() === 'PATCH') {
+        markedRead = true;
+        notification.readAt = new Date().toISOString();
+        return route.fulfill({ headers, json: { notification } });
+      }
+      return route.fulfill({ headers, json: responses.get(path) });
+    },
+  );
+  await page.goto(`${baseUrl}/account`, { waitUntil: 'networkidle' });
+  await page
+    .getByTestId('notifications-permission-card')
+    .getByText('No disponible en esta superficie')
+    .waitFor();
+  await page.getByRole('heading', { name: 'Avisos de tu cuenta' }).waitFor();
+  await page.getByRole('button', { name: /Nuevo aviso del campus/ }).click();
+  await page.waitForURL(
+    (url) =>
+      url.pathname === '/notices' &&
+      url.searchParams.get('noticeId') === publicNotice.publicId,
+  );
+  assert.ok(markedRead, 'Opening the inbox entry must mark it as read');
+  await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
+}
+
 async function verifyViewport(browser, viewport) {
   const page = await browser.newPage({ viewport });
+  await page.addInitScript(() => {
+    Object.defineProperty(globalThis, 'Notification', {
+      configurable: true,
+      value: undefined,
+    });
+  });
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.route(`${baseUrl}/**`, serveExport);
@@ -412,14 +478,37 @@ async function verifyViewport(browser, viewport) {
     await verifyNotices(page);
     await checkPageWidth(page, viewport);
 
-    await page.goto(`${baseUrl}/?v=1&share=place&placeId=smoke-library`, {
+    const privateMarker = 'qa-private-marker';
+    const injected = new URLSearchParams({
+      token: privateMarker,
+      email: `${privateMarker}@example.invalid`,
+      userId: privateMarker,
+    });
+    await page.goto(`${baseUrl}/?v=1&share=place&placeId=inexistente&${injected}`, {
+      waitUntil: 'networkidle',
+    });
+    await page
+      .getByText('El lugar compartido ya no está disponible o fue desactivado.')
+      .waitFor();
+    assert.equal(
+      (await page.locator('body').innerText()).includes(privateMarker),
+      false,
+    );
+    await page.getByLabel('Buscar lugares del campus').fill('biblioteca');
+    await page
+      .getByRole('button', { name: /Biblioteca publicada/i })
+      .first()
+      .waitFor();
+    await page.goto(`${baseUrl}/?v=1&share=place&placeId=smoke-library&${injected}`, {
       waitUntil: 'networkidle',
     });
     await page
       .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
       .waitFor();
     await page.getByTestId('share-place-button').click();
-    await page.getByTestId('share-place-feedback').waitFor();
+    const feedback = await page.getByTestId('share-place-feedback').innerText();
+    assert.match(feedback, /placeId=smoke-library/);
+    assert.doesNotMatch(feedback, /token=|email=|userId=|qa-private-marker/);
 
     await page.getByRole('link', { name: 'Cuenta', exact: true }).click();
     await page.waitForURL((url) => url.pathname === '/account');
@@ -427,16 +516,51 @@ async function verifyViewport(browser, viewport) {
       .getByRole('heading', { name: 'Idioma y formato de presentación' })
       .waitFor();
     await page.getByTestId('location-permission-card').waitFor();
-    await page.getByTestId('notifications-permission-card').waitFor();
+    const permissionCard = page.getByTestId('notifications-permission-card');
+    await permissionCard.getByText('No disponible en esta superficie').waitFor();
+    assert.equal(await permissionCard.getByRole('button').count(), 0);
     await page.getByTestId('lang-option-en').click();
     await page.getByRole('heading', { name: 'Your account and preferences' }).waitFor();
+    await page.getByRole('radio', { name: 'Imperial (ft / mi)' }).click();
+    await page
+      .getByRole('radio', { name: 'Imperial (ft / mi)', checked: true })
+      .waitFor();
+    const [origin, destination] = routePlaces;
+    const routeParams = new URLSearchParams({
+      v: '1',
+      share: 'route',
+      ok: 'place',
+      or: origin.publicId,
+      ol: origin.name,
+      dk: 'place',
+      dr: destination.publicId,
+      dl: destination.name,
+    });
+    await page.goto(`${baseUrl}/?${routeParams}`, { waitUntil: 'networkidle' });
+    await page
+      .getByRole('radio', { name: /\d[\d.]* (ft|mi) ·/ })
+      .first()
+      .waitFor();
+    await page.getByRole('link', { name: 'Account', exact: true }).click();
     await page.getByTestId('lang-option-es').click();
+    await page.getByRole('radio', { name: 'Métrico (m / km)' }).click();
+    await page
+      .getByRole('radio', { name: 'Métrico (m / km)', checked: true })
+      .waitFor();
     await page.getByRole('heading', { name: 'Tu cuenta y preferencias' }).waitFor();
+    await checkPageWidth(page, viewport);
+    await page.goto(`${baseUrl}/?${routeParams}`, { waitUntil: 'networkidle' });
+    await page
+      .getByRole('radio', { name: /\d[\d,]* (m|km) ·/ })
+      .first()
+      .waitFor();
+
+    await verifyPrivateInbox(page);
     await checkPageWidth(page, viewport);
 
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
     stdout.write(
-      `Web smoke passed for /, /incidents and /notices at ${viewport.width} × ${viewport.height}\n`,
+      `Web smoke passed for /, /incidents, /notices and /account at ${viewport.width} × ${viewport.height}\n`,
     );
   } finally {
     await page.close();
