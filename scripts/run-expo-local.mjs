@@ -25,6 +25,8 @@ const localEnvironment = Object.fromEntries(
       return [line.slice(0, separator), line.slice(separator + 1)];
     }),
 );
+// Stable Metro module identifiers keep web chunk names consistent across exports.
+if (command === 'export:web') localEnvironment.EXPO_USE_METRO_REQUIRE = '1';
 const child = spawn('npm', ['run', command, '--workspace=@unimovil/mobile'], {
   cwd: process.cwd(),
   env: { ...process.env, ...localEnvironment },

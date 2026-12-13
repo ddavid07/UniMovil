@@ -29,6 +29,9 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
+      - name: Use pinned npm version
+        run: npm install --global npm@11.20.0
+
       - name: Install dependencies
         run: npm ci
 
@@ -40,6 +43,9 @@ jobs:
 
       - name: Type-check
         run: npm run typecheck
+
+      - name: Run script and governance tests
+        run: npm run test:scripts
 
       - name: Run tests
         run: npm run test:ci
@@ -75,8 +81,67 @@ jobs:
       - name: Export web application
         run: npm run export:web
 
+      - name: Verify reproducible build manifests and digests
+        run: npm run build:verify -- --require-dist --write tmp/build-manifest.json
+
+      - name: Compare a second web export against the first
+        run: |
+          npm run export:web
+          npm run build:verify -- --require-dist --write tmp/repeated-manifest.json
+          cmp tmp/build-manifest.json tmp/repeated-manifest.json
+
       - name: Install Chromium for browser smoke tests
         run: npx playwright install --with-deps chromium
 
       - name: Smoke-test the web application
-        run: npm run test:web
+        run: npm run test:web -- --browsers chromium --report tmp/chromium-smoke-report.json
+
+      - name: Upload reproducible web and bundle evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-web-build-evidence
+          retention-days: 14
+          if-no-files-found: ignore
+          path: |
+            tmp/build-manifest.json
+            tmp/repeated-manifest.json
+            tmp/chromium-smoke-report.json
+
+  web-browser-matrix:
+    name: Browser matrix smoke test (Firefox & WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Use pinned npm version
+        run: npm install --global npm@11.20.0
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Export web application
+        run: npm run export:web
+
+      - name: Install Firefox and WebKit for browser matrix
+        run: npx playwright install --with-deps firefox webkit
+
+      - name: Run web smoke test across Firefox and WebKit
+        run: npm run test:web -- --browsers firefox,webkit --report tmp/browser-matrix-report.json
+
+      - name: Upload browser matrix evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ci-browser-matrix-evidence
+          retention-days: 14
+          if-no-files-found: ignore
+          path: tmp/browser-matrix-report.json
