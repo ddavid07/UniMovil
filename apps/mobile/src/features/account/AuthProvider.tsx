@@ -1,3 +1,4 @@
+import { HttpFailure } from '../../shared/errors';
 import {
   createContext,
   useCallback,
@@ -36,15 +37,6 @@ export { API_BASE_URL };
 function userFromSession(session: Session | null): SessionUser | null {
   if (!session) return null;
   return { id: session.user.id, email: session.user.email ?? null };
-}
-
-async function readError(response: Response): Promise<string> {
-  const result = (await response.json().catch(() => ({}))) as {
-    message?: string | readonly string[];
-  };
-  if (typeof result.message === 'string') return result.message;
-  if (Array.isArray(result.message)) return Array.from(result.message).join(' ');
-  return 'No se pudo completar la solicitud.';
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
@@ -104,7 +96,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const headers = new Headers(init.headers);
     if (Platform.OS !== 'web') {
       const { data } = await getMobileSupabaseClient().auth.getSession();
-      if (!data.session) throw new Error('Inicia sesión para continuar.');
+      if (!data.session) throw new HttpFailure(401);
       headers.set('Authorization', `Bearer ${data.session.access_token}`);
     }
     if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
@@ -115,7 +107,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       headers,
       credentials: Platform.OS === 'web' ? 'include' : 'omit',
     });
-    if (!response.ok) throw new Error(await readError(response));
+    if (!response.ok) throw new HttpFailure(response.status);
     return response;
   }, []);
 
@@ -128,7 +120,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
           credentials: 'include',
           body: JSON.stringify({ email, password }),
         });
-        if (!response.ok) throw new Error(await readError(response));
+        if (!response.ok) throw new HttpFailure(response.status);
         const result = (await response.json()) as { message: string };
         return result.message;
       }
@@ -156,7 +148,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         credentials: 'include',
         body: JSON.stringify({ email, password }),
       });
-      if (!response.ok) throw new Error(await readError(response));
+      if (!response.ok) throw new HttpFailure(response.status);
       const result = (await response.json()) as { user: SessionUser };
       setUser(result.user);
       return;
@@ -194,7 +186,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         credentials: 'include',
         body: JSON.stringify({ email }),
       });
-      if (!response.ok) throw new Error(await readError(response));
+      if (!response.ok) throw new HttpFailure(response.status);
       return;
     }
     const { error } = await getMobileSupabaseClient().auth.resetPasswordForEmail(
@@ -218,7 +210,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
           credentials: 'include',
           body: JSON.stringify({ accessToken, password }),
         });
-        if (!response.ok) throw new Error(await readError(response));
+        if (!response.ok) throw new HttpFailure(response.status);
         return;
       }
       const { error } = await getMobileSupabaseClient().auth.updateUser({ password });

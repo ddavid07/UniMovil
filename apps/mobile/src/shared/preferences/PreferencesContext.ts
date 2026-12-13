@@ -1,3 +1,4 @@
+import type { Failure } from '../errors';
 import { createContext, useContext } from 'react';
 import {
   DEFAULT_USER_PREFERENCES,
@@ -39,7 +40,7 @@ export interface PreferencesContextValue {
   notifications: readonly PersonalNotification[];
   personalData: PersonalDataOverview | null;
   syncing: boolean;
-  syncError: string;
+  syncError: Failure | '';
   t: (key: TranslationKey) => string;
   updatePreferences: (patch: UserPreferencesPatchInput) => Promise<void>;
   resetPreferences: (section?: PreferenceResetSection) => Promise<void>;

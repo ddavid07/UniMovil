@@ -1,3 +1,9 @@
+import {
+  StateBanner,
+  confirmDiscard,
+  classifyFailure,
+  type Failure,
+} from '../../shared/errors';
 import { useCallback, useEffect, useState } from 'react';
 import {
   AppState,
@@ -120,11 +126,24 @@ export function PreferencesPanel({
     preferences,
     personalData,
     syncError,
+    refreshAccountData,
     t,
     updatePreferences,
     resetPreferences,
   } = usePreferences();
 
+  const [editingHours, setEditingHours] = useState(false);
+  const [failure, setFailure] = useState<Failure | null>(null);
+  function reset(section: Parameters<typeof resetPreferences>[0]) {
+    confirmDiscard(t, () => {
+      setFailure(null);
+      void resetPreferences(section)
+        .then(() => {
+          if (section === 'notifications') setEditingHours(false);
+        })
+        .catch((cause) => setFailure(classifyFailure(cause)));
+    });
+  }
   const [permissions, setPermissions] = useState<DevicePermissionsSnapshot>({
     location: 'undetermined',
     locationServicesEnabled: true,
@@ -134,9 +153,10 @@ export function PreferencesPanel({
   const [quietEnd, setQuietEnd] = useState(preferences.quietHoursEnd ?? '08:00');
 
   useEffect(() => {
+    if (editingHours) return;
     setQuietStart(preferences.quietHoursStart ?? '22:00');
     setQuietEnd(preferences.quietHoursEnd ?? '08:00');
-  }, [preferences.quietHoursEnd, preferences.quietHoursStart]);
+  }, [editingHours, preferences.quietHoursEnd, preferences.quietHoursStart]);
 
   const refreshPermissions = useCallback(async () => {
     const snapshot = await devicePermissionsGateway.readStatus();
@@ -158,6 +178,7 @@ export function PreferencesPanel({
     successMessage?: string,
   ): Promise<void> {
     onError('');
+    setFailure(null);
     const parsed = userPreferencesPatchSchema.safeParse(patch);
     if (!parsed.success) {
       onError(
@@ -171,9 +192,11 @@ export function PreferencesPanel({
     }
     try {
       await updatePreferences(parsed.data);
+      if ('quietHoursStart' in patch || 'quietHoursEnd' in patch)
+        setEditingHours(false);
       if (successMessage) onNotice(successMessage);
     } catch (cause) {
-      onError(cause instanceof Error ? cause.message : t('preferencesSaveFailed'));
+      setFailure(classifyFailure(cause));
     }
   }
 
@@ -205,7 +228,7 @@ export function PreferencesPanel({
           <Pressable
             accessibilityLabel={`${t('resetSection')} · ${t('presentationTitle')}`}
             accessibilityRole="button"
-            onPress={() => void resetPreferences('presentation')}
+            onPress={() => reset('presentation')}
             style={styles.resetButton}
           >
             <Text style={styles.resetButtonText}>{t('resetSection')}</Text>
@@ -359,7 +382,7 @@ export function PreferencesPanel({
               <Pressable
                 accessibilityLabel={`${t('resetSection')} · ${t('mobilityPrefsTitle')}`}
                 accessibilityRole="button"
-                onPress={() => void resetPreferences('mobility')}
+                onPress={() => reset('mobility')}
                 style={styles.resetButton}
               >
                 <Text style={styles.resetButtonText}>{t('resetSection')}</Text>
@@ -404,7 +427,7 @@ export function PreferencesPanel({
               <Pressable
                 accessibilityLabel={`${t('resetSection')} · ${t('notificationPrefsTitle')}`}
                 accessibilityRole="button"
-                onPress={() => void resetPreferences('notifications')}
+                onPress={() => reset('notifications')}
                 style={styles.resetButton}
               >
                 <Text style={styles.resetButtonText}>{t('resetSection')}</Text>
@@ -453,7 +476,10 @@ export function PreferencesPanel({
                 <Text style={styles.explanation}>{t('quietHoursStartLabel')}</Text>
                 <TextInput
                   accessibilityLabel={t('quietHoursStartLabel')}
-                  onChangeText={setQuietStart}
+                  onChangeText={(value) => {
+                    setEditingHours(true);
+                    setQuietStart(value);
+                  }}
                   placeholder="22:00"
                   style={styles.input}
                   value={quietStart}
@@ -463,7 +489,10 @@ export function PreferencesPanel({
                 <Text style={styles.explanation}>{t('quietHoursEndLabel')}</Text>
                 <TextInput
                   accessibilityLabel={t('quietHoursEndLabel')}
-                  onChangeText={setQuietEnd}
+                  onChangeText={(value) => {
+                    setEditingHours(true);
+                    setQuietEnd(value);
+                  }}
                   placeholder="08:00"
                   style={styles.input}
                   value={quietEnd}
@@ -519,10 +548,11 @@ export function PreferencesPanel({
         </>
       ) : null}
 
-      {syncError ? (
-        <Text accessibilityRole="alert" style={styles.syncError}>
-          {syncError}
-        </Text>
+      {failure || syncError ? (
+        <StateBanner
+          state={failure || syncError || 'unknown'}
+          onRetry={failure ? undefined : refreshAccountData}
+        />
       ) : null}
     </>
   );

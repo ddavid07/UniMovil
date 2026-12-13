@@ -1,3 +1,4 @@
+import { classifyFailure, type Failure } from '../errors';
 import {
   useCallback,
   useEffect,
@@ -45,7 +46,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
   );
   const [personalData, setPersonalData] = useState<PersonalDataOverview | null>(null);
   const [syncing, setSyncing] = useState(false);
-  const [syncError, setSyncError] = useState('');
+  const [syncError, setSyncError] = useState<Failure | ''>('');
   const preferencesRef = useRef(preferences);
   preferencesRef.current = preferences;
 
@@ -77,6 +78,15 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
           request('/me/notifications'),
         ]);
 
+      const rejected = [
+        prefsRes,
+        routesRes,
+        historyRes,
+        personalRes,
+        notificationsRes,
+      ].find((result) => result.status === 'rejected');
+      if (rejected?.status === 'rejected')
+        setSyncError(classifyFailure(rejected.reason));
       let activePreferences = preferencesRef.current;
 
       if (prefsRes.status === 'fulfilled') {
@@ -132,11 +142,7 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
         }
       }
     } catch (cause) {
-      setSyncError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudieron sincronizar tus preferencias.',
-      );
+      setSyncError(classifyFailure(cause));
     } finally {
       setSyncing(false);
     }
@@ -189,16 +195,13 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
           });
         }
       } catch (cause) {
-        const message =
-          cause instanceof Error
-            ? cause.message
-            : 'No se pudieron guardar las preferencias.';
+        const message = classifyFailure(cause);
         setSyncError(message);
-        await refreshAccountData();
+
         throw cause instanceof Error ? cause : new Error(message);
       }
     },
-    [refreshAccountData, request, user],
+    [request, user],
   );
 
   const resetPreferences = useCallback(
@@ -240,16 +243,13 @@ export function PreferencesProvider({ children }: PropsWithChildren) {
           });
         }
       } catch (cause) {
-        const message =
-          cause instanceof Error
-            ? cause.message
-            : 'No se pudieron restablecer las preferencias.';
+        const message = classifyFailure(cause);
         setSyncError(message);
-        await refreshAccountData();
+
         throw cause instanceof Error ? cause : new Error(message);
       }
     },
-    [refreshAccountData, request, user],
+    [request, user],
   );
 
   const createSavedRoute = useCallback(

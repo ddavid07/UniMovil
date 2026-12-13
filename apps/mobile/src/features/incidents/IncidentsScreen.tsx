@@ -1,6 +1,13 @@
+import {
+  StateBanner,
+  classifyFailure,
+  HttpFailure,
+  confirmDiscard,
+  type Failure,
+} from '../../shared/errors';
 import * as ImagePicker from 'expo-image-picker';
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -92,7 +99,42 @@ function IncidentContent({
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
   const [photos, setPhotos] = useState<readonly SelectedPhoto[]>([]);
-  const [idempotencyKey, setIdempotencyKey] = useState('');
+  const keyRef = useRef('');
+  const sending = useRef(false);
+  const [feedFailure, setFeedFailure] = useState<Failure | null>(null);
+  const [ownFailure, setOwnFailure] = useState<Failure>('unknown');
+  const [sendFailure, setSendFailure] = useState<Failure | null>(null);
+  const dirty = !!(
+    description ||
+    latitude ||
+    longitude ||
+    placeSearch ||
+    priority ||
+    photos.length ||
+    category !== 'access_obstruction'
+  );
+  function resetDraft() {
+    setDescription('');
+    setPlaceSearch('');
+    setLatitude('');
+    setLongitude('');
+    setPriority('');
+    setPhotos([]);
+    setCategory('access_obstruction');
+    setSendFailure(null);
+    setError('');
+    keyRef.current = '';
+  }
+  function leave(action: () => void) {
+    if (sending.current) return;
+    if (dirty)
+      confirmDiscard(t, () => {
+        resetDraft();
+        action();
+      });
+    else action();
+  }
+
   const [busy, setBusy] = useState(false);
   const [loadingFeed, setLoadingFeed] = useState(true);
   const [error, setError] = useState('');
@@ -113,21 +155,18 @@ function IncidentContent({
 
   const loadFeed = useCallback(async (): Promise<void> => {
     setLoadingFeed(true);
+    setFeedFailure(null);
     try {
       const query = new URLSearchParams();
       if (categoryFilter !== 'all') query.set('category', categoryFilter);
       if (statusFilter !== 'all') query.set('status', statusFilter);
       const suffix = query.size > 0 ? `?${query.toString()}` : '';
       const response = await fetch(`${API_BASE_URL}/incidents${suffix}`);
-      if (!response.ok) throw new Error('No se pudo cargar la consulta pública.');
+      if (!response.ok) throw new HttpFailure(response.status);
       const result = (await response.json()) as { incidents: PublicIncident[] };
       setFeed(result.incidents);
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo cargar la consulta pública.',
-      );
+      setFeedFailure(classifyFailure(cause));
       setFeed([]);
     } finally {
       setLoadingFeed(false);
@@ -142,7 +181,8 @@ function IncidentContent({
       const result = (await response.json()) as { incidents: OwnIncident[] };
       setOwnIncidents(result.incidents);
       setOwnListState('ready');
-    } catch {
+    } catch (cause) {
+      setOwnFailure(classifyFailure(cause));
       setOwnListState('error');
     }
   }, [request, user]);
@@ -220,9 +260,11 @@ function IncidentContent({
       return;
     }
 
+    if (sending.current) return;
+    sending.current = true;
     setBusy(true);
-    const key = idempotencyKey || newIdempotencyKey();
-    setIdempotencyKey(key);
+    setSendFailure(null);
+    const key = (keyRef.current ||= newIdempotencyKey());
     try {
       const form = new FormData();
       form.append('category', category);
@@ -256,21 +298,12 @@ function IncidentContent({
       setNotice(
         `Incidencia ${result.publicId} recibida. Estado: ${INCIDENT_STATUS_LABELS[result.status]}. Se mantiene privada mientras se revisa.`,
       );
-      setDescription('');
-      setPlaceSearch('');
-      setLatitude('');
-      setLongitude('');
-      setPriority('');
-      setPhotos([]);
-      setIdempotencyKey('');
+      resetDraft();
       await loadOwnIncidents();
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo enviar la incidencia. Puedes reintentar.',
-      );
+      setSendFailure(classifyFailure(cause));
     } finally {
+      sending.current = false;
       setBusy(false);
     }
   }
@@ -278,12 +311,18 @@ function IncidentContent({
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.topBar}>
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => leave(() => router.replace('/'))}
+        >
           <Text style={styles.link}>{t('navBackToCampus')}</Text>
         </Pressable>
-        <Link href="/account" style={styles.link}>
-          Cuenta y favoritos
-        </Link>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => leave(() => router.push('/account'))}
+        >
+          <Text style={styles.link}>Cuenta y favoritos</Text>
+        </Pressable>
       </View>
       <View style={styles.header}>
         <Text style={styles.eyebrow}>UNIMOVIL · CAMPUS DE MONCLOA</Text>
@@ -401,6 +440,8 @@ function IncidentContent({
         ) : null}
         {loadingFeed ? (
           <ActivityIndicator color={colors.universityRed} />
+        ) : feedFailure ? (
+          <StateBanner state={feedFailure} onRetry={loadFeed} />
         ) : visibleFeed.length === 0 ? (
           <Text style={styles.body}>
             No hay incidencias publicadas en esta categoría.
@@ -428,7 +469,10 @@ function IncidentContent({
                   Actualizada {localDate(incident.updatedAt)} · ubicación aproximada{' '}
                   {incident.latitude.toFixed(4)}, {incident.longitude.toFixed(4)}
                 </Text>
-                <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
+                <Pressable
+                  accessibilityRole="link"
+                  onPress={() => leave(() => router.replace('/'))}
+                >
                   <Text style={styles.link}>Ver mapa del campus</Text>
                 </Pressable>
                 {user ? (
@@ -459,134 +503,153 @@ function IncidentContent({
               manualmente; no usamos la ubicación del dispositivo en este formulario.
             </Text>
             <Text style={styles.label}>Categoría</Text>
-            <View style={styles.optionRow}>
-              {CATEGORY_OPTIONS.map((item) => (
-                <FilterButton
-                  key={item}
-                  label={INCIDENT_CATEGORY_LABELS[item]}
-                  selected={category === item}
-                  onPress={() => setCategory(item)}
-                />
-              ))}
-            </View>
-            <TextInput
-              accessibilityLabel="Buscar lugar para ubicar la incidencia"
-              onChangeText={(value) => {
-                setPlaceSearch(value);
-                setShowSuggestions(true);
-              }}
-              onFocus={() => setShowSuggestions(true)}
-              placeholder="Elige un lugar del campus"
-              style={styles.input}
-              value={placeSearch}
-            />
-            {suggestions.length > 0 && (
-              <View style={styles.suggestions}>
-                {suggestions.map((place) => (
-                  <Pressable
-                    accessibilityRole="button"
-                    key={place.id}
-                    onPress={() => {
-                      setPlaceSearch(place.name);
-                      setLatitude(String(place.coordinates.latitude));
-                      setLongitude(String(place.coordinates.longitude));
-                      setShowSuggestions(false);
-                    }}
-                    style={styles.suggestion}
-                  >
-                    <Text style={styles.body}>{place.name}</Text>
-                  </Pressable>
+            <View pointerEvents={busy ? 'none' : 'auto'}>
+              <View style={styles.optionRow}>
+                {CATEGORY_OPTIONS.map((item) => (
+                  <FilterButton
+                    key={item}
+                    label={INCIDENT_CATEGORY_LABELS[item]}
+                    selected={category === item}
+                    onPress={() => setCategory(item)}
+                  />
                 ))}
               </View>
-            )}
-            <View style={styles.coordinateRow}>
               <TextInput
-                accessibilityLabel="Latitud de la incidencia"
-                keyboardType="decimal-pad"
-                onChangeText={setLatitude}
-                placeholder="Latitud"
-                style={[styles.input, styles.coordinateInput]}
-                value={latitude}
+                accessibilityLabel="Buscar lugar para ubicar la incidencia"
+                editable={!busy}
+                onChangeText={(value) => {
+                  setPlaceSearch(value);
+                  setShowSuggestions(true);
+                }}
+                onFocus={() => setShowSuggestions(true)}
+                placeholder="Elige un lugar del campus"
+                style={styles.input}
+                value={placeSearch}
               />
-              <TextInput
-                accessibilityLabel="Longitud de la incidencia"
-                keyboardType="decimal-pad"
-                onChangeText={setLongitude}
-                placeholder="Longitud"
-                style={[styles.input, styles.coordinateInput]}
-                value={longitude}
-              />
-            </View>
-            <Text style={styles.meta}>
-              Puedes corregir las coordenadas del lugar. Se comprueban dentro de la
-              cobertura cartográfica aproximada del campus; no es un linde oficial.
-            </Text>
-            <TextInput
-              accessibilityLabel="Descripción de la incidencia"
-              multiline
-              onChangeText={setDescription}
-              placeholder="Describe el problema (1–2.000 caracteres)"
-              style={[styles.input, styles.descriptionInput]}
-              textAlignVertical="top"
-              value={description}
-            />
-            <Text style={styles.label}>Prioridad percibida, opcional</Text>
-            <View style={styles.optionRow}>
-              <FilterButton
-                label="Sin indicar"
-                selected={!priority}
-                onPress={() => setPriority('')}
-              />
-              {PRIORITY_OPTIONS.map((item) => (
-                <FilterButton
-                  key={item}
-                  label={
-                    item === 'low' ? 'Baja' : item === 'normal' ? 'Normal' : 'Alta'
-                  }
-                  selected={priority === item}
-                  onPress={() => setPriority(item)}
+              {suggestions.length > 0 && (
+                <View style={styles.suggestions}>
+                  {suggestions.map((place) => (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={place.id}
+                      onPress={() => {
+                        setPlaceSearch(place.name);
+                        setLatitude(String(place.coordinates.latitude));
+                        setLongitude(String(place.coordinates.longitude));
+                        setShowSuggestions(false);
+                      }}
+                      style={styles.suggestion}
+                    >
+                      <Text style={styles.body}>{place.name}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+              <View style={styles.coordinateRow}>
+                <TextInput
+                  accessibilityLabel="Latitud de la incidencia"
+                  keyboardType="decimal-pad"
+                  editable={!busy}
+                  onChangeText={setLatitude}
+                  placeholder="Latitud"
+                  style={[styles.input, styles.coordinateInput]}
+                  value={latitude}
                 />
-              ))}
-            </View>
-            <View style={styles.sectionHeading}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.label}>Fotografías (opcional)</Text>
-                <Text style={styles.meta}>
-                  JPEG, PNG o WebP · hasta 3 imágenes · máximo 5 MiB cada una
-                </Text>
+                <TextInput
+                  accessibilityLabel="Longitud de la incidencia"
+                  keyboardType="decimal-pad"
+                  editable={!busy}
+                  onChangeText={setLongitude}
+                  placeholder="Longitud"
+                  style={[styles.input, styles.coordinateInput]}
+                  value={longitude}
+                />
               </View>
+              <Text style={styles.meta}>
+                Puedes corregir las coordenadas del lugar. Se comprueban dentro de la
+                cobertura cartográfica aproximada del campus; no es un linde oficial.
+              </Text>
+              <TextInput
+                accessibilityLabel="Descripción de la incidencia"
+                multiline
+                editable={!busy}
+                onChangeText={setDescription}
+                placeholder="Describe el problema (1–2.000 caracteres)"
+                style={[styles.input, styles.descriptionInput]}
+                textAlignVertical="top"
+                value={description}
+              />
+              <Text style={styles.label}>Prioridad percibida, opcional</Text>
+              <View style={styles.optionRow}>
+                <FilterButton
+                  label="Sin indicar"
+                  selected={!priority}
+                  onPress={() => setPriority('')}
+                />
+                {PRIORITY_OPTIONS.map((item) => (
+                  <FilterButton
+                    key={item}
+                    label={
+                      item === 'low' ? 'Baja' : item === 'normal' ? 'Normal' : 'Alta'
+                    }
+                    selected={priority === item}
+                    onPress={() => setPriority(item)}
+                  />
+                ))}
+              </View>
+              <View style={styles.sectionHeading}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.label}>Fotografías (opcional)</Text>
+                  <Text style={styles.meta}>
+                    JPEG, PNG o WebP · hasta 3 imágenes · máximo 5 MiB cada una
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={busy}
+                  onPress={() => void choosePhotos()}
+                  style={styles.secondaryButton}
+                >
+                  <Text style={styles.secondaryButtonText}>Elegir imágenes</Text>
+                </Pressable>
+              </View>
+              {photos.length > 0 && (
+                <View style={styles.photoRow}>
+                  {photos.map((photo, index) => (
+                    <View key={`${photo.uri}-${index}`} style={styles.photoItem}>
+                      <Image
+                        accessibilityLabel={`Vista previa de imagen ${index + 1}`}
+                        source={{ uri: photo.uri }}
+                        style={styles.preview}
+                      />
+                      <Pressable
+                        accessibilityRole="button"
+                        onPress={() =>
+                          setPhotos((current) =>
+                            current.filter((_, itemIndex) => itemIndex !== index),
+                          )
+                        }
+                      >
+                        <Text style={styles.removePhoto}>Quitar</Text>
+                      </Pressable>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </View>
+            {dirty ? (
               <Pressable
                 accessibilityRole="button"
                 disabled={busy}
-                onPress={() => void choosePhotos()}
+                onPress={() => confirmDiscard(t, resetDraft)}
                 style={styles.secondaryButton}
               >
-                <Text style={styles.secondaryButtonText}>Elegir imágenes</Text>
+                <Text style={styles.secondaryButtonText}>{t('discardDraft')}</Text>
               </Pressable>
-            </View>
-            {photos.length > 0 && (
-              <View style={styles.photoRow}>
-                {photos.map((photo, index) => (
-                  <View key={`${photo.uri}-${index}`} style={styles.photoItem}>
-                    <Image
-                      accessibilityLabel={`Vista previa de imagen ${index + 1}`}
-                      source={{ uri: photo.uri }}
-                      style={styles.preview}
-                    />
-                    <Pressable
-                      accessibilityRole="button"
-                      onPress={() =>
-                        setPhotos((current) =>
-                          current.filter((_, itemIndex) => itemIndex !== index),
-                        )
-                      }
-                    >
-                      <Text style={styles.removePhoto}>Quitar</Text>
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            )}
+            ) : null}
+            {sendFailure ? (
+              <StateBanner state={sendFailure} onRetry={submitIncident} />
+            ) : null}
             <Pressable
               accessibilityRole="button"
               disabled={busy}
@@ -607,18 +670,7 @@ function IncidentContent({
             {ownListState === 'loading' ? (
               <Text accessibilityLiveRegion="polite">Cargando tus incidencias…</Text>
             ) : ownListState === 'error' ? (
-              <View>
-                <Text accessibilityRole="alert">
-                  No se han podido cargar tus incidencias.
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => void loadOwnIncidents()}
-                  style={styles.secondaryButton}
-                >
-                  <Text style={styles.secondaryButtonText}>Reintentar la consulta</Text>
-                </Pressable>
-              </View>
+              <StateBanner state={ownFailure} onRetry={loadOwnIncidents} />
             ) : ownIncidents.length === 0 ? (
               <Text style={styles.body}>Todavía no has enviado incidencias.</Text>
             ) : (

@@ -1,4 +1,10 @@
-import { Link, router } from 'expo-router';
+import {
+  StateBanner,
+  classifyFailure,
+  type Failure,
+  confirmDiscard,
+} from '../../shared/errors';
+import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -59,6 +65,14 @@ export function AccountScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [notice, setNotice] = useState('');
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const [loadFailure, setLoadFailure] = useState<Failure | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [pendingProfile, setPendingProfile] = useState<Profile | null>(null);
+  function leave(action: () => void) {
+    if (email || password || pendingProfile) confirmDiscard(t, action);
+    else action();
+  }
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [places, setPlaces] = useState<readonly Place[] | null>(null);
@@ -76,9 +90,11 @@ export function AccountScreen() {
     if (!user) {
       setFavorites([]);
       setProfile({ relationship: null });
+      setPendingProfile(null);
       return;
     }
     let current = true;
+    setLoadFailure(null);
     void Promise.all([request('/me'), request('/me/favorites')])
       .then(async ([profileResponse, favoriteResponse]) => {
         const profileResult = (await profileResponse.json()) as Profile;
@@ -90,13 +106,12 @@ export function AccountScreen() {
         setFavorites(favoriteResult.favorites);
       })
       .catch((cause: unknown) => {
-        if (current)
-          setError(cause instanceof Error ? cause.message : t('accountLoadFailed'));
+        if (current) setLoadFailure(classifyFailure(cause));
       });
     return () => {
       current = false;
     };
-  }, [request, t, user]);
+  }, [attempt, request, user]);
 
   const resources = useMemo<readonly FavoriteResource[]>(
     () => [
@@ -153,6 +168,7 @@ export function AccountScreen() {
   async function submitCredentials(): Promise<void> {
     setBusy(true);
     setError('');
+    setFailure(null);
     setNotice('');
     try {
       if (mode === 'sign-up') {
@@ -163,8 +179,10 @@ export function AccountScreen() {
       } else {
         await signIn(email.trim(), password);
       }
+      setEmail('');
+      setPassword('');
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('accountRequestFailed'));
+      setFailure(classifyFailure(cause));
     } finally {
       setBusy(false);
     }
@@ -172,6 +190,7 @@ export function AccountScreen() {
 
   async function toggleFavorite(resource: FavoriteResource): Promise<void> {
     setError('');
+    setFailure(null);
     try {
       const favorite = favorites.find(
         (item) =>
@@ -193,27 +212,31 @@ export function AccountScreen() {
         setFavorites((current) => [created, ...current]);
       }
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('favoriteUpdateFailed'));
+      setFailure(classifyFailure(cause));
     }
   }
 
   async function saveProfile(relationship: string | null): Promise<void> {
     setError('');
+    setFailure(null);
     try {
       const response = await request('/me', {
         method: 'PATCH',
         body: JSON.stringify({ relationship }),
       });
       setProfile((await response.json()) as Profile);
+      setPendingProfile(null);
       setNotice(t('profileUpdated'));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('profileSaveFailed'));
+      setPendingProfile({ relationship });
+      setFailure(classifyFailure(cause));
     }
   }
 
   async function deleteAccount(): Promise<void> {
     setBusy(true);
     setError('');
+    setFailure(null);
     try {
       await request('/me', { method: 'DELETE' });
       await signOut().catch(() => undefined);
@@ -221,7 +244,7 @@ export function AccountScreen() {
       setConfirmDelete(false);
       setNotice(t('accountDeletedNotice'));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t('accountDeleteFailed'));
+      setFailure(classifyFailure(cause));
     } finally {
       setBusy(false);
     }
@@ -230,13 +253,23 @@ export function AccountScreen() {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.topBar}>
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => leave(() => router.replace('/'))}
+        >
           <Text style={styles.backLink}>{t('navBackToCampus')}</Text>
         </Pressable>
-        <Link href="/incidents" style={styles.backLink}>
-          {t('navIncidents')}
-        </Link>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => leave(() => router.push('/incidents'))}
+        >
+          <Text style={styles.backLink}>{t('navIncidents')}</Text>
+        </Pressable>
       </View>
+      {loadFailure ? (
+        <StateBanner state={loadFailure} onRetry={() => setAttempt((n) => n + 1)} />
+      ) : null}
+      {failure ? <StateBanner state={failure} /> : null}
       <View style={styles.header}>
         <Text style={styles.eyebrow}>{t('accountEyebrow')}</Text>
         <Text accessibilityRole="header" style={styles.pageTitle}>
@@ -359,9 +392,7 @@ export function AccountScreen() {
                 accessibilityRole="button"
                 onPress={() =>
                   void signOut().catch((cause: unknown) =>
-                    setError(
-                      cause instanceof Error ? cause.message : t('signOutFailed'),
-                    ),
+                    setFailure(classifyFailure(cause)),
                   )
                 }
                 style={styles.secondaryButton}
@@ -374,18 +405,21 @@ export function AccountScreen() {
               {RELATIONSHIPS.map((item) => (
                 <Pressable
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: profile.relationship === item.id }}
+                  accessibilityState={{
+                    selected: (pendingProfile ?? profile).relationship === item.id,
+                  }}
                   key={item.labelKey}
                   onPress={() => void saveProfile(item.id)}
                   style={[
                     styles.relationship,
-                    profile.relationship === item.id && styles.relationshipSelected,
+                    (pendingProfile ?? profile).relationship === item.id &&
+                      styles.relationshipSelected,
                   ]}
                 >
                   <Text
                     style={[
                       styles.relationshipText,
-                      profile.relationship === item.id &&
+                      (pendingProfile ?? profile).relationship === item.id &&
                         styles.relationshipTextSelected,
                     ]}
                   >
