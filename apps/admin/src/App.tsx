@@ -164,6 +164,9 @@ export function App() {
 
   return (
     <>
+      <a className="skip-link" href="#admin-main">
+        Saltar al contenido principal
+      </a>
       <header className="admin-header">
         <div className="admin-brand">
           <h1>UniMovil · Administración</h1>
@@ -285,7 +288,7 @@ export function App() {
         ) : null}
       </header>
 
-      <main className="admin-main">
+      <main id="admin-main" className="admin-main">
         {checkingSession ? (
           <p aria-live="polite" className="muted-text">
             Comprobando sesión...

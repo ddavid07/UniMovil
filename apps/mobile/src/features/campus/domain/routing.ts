@@ -266,64 +266,193 @@ function nearestNetworkNode(
   return closestAny;
 }
 
+const TURN_ANGLE_THRESHOLD_DEGREES = 35;
+const SHARP_CORNER_WITHOUT_FORK_DEGREES = 75;
+const MICRO_SEGMENT_METERS = 12;
+
+function isStepsWay(way: RoutingWay): boolean {
+  return way.properties.highway === 'steps';
+}
+
+function groupTurnBearing(
+  edges: readonly RouteEdge[],
+  nodes: ReadonlyMap<string, RoutingNode>,
+  end: 'start' | 'end',
+): number {
+  if (end === 'start') {
+    const startNode = nodes.get(edges[0]!.from)!;
+    let covered = 0;
+    let targetNode = nodes.get(edges[0]!.to)!;
+    for (const edge of edges) {
+      covered += edge.distanceMeters;
+      targetNode = nodes.get(edge.to)!;
+      if (covered >= MICRO_SEGMENT_METERS) break;
+    }
+    return bearing(startNode, targetNode);
+  }
+
+  const endNode = nodes.get(edges[edges.length - 1]!.to)!;
+  let covered = 0;
+  let sourceNode = nodes.get(edges[edges.length - 1]!.from)!;
+  for (let index = edges.length - 1; index >= 0; index -= 1) {
+    const edge = edges[index]!;
+    covered += edge.distanceMeters;
+    sourceNode = nodes.get(edge.from)!;
+    if (covered >= MICRO_SEGMENT_METERS) break;
+  }
+  return bearing(sourceNode, endNode);
+}
+
+function classifyTurn(angle: number): 'left' | 'right' | 'straight' {
+  if (angle > TURN_ANGLE_THRESHOLD_DEGREES) return 'right';
+  if (angle < -TURN_ANGLE_THRESHOLD_DEGREES) return 'left';
+  return 'straight';
+}
+
 function createSteps(
   edges: readonly RouteEdge[],
   nodes: ReadonlyMap<string, RoutingNode>,
+  adjacency: ReadonlyMap<string, readonly RouteEdge[]>,
 ): RouteStep[] {
   if (edges.length === 0) return [];
-  const groups: {
+
+  interface StepSegment {
     edges: RouteEdge[];
-    turn: 'start' | 'left' | 'right' | 'straight';
-  }[] = [];
-  let current: RouteEdge[] = [edges[0]!];
-  groups.push({ edges: current, turn: 'start' });
+    distanceMeters: number;
+    wayName: string | undefined;
+    isSteps: boolean;
+  }
+
+  const pushEdge = (segment: StepSegment, edge: RouteEdge) => {
+    segment.edges.push(edge);
+    segment.distanceMeters += edge.distanceMeters;
+    if (!segment.wayName && edge.way.properties.name) {
+      segment.wayName = edge.way.properties.name;
+    }
+  };
+
+  // Stage 1: split only on stairs transitions, street name changes, or real turns/sharp corners.
+  const segments: StepSegment[] = [
+    {
+      edges: [edges[0]!],
+      distanceMeters: edges[0]!.distanceMeters,
+      wayName: edges[0]!.way.properties.name,
+      isSteps: isStepsWay(edges[0]!.way),
+    },
+  ];
 
   for (let index = 1; index < edges.length; index += 1) {
     const previous = edges[index - 1]!;
     const next = edges[index]!;
+    const current = segments[segments.length - 1]!;
+    const prevSteps = isStepsWay(previous.way);
+    const nextSteps = isStepsWay(next.way);
+    const nameChanged =
+      (previous.way.properties.name ?? '') !== (next.way.properties.name ?? '');
+
     const previousFrom = nodes.get(previous.from)!;
-    const previousTo = nodes.get(previous.to)!;
+    const junctionNode = nodes.get(previous.to)!;
     const nextTo = nodes.get(next.to)!;
-    const turn = normalizeAngle(
-      bearing(previousTo, nextTo) - bearing(previousFrom, previousTo),
+    const turnAngle = normalizeAngle(
+      bearing(junctionNode, nextTo) - bearing(previousFrom, junctionNode),
     );
-    const wayChanged =
-      previous.way.properties.name !== next.way.properties.name ||
-      previous.way.properties.highway !== next.way.properties.highway;
-    if (Math.abs(turn) > 35 || wayChanged) {
-      current = [next];
-      groups.push({
-        edges: current,
-        turn: turn > 35 ? 'right' : turn < -35 ? 'left' : 'straight',
+    const isJunction = (adjacency.get(previous.to)?.length ?? 0) > 2;
+    const hasSignificantTurn = isJunction
+      ? Math.abs(turnAngle) > TURN_ANGLE_THRESHOLD_DEGREES
+      : Math.abs(turnAngle) >= SHARP_CORNER_WITHOUT_FORK_DEGREES;
+
+    if (prevSteps !== nextSteps || nameChanged || hasSignificantTurn) {
+      segments.push({
+        edges: [next],
+        distanceMeters: next.distanceMeters,
+        wayName: next.way.properties.name,
+        isSteps: nextSteps,
       });
     } else {
-      current.push(next);
+      pushEdge(current, next);
     }
   }
 
-  return groups.map(({ edges: group, turn }) => {
-    const first = group[0]!;
+  // Stage 2: collapse tiny curb/crosswalk S-jogs (<12m non-stairs) into adjacent non-stairs steps.
+  const collapsed: StepSegment[] = [];
+  for (let index = 0; index < segments.length; index += 1) {
+    const segment = segments[index]!;
+    const previous = collapsed[collapsed.length - 1];
+    const next = segments[index + 1];
+    const isMicroSegment =
+      !segment.isSteps && segment.distanceMeters < MICRO_SEGMENT_METERS;
+
+    if (isMicroSegment && previous && !previous.isSteps) {
+      for (const edge of segment.edges) pushEdge(previous, edge);
+      continue;
+    }
+    if (isMicroSegment && next && !next.isSteps) {
+      const mergedNext: StepSegment = {
+        edges: [...segment.edges, ...next.edges],
+        distanceMeters: segment.distanceMeters + next.distanceMeters,
+        wayName: next.wayName ?? segment.wayName,
+        isSteps: false,
+      };
+      collapsed.push(mergedNext);
+      index += 1;
+      continue;
+    }
+    collapsed.push(segment);
+  }
+
+  // Stage 3: merge consecutive non-stairs segments with same street name that go straight overall.
+  const merged: StepSegment[] = [];
+  for (const segment of collapsed) {
+    const previous = merged[merged.length - 1];
+    if (
+      previous &&
+      !previous.isSteps &&
+      !segment.isSteps &&
+      (previous.wayName ?? '') === (segment.wayName ?? '')
+    ) {
+      const angle = normalizeAngle(
+        groupTurnBearing(segment.edges, nodes, 'start') -
+          groupTurnBearing(previous.edges, nodes, 'end'),
+      );
+      if (classifyTurn(angle) === 'straight') {
+        for (const edge of segment.edges) pushEdge(previous, edge);
+        continue;
+      }
+    }
+    merged.push(segment);
+  }
+
+  return merged.map((segment, index) => {
+    const first = segment.edges[0]!;
     const coordinates = [
       nodes.get(first.from)!,
-      ...group.map((edge) => nodes.get(edge.to)!),
+      ...segment.edges.map((edge) => nodes.get(edge.to)!),
     ];
-    const distanceMeters = group.reduce(
-      (total, edge) => total + edge.distanceMeters,
-      0,
-    );
-    const wayName = first.way.properties.name;
-    const location = wayName ? ` por ${wayName}` : ' por el camino peatonal';
-    const instruction =
-      first.way.properties.highway === 'steps'
-        ? 'Continúa por las escaleras.'
-        : turn === 'start'
-          ? `Dirígete${location}.`
-          : turn === 'left'
-            ? `Gira a la izquierda${location}.`
-            : turn === 'right'
-              ? `Gira a la derecha${location}.`
-              : `Continúa${location}.`;
-    return { instruction, distanceMeters, coordinates };
+    const location = segment.wayName
+      ? ` por ${segment.wayName}`
+      : ' por el camino peatonal';
+
+    let instruction: string;
+    if (segment.isSteps) {
+      instruction = 'Continúa por las escaleras.';
+    } else if (index === 0) {
+      instruction = `Dirígete${location}.`;
+    } else {
+      const previous = merged[index - 1]!;
+      const turnAngle = normalizeAngle(
+        groupTurnBearing(segment.edges, nodes, 'start') -
+          groupTurnBearing(previous.edges, nodes, 'end'),
+      );
+      const turn = classifyTurn(turnAngle);
+      instruction =
+        turn === 'left'
+          ? `Gira a la izquierda${location}.`
+          : turn === 'right'
+            ? `Gira a la derecha${location}.`
+            : `Continúa${location}.`;
+    }
+
+    return { instruction, distanceMeters: segment.distanceMeters, coordinates };
   });
 }
 
@@ -450,7 +579,7 @@ export function calculateWalkingRoute(
     status: 'found',
     route: {
       coordinates,
-      steps: createSteps(edges, nodes),
+      steps: createSteps(edges, nodes, adjacency),
       wayIds: [...new Set(edges.map((edge) => edge.way.id))],
       distanceMeters,
       durationMinutes: Math.max(

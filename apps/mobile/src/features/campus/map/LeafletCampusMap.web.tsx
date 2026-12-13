@@ -227,18 +227,19 @@ export function LeafletCampusMap({
         {places.map((place) => (
           <Marker
             alt={`${place.name}, ${placeCategoryName(place)}`}
-            eventHandlers={{ click: () => onSelect(place.id) }}
+            eventHandlers={{
+              click: (event) => {
+                event?.target?.closeTooltip?.();
+                onSelect(place.id);
+              },
+            }}
             icon={categoryIcon(place)}
             key={place.id}
             keyboard
             position={[place.coordinates.latitude, place.coordinates.longitude]}
             title={`${place.name}, ${placeCategoryName(place)}`}
           >
-            {place.id === selectedId && (
-              <Tooltip direction="top" permanent>
-                {place.name}
-              </Tooltip>
-            )}
+            <Tooltip direction="top">{place.name}</Tooltip>
           </Marker>
         ))}
         {transitRoute && (
@@ -304,7 +305,12 @@ export function LeafletCampusMap({
           return (
             <Marker
               alt={`${stop.name}, parada de autobús`}
-              eventHandlers={{ click: () => onSelectTransitStop(stop) }}
+              eventHandlers={{
+                click: (event) => {
+                  event?.target?.closeTooltip?.();
+                  onSelectTransitStop(stop);
+                },
+              }}
               icon={divIcon({
                 className: `transit-stop-icon${stop.id === selectedTransitStop?.id || isBoardingStop || isAlightingStop ? ' transit-stop-icon-selected' : ''}`,
                 html: '<span class="transit-stop-marker" aria-hidden="true">B</span>',
@@ -316,23 +322,19 @@ export function LeafletCampusMap({
               position={[stop.coordinates.latitude, stop.coordinates.longitude]}
               title={`${stop.name}, parada de autobús`}
             >
-              <Tooltip
-                direction="top"
-                permanent={
-                  stop.id === selectedTransitStop?.id ||
-                  isBoardingStop ||
-                  isAlightingStop
-                }
-              >
-                {tooltipLabel}
-              </Tooltip>
+              <Tooltip direction="top">{tooltipLabel}</Tooltip>
             </Marker>
           );
         })}
         {incidents.map((incident) => (
           <Marker
             alt={`Incidencia pública: ${INCIDENT_CATEGORY_LABELS[incident.category]}, ${INCIDENT_STATUS_LABELS[incident.status]}`}
-            eventHandlers={{ click: () => onSelectIncident(incident.publicId) }}
+            eventHandlers={{
+              click: (event) => {
+                event?.target?.closeTooltip?.();
+                onSelectIncident(incident.publicId);
+              },
+            }}
             icon={incidentIcon()}
             key={incident.publicId}
             keyboard
@@ -351,7 +353,12 @@ export function LeafletCampusMap({
           return (
             <Marker
               alt={`${label}${isSelected ? ', seleccionado' : ''}`}
-              eventHandlers={{ click: () => onSelectNotice(notice.publicId) }}
+              eventHandlers={{
+                click: (event) => {
+                  event?.target?.closeTooltip?.();
+                  onSelectNotice(notice.publicId);
+                },
+              }}
               icon={noticeIcon(isSelected)}
               key={notice.publicId}
               keyboard
@@ -359,7 +366,7 @@ export function LeafletCampusMap({
               title={label}
               zIndexOffset={isSelected ? 1200 : 1000}
             >
-              <Tooltip permanent={isSelected}>{notice.title}</Tooltip>
+              <Tooltip>{notice.title}</Tooltip>
             </Marker>
           );
         })}
@@ -459,8 +466,9 @@ const styles = StyleSheet.create({
   errorOverlay: {
     position: 'absolute',
     top: 12,
+    left: 12,
     right: 12,
-    maxWidth: 320,
+    maxWidth: 288,
     gap: 8,
     padding: 14,
     borderRadius: 14,

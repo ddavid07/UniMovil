@@ -74,7 +74,9 @@ export function PlaceSearch({
             style={styles.clearButton}
             testID="clear-search-button"
           >
-            <Text style={styles.clearText}>×</Text>
+            <Text accessibilityElementsHidden style={styles.clearText}>
+              ×
+            </Text>
           </Pressable>
         )}
       </View>
@@ -88,7 +90,7 @@ export function PlaceSearch({
           {Array.from(normalizedQuery).length < MIN_QUERY_LENGTH ? (
             <Text style={styles.helperText}>Escribe al menos dos caracteres.</Text>
           ) : matches.length === 0 ? (
-            <View style={styles.emptyState}>
+            <View accessibilityLiveRegion="polite" style={styles.emptyState}>
               <Text style={styles.emptyTitle}>No encontramos ese lugar</Text>
               <Text style={styles.helperText}>
                 Prueba con otro nombre, categoría o número de parada.
@@ -108,9 +110,7 @@ export function PlaceSearch({
                 testID={`suggestion-${place.id}`}
               >
                 <View style={styles.suggestionCopy}>
-                  <Text numberOfLines={1} style={styles.suggestionName}>
-                    {place.name}
-                  </Text>
+                  <Text style={styles.suggestionName}>{place.name}</Text>
                   <Text style={styles.suggestionCategory}>
                     {placeCategoryName(place)}
                   </Text>

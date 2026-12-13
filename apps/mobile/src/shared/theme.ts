@@ -1,8 +1,8 @@
 export const colors = {
   universityRed: '#B71234',
   universityRedDark: '#8F102C',
-  googleBlue: '#1A73E8',
-  googleBlueDark: '#1557B0',
+  googleBlue: '#1557B0',
+  googleBlueDark: '#0F438A',
   googleBlueSoft: '#E8F0FE',
   ink: '#202124',
   muted: '#5F6368',
@@ -11,8 +11,8 @@ export const colors = {
   surfaceAlt: '#F8F9FA',
   border: '#DADCE0',
   hairline: '#E8EAED',
-  mapMarker: '#1A73E8',
-  focus: '#1A73E8',
-  success: '#1E8E3E',
-  error: '#D93025',
+  mapMarker: '#1557B0',
+  focus: '#1557B0',
+  success: '#137333',
+  error: '#B91C1C',
 } as const;

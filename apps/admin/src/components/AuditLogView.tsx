@@ -219,12 +219,12 @@ export function AuditLogView() {
           <table className="audit-table">
             <thead>
               <tr>
-                <th>Fecha</th>
-                <th>Actor</th>
-                <th>Acción</th>
-                <th>Elemento</th>
-                <th>Resultado</th>
-                <th>Cambios permitidos / Motivo</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Acción</th>
+                <th scope="col">Elemento</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Cambios permitidos / Motivo</th>
               </tr>
             </thead>
             <tbody>

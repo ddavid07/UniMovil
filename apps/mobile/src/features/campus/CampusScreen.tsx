@@ -646,9 +646,7 @@ export function CampusScreen({
         <Text accessibilityRole="header" style={styles.title}>
           {t('appName')}
         </Text>
-        <Text numberOfLines={1} style={styles.subtitle}>
-          {t('campusSubtitle')}
-        </Text>
+        <Text style={styles.subtitle}>{t('campusSubtitle')}</Text>
       </View>
       <View style={styles.headerActions}>
         <Link href="/account" asChild>
@@ -687,7 +685,11 @@ export function CampusScreen({
       <View style={styles.searchPlaceholder}>
         {catalogState === 'loading' ? (
           <>
-            <ActivityIndicator color={colors.googleBlue} size="small" />
+            <ActivityIndicator
+              accessibilityLabel={t('loadingPlaces')}
+              color={colors.googleBlue}
+              size="small"
+            />
             <Text style={styles.statusText}>{t('loadingPlaces')}</Text>
           </>
         ) : (
@@ -755,7 +757,12 @@ export function CampusScreen({
         <Text style={styles.sharePlaceButtonText}>{t('sharePlace')}</Text>
       </Pressable>
       {shareLinkBanner ? (
-        <Text selectable style={styles.placeCardMeta} testID="share-place-feedback">
+        <Text
+          accessibilityLiveRegion="polite"
+          selectable
+          style={styles.placeCardMeta}
+          testID="share-place-feedback"
+        >
           {shareLinkBanner}
         </Text>
       ) : null}
@@ -807,7 +814,12 @@ export function CampusScreen({
         <Text style={styles.sharePlaceButtonText}>{t('sharePlace')}</Text>
       </Pressable>
       {shareLinkBanner ? (
-        <Text selectable style={styles.placeCardMeta} testID="share-place-feedback">
+        <Text
+          accessibilityLiveRegion="polite"
+          selectable
+          style={styles.placeCardMeta}
+          testID="share-place-feedback"
+        >
           {shareLinkBanner}
         </Text>
       ) : null}
@@ -1376,6 +1388,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 8,
   },
@@ -1387,16 +1400,17 @@ const styles = StyleSheet.create({
   },
   titleGroup: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 120,
   },
   headerActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 4,
-    flexShrink: 0,
+    flexShrink: 1,
   },
   headerAction: {
-    minHeight: 32,
+    minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 8,
     borderRadius: 999,
@@ -1516,6 +1530,8 @@ const styles = StyleSheet.create({
   },
   mapActions: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
     alignItems: 'center',
     gap: 8,
   },

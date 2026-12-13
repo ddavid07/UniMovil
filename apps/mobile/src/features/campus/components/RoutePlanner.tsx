@@ -423,7 +423,9 @@ export function RoutePlanner({
           <Text style={styles.title}>{t('planRouteHeading')}</Text>
           <Text style={styles.subtitle}>{t('planRouteSubtitle')}</Text>
         </View>
-        <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
+        <Text accessibilityElementsHidden style={styles.expandIcon}>
+          {expanded ? '−' : '+'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.content}>
@@ -437,7 +439,11 @@ export function RoutePlanner({
             </Text>
           )}
           <Text style={styles.modeHeading}>{t('routeModesHeading')}</Text>
-          <View style={styles.modeRow}>
+          <View
+            accessibilityLabel={t('routeModesHeading')}
+            accessibilityRole="radiogroup"
+            style={styles.modeRow}
+          >
             <Pressable
               accessibilityRole="radio"
               accessibilityState={{ selected: selectedMode === 'walking' }}
@@ -499,7 +505,11 @@ export function RoutePlanner({
             </Pressable>
           </View>
           <Text style={styles.modeHeading}>{t('routePreferenceHeading')}</Text>
-          <View style={styles.preferenceRow}>
+          <View
+            accessibilityLabel={t('routePreferenceHeading')}
+            accessibilityRole="radiogroup"
+            style={styles.preferenceRow}
+          >
             <PreferenceButton
               label={t('routePreferenceShortest')}
               selected={preference === 'shortest'}
@@ -629,13 +639,20 @@ export function RoutePlanner({
             </View>
           ) : null}
           {shareFeedback ? (
-            <Text selectable style={styles.explanation} testID="share-route-feedback">
+            <Text
+              accessibilityLiveRegion="polite"
+              selectable
+              style={styles.explanation}
+              testID="share-route-feedback"
+            >
               {shareFeedback}
             </Text>
           ) : null}
           {saveFailure ? <StateBanner state={saveFailure} /> : null}
           {saveRouteMessage ? (
-            <Text style={styles.explanation}>{saveRouteMessage}</Text>
+            <Text accessibilityLiveRegion="polite" style={styles.explanation}>
+              {saveRouteMessage}
+            </Text>
           ) : null}
           {originUsesCurrentLocation && !currentLocation && (
             <Text accessibilityRole="alert" style={styles.resultMessage}>
@@ -866,9 +883,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   suggestionText: { color: colors.ink, fontSize: 13 },
-  endpointActions: { flexDirection: 'row', gap: 8 },
+  endpointActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   smallAction: {
-    minHeight: 34,
+    minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
@@ -877,10 +894,10 @@ const styles = StyleSheet.create({
   actionText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
   mapHint: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
   modeHeading: { marginTop: 2, color: colors.ink, fontSize: 12, fontWeight: '700' },
-  modeRow: { flexDirection: 'row', gap: 6 },
+  modeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   modeCard: {
     flex: 1,
-    minWidth: 0,
+    minWidth: 92,
     gap: 4,
     padding: 8,
     borderWidth: 1,
@@ -894,7 +911,7 @@ const styles = StyleSheet.create({
   },
   modeTitle: { color: colors.ink, fontSize: 11, fontWeight: '700' },
   modeDetail: { color: colors.muted, fontSize: 10, lineHeight: 14 },
-  preferenceRow: { flexDirection: 'row', gap: 8 },
+  preferenceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   accessibilityPreference: {
     minHeight: 40,
     flexDirection: 'row',
@@ -987,7 +1004,7 @@ const styles = StyleSheet.create({
   },
   noticeSource: {
     fontSize: 10,
-    color: '#B45309',
+    color: '#92400E',
   },
   routeShareActions: {
     flexDirection: 'row',

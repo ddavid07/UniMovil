@@ -216,7 +216,253 @@ describe('campus transit data', () => {
       bicicum,
       new Date('2026-12-05T09:52:00.000Z'),
     );
-    expect(saturdayMorning).toBeNull();
+    expect(saturdayMorning).not.toBeNull();
+    expect(saturdayMorning?.lineReference).toBe('82');
+    expect(saturdayMorning?.waitMinutes).toBeLessThanOrEqual(60);
+
+    const lateEveningWithoutNightBusWait = calculateTransitRoute(
+      bellasArtes,
+      bicicum,
+      new Date('2026-12-07T04:30:00.000Z'),
+    );
+    expect(lateEveningWithoutNightBusWait).toBeNull();
+  });
+
+  it('falls back to walkable stops within 900m when closer non-connecting stops fill the first tier', () => {
+    const bicicum = { latitude: 40.4504527, longitude: -3.7254537 };
+    const etsamParking = { latitude: 40.4393587, longitude: -3.7308969 };
+    const bellasArtes = { latitude: 40.4392759, longitude: -3.7335048 };
+
+    const sundayEtsam = calculateTransitRoute(
+      bicicum,
+      etsamParking,
+      new Date('2026-12-13T14:50:00.000Z'),
+    );
+    expect(sundayEtsam).not.toBeNull();
+    expect(sundayEtsam?.lineReference).toBe('82');
+    expect(sundayEtsam?.destinationStop.id).toBe('1685');
+
+    const sundayBellas = calculateTransitRoute(
+      bicicum,
+      bellasArtes,
+      new Date('2026-12-13T14:50:00.000Z'),
+    );
+    expect(sundayBellas).not.toBeNull();
+    expect(sundayBellas?.lineReference).toBe('82');
+    expect(sundayBellas?.destinationStop.id).toBe('1685');
+
+    const weekdayBellas = calculateTransitRoute(
+      bicicum,
+      bellasArtes,
+      new Date('2026-12-14T09:00:00.000Z'),
+    );
+    expect(weekdayBellas).not.toBeNull();
+    expect(weekdayBellas?.lineReference).toBe('U');
+    expect(weekdayBellas?.destinationStop.id).toBe('2415');
+  });
+
+  it('prefers Tier-1 closer stops when available, falls back past 14 crowding stops, and rejects backwards rides', () => {
+    const originCoord = { latitude: 40.4504527, longitude: -3.7254537 };
+    const destCoord = { latitude: 40.4392759, longitude: -3.7335048 };
+    const makeStop = (
+      id: string,
+      latitude: number,
+      longitude: number,
+    ): ReturnType<typeof parseTransitDataset>['stops'][number] => ({
+      id,
+      name: `Parada ${id}`,
+      reference: id,
+      coordinates: { latitude, longitude },
+      url: '',
+    });
+
+    // 15 closer non-connecting stops near destination (rank 1..15 within 450m)
+    const crowdingStops = Array.from({ length: 15 }, (_, index) =>
+      makeStop(
+        `crowd-${index}`,
+        destCoord.latitude + 0.0002 + index * 0.00015,
+        destCoord.longitude,
+      ),
+    );
+    const originStop = makeStop('stop-origin', 40.4502, -3.7274); // walkable near bicicum
+    const tier1DestStop = makeStop('stop-tier1', 40.4395, -3.7331); // very close to dest
+    const tier2DestStop = makeStop('stop-tier2', 40.4405, -3.72683); // ~580m away (rank > 14)
+    const backwardsDestStop = makeStop('stop-backwards', 40.44561, -3.7273); // farther from dest than originStop
+
+    const baseDataset = {
+      source: {
+        name: 'Sintético TDD',
+        datasetUrl: 'https://example.invalid/gtfs',
+        license: 'ODbL-1.0',
+        licenseUrl: 'https://example.invalid/license',
+        checkedAt: '2026-12-01',
+        updatedAt: '2026-12-01T08:00:00.000Z',
+        timeZone: 'Europe/Madrid' as const,
+        archiveSha256: null,
+        schedulesAreRealtime: false as const,
+      },
+      services: [
+        {
+          id: 'DAILY',
+          startDate: '20260101',
+          endDate: '20271231',
+          weekdays: [true, true, true, true, true, true, true] as const,
+        },
+      ],
+      serviceExceptions: [],
+    };
+    const now = new Date('2026-12-14T09:00:00.000Z'); // 10:00 Europe/Madrid
+
+    // 1. Crowding stops push tier2DestStop past rank 14 -> Tier-2 fallback must still find it
+    const crowdedDataset = parseTransitDataset({
+      ...baseDataset,
+      stops: [originStop, ...crowdingStops, tier2DestStop],
+      lines: [
+        {
+          id: 'unlinked-line',
+          reference: 'X',
+          name: 'Solo destino',
+          url: '',
+          color: '#111111',
+          textColor: '#FFFFFF',
+          stopIds: crowdingStops.slice(0, 2).map((s) => s.id),
+          patterns: [
+            {
+              id: 'x-1',
+              directionId: '0',
+              headsign: 'Ninguna',
+              stopIds: crowdingStops.slice(0, 2).map((s) => s.id),
+              shapeDistances: [null, null],
+              shapes: [],
+              trips: [
+                {
+                  serviceId: 'DAILY',
+                  arrivals: [36600, 36900],
+                  departures: [36600, 36900],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'forward-tier2',
+          reference: '82',
+          name: 'Hacia ETSAM',
+          url: '',
+          color: '#0178BC',
+          textColor: '#FFFFFF',
+          stopIds: [originStop.id, tier2DestStop.id],
+          patterns: [
+            {
+              id: '82-1',
+              directionId: '0',
+              headsign: 'Moncloa',
+              stopIds: [originStop.id, tier2DestStop.id],
+              shapeDistances: [0, 1200],
+              shapes: [],
+              trips: [
+                {
+                  serviceId: 'DAILY',
+                  arrivals: [36420, 36780],
+                  departures: [36420, 36780],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const fallbackRoute = calculateTransitRoute(
+      originCoord,
+      destCoord,
+      now,
+      crowdedDataset,
+    );
+    expect(fallbackRoute?.destinationStop.id).toBe(tier2DestStop.id);
+
+    // 2. When a valid Tier-1 route exists, it takes priority over an earlier Tier-2 route
+    const mixedTierDataset = parseTransitDataset({
+      ...baseDataset,
+      stops: [originStop, tier1DestStop, ...crowdingStops, tier2DestStop],
+      lines: [
+        ...crowdedDataset.lines,
+        {
+          id: 'tier1-line',
+          reference: 'U',
+          name: 'Directo cerca',
+          url: '',
+          color: '#0178BC',
+          textColor: '#FFFFFF',
+          stopIds: [originStop.id, tier1DestStop.id],
+          patterns: [
+            {
+              id: 'u-1',
+              directionId: '0',
+              headsign: 'Bellas Artes',
+              stopIds: [originStop.id, tier1DestStop.id],
+              shapeDistances: [0, 1400],
+              shapes: [],
+              trips: [
+                {
+                  serviceId: 'DAILY',
+                  arrivals: [36600, 37020],
+                  departures: [36600, 37020],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const preferredTier1Route = calculateTransitRoute(
+      originCoord,
+      destCoord,
+      now,
+      mixedTierDataset,
+    );
+    expect(preferredTier1Route?.lineReference).toBe('U');
+    expect(preferredTier1Route?.destinationStop.id).toBe(tier1DestStop.id);
+
+    // 3. Backwards rides (alighting farther from destination than boarding) are rejected
+    const midSouthStop = makeStop('stop-mid-south', 40.44352, -3.72697);
+    const backwardsOnlyDataset = parseTransitDataset({
+      ...baseDataset,
+      stops: [midSouthStop, backwardsDestStop],
+      lines: [
+        {
+          id: 'backwards-line',
+          reference: 'B1',
+          name: 'Sentido contrario',
+          url: '',
+          color: '#0178BC',
+          textColor: '#FFFFFF',
+          stopIds: [midSouthStop.id, backwardsDestStop.id],
+          patterns: [
+            {
+              id: 'b1-1',
+              directionId: '0',
+              headsign: 'Norte',
+              stopIds: [midSouthStop.id, backwardsDestStop.id],
+              shapeDistances: [0, 250],
+              shapes: [],
+              trips: [
+                {
+                  serviceId: 'DAILY',
+                  arrivals: [36900, 36960],
+                  departures: [36900, 36960],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(
+      calculateTransitRoute(originCoord, destCoord, now, backwardsOnlyDataset),
+    ).toBeNull();
   });
 
   it('parses API transit datasets with nullable dates, calendar exceptions, manual provenance and empty states', () => {

@@ -75,7 +75,9 @@ export function MobilityResourcesPanel({
             Fuentes, fecha y certeza de la información
           </Text>
         </View>
-        <Text style={styles.expandIcon}>{expanded ? '−' : '+'}</Text>
+        <Text accessibilityElementsHidden style={styles.expandIcon}>
+          {expanded ? '−' : '+'}
+        </Text>
       </Pressable>
       {expanded && (
         <View style={styles.content}>
@@ -179,7 +181,11 @@ export function MobilityResourcesPanel({
               ruta.
             </Text>
           )}
-          <View style={styles.categoryRow}>
+          <View
+            accessibilityLabel="Categorías de accesibilidad y movilidad"
+            accessibilityRole="radiogroup"
+            style={styles.categoryRow}
+          >
             {CATEGORIES.map((item) => (
               <Pressable
                 accessibilityRole="radio"

@@ -353,7 +353,12 @@ function IncidentContent({
             <Text style={styles.secondaryButtonText}>Actualizar</Text>
           </Pressable>
         </View>
-        <ScrollView horizontal contentContainerStyle={styles.filterRow}>
+        <ScrollView
+          accessibilityLabel="Filtrar incidencias por categoría"
+          accessibilityRole="radiogroup"
+          horizontal
+          contentContainerStyle={styles.filterRow}
+        >
           <FilterButton
             label="Todas"
             selected={categoryFilter === 'all'}
@@ -369,7 +374,12 @@ function IncidentContent({
           ))}
         </ScrollView>
         <Text style={styles.label}>Estado</Text>
-        <ScrollView horizontal contentContainerStyle={styles.filterRow}>
+        <ScrollView
+          accessibilityLabel="Filtrar incidencias por estado"
+          accessibilityRole="radiogroup"
+          horizontal
+          contentContainerStyle={styles.filterRow}
+        >
           <FilterButton
             label="Cualquier estado"
             selected={statusFilter === 'all'}
@@ -427,7 +437,12 @@ function IncidentContent({
           </View>
         ) : null}
         {zonePlace ? (
-          <ScrollView horizontal contentContainerStyle={styles.filterRow}>
+          <ScrollView
+            accessibilityLabel="Radio aproximado en metros"
+            accessibilityRole="radiogroup"
+            horizontal
+            contentContainerStyle={styles.filterRow}
+          >
             {[250, 500, 1000].map((radius) => (
               <FilterButton
                 key={radius}
@@ -439,7 +454,10 @@ function IncidentContent({
           </ScrollView>
         ) : null}
         {loadingFeed ? (
-          <ActivityIndicator color={colors.universityRed} />
+          <ActivityIndicator
+            accessibilityLabel="Cargando incidencias públicas"
+            color={colors.universityRed}
+          />
         ) : feedFailure ? (
           <StateBanner state={feedFailure} onRetry={loadFeed} />
         ) : visibleFeed.length === 0 ? (
@@ -504,7 +522,11 @@ function IncidentContent({
             </Text>
             <Text style={styles.label}>Categoría</Text>
             <View pointerEvents={busy ? 'none' : 'auto'}>
-              <View style={styles.optionRow}>
+              <View
+                accessibilityLabel="Categoría de la incidencia"
+                accessibilityRole="radiogroup"
+                style={styles.optionRow}
+              >
                 {CATEGORY_OPTIONS.map((item) => (
                   <FilterButton
                     key={item}
@@ -580,7 +602,11 @@ function IncidentContent({
                 value={description}
               />
               <Text style={styles.label}>Prioridad percibida, opcional</Text>
-              <View style={styles.optionRow}>
+              <View
+                accessibilityLabel="Prioridad percibida"
+                accessibilityRole="radiogroup"
+                style={styles.optionRow}
+              >
                 <FilterButton
                   label="Sin indicar"
                   selected={!priority}
@@ -623,12 +649,14 @@ function IncidentContent({
                         style={styles.preview}
                       />
                       <Pressable
+                        accessibilityLabel={`Quitar imagen ${index + 1}`}
                         accessibilityRole="button"
                         onPress={() =>
                           setPhotos((current) =>
                             current.filter((_, itemIndex) => itemIndex !== index),
                           )
                         }
+                        style={styles.removePhotoButton}
                       >
                         <Text style={styles.removePhoto}>Quitar</Text>
                       </Pressable>
@@ -782,6 +810,8 @@ const styles = StyleSheet.create({
   topBar: {
     minHeight: 42,
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'space-between',
   },
@@ -810,6 +840,7 @@ const styles = StyleSheet.create({
   },
   sectionHeading: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
@@ -870,12 +901,13 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  coordinateRow: { flexDirection: 'row', gap: 8 },
-  coordinateInput: { flex: 1, minWidth: 0 },
+  coordinateRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  coordinateInput: { flex: 1, minWidth: 120 },
   descriptionInput: { minHeight: 110, paddingTop: 10 },
   photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photoItem: { alignItems: 'center', gap: 4 },
   preview: { width: 76, height: 76, borderRadius: 10, backgroundColor: colors.canvas },
+  removePhotoButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 6 },
   removePhoto: { color: colors.error, fontSize: 11, fontWeight: '700' },
   primaryButton: {
     minHeight: 46,

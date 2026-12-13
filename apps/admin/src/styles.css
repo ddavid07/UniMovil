@@ -33,6 +33,23 @@ body {
   outline-offset: 2px;
 }
 
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background-color: var(--ink);
+  color: var(--surface);
+  padding: 0.65rem 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0 0 6px 0;
+}
+
+.skip-link:focus-visible {
+  left: 0;
+}
+
 .admin-header {
   background-color: var(--surface);
   border-bottom: 2px solid var(--ucm-red);
@@ -280,10 +297,29 @@ body {
 
 .pagination-bar {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.75rem;
   margin-top: 1rem;
+}
+
+@media (max-width: 480px) {
+  .admin-header {
+    padding: 0.75rem;
+  }
+
+  .admin-main {
+    padding: 0.75rem;
+  }
+
+  .card {
+    padding: 0.85rem;
+  }
+
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .muted-text {

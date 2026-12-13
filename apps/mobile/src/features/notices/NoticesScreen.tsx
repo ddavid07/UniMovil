@@ -269,7 +269,9 @@ export function NoticesScreen({
             >
               <View style={styles.cardHeader}>
                 <Text style={styles.badge}>
-                  {noticeCategoryLabels[notice.category]}
+                  {notice.isRestriction
+                    ? `Restricción · ${noticeCategoryLabels[notice.category]}`
+                    : noticeCategoryLabels[notice.category]}
                 </Text>
                 <Text style={styles.priorityText}>
                   {noticePriorityLabels[notice.priority]}
@@ -367,8 +369,10 @@ const styles = StyleSheet.create({
   },
   cardHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 6,
   },
   badge: {
     fontSize: 12,
@@ -431,6 +435,8 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     alignSelf: 'flex-start',
+    minHeight: 36,
+    justifyContent: 'center',
     paddingVertical: 4,
   },
   secondaryButtonText: {

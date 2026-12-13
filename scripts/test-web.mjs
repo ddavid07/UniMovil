@@ -231,6 +231,21 @@ async function checkPageWidth(page, viewport) {
   );
 }
 
+async function checkKeyboardAndTextAlternative(page) {
+  await page.keyboard.press('Tab');
+  const activeTag = await page.evaluate("document.activeElement?.tagName ?? 'BODY'");
+  assert.notEqual(
+    activeTag,
+    'BODY',
+    `Keyboard Tab should move focus to an interactive element on ${page.url()}.`,
+  );
+  const toggle = page.getByTestId('toggle-map-list');
+  await toggle.waitFor();
+  await toggle.click();
+  await page.getByRole('heading', { name: 'Lugares del campus' }).waitFor();
+  await toggle.click();
+}
+
 async function verifyIncidents(page) {
   await page.getByRole('link', { name: 'Incidencias', exact: true }).click();
   await page.waitForURL(`${baseUrl}/incidents`);
@@ -382,6 +397,16 @@ async function verifyNoticeRecovery(page, viewport) {
   }
 }
 
+async function assertNoPersistentTooltips(page, failureMessage) {
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(
+    () => globalThis.document.querySelectorAll('.leaflet-tooltip').length === 0,
+    undefined,
+    { timeout: 2000 },
+  );
+  assert.equal(await page.locator('.leaflet-tooltip').count(), 0, failureMessage);
+}
+
 async function verifyViewport(browser, viewport) {
   const page = await browser.newPage({ viewport });
   await page.addInitScript(() => {
@@ -429,6 +454,7 @@ async function verifyViewport(browser, viewport) {
     await page.getByRole('heading', { name: 'UniMovil' }).waitFor();
     await page.getByLabel('Buscar lugares del campus').waitFor();
     await page.locator('.leaflet-container').waitFor();
+    await checkKeyboardAndTextAlternative(page);
 
     const placeSearch = page.getByLabel('Buscar lugares del campus');
     await placeSearch.fill('biblioteca');
@@ -449,9 +475,14 @@ async function verifyViewport(browser, viewport) {
       'Jardines, activa',
       'Edificios, activa',
     ]);
+
     await page
       .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
       .waitFor();
+    await assertNoPersistentTooltips(
+      page,
+      'Selecting a place should not leave a permanent tooltip open over nearby markers.',
+    );
     await page.getByText('Información antigua · revisión pendiente.').waitFor();
     await page.getByRole('button', { name: /Accesibilidad y movilidad/ }).click();
     await page.getByRole('heading', { name: 'Rampa de la biblioteca' }).waitFor();
@@ -496,6 +527,10 @@ async function verifyViewport(browser, viewport) {
       .first();
     await stopButton.scrollIntoViewIfNeeded();
     await stopButton.click();
+    await assertNoPersistentTooltips(
+      page,
+      'Selecting a transit stop should not leave a permanent tooltip open over nearby markers.',
+    );
 
     await page.getByRole('heading', { name: /^Línea 44:/ }).waitFor();
     await page
@@ -625,6 +660,7 @@ try {
   });
   await verifyViewport(browser, { width: 1280, height: 800 });
   await verifyViewport(browser, { width: 390, height: 844 });
+  await verifyViewport(browser, { width: 320, height: 640 });
 } finally {
   await browser?.close();
 }

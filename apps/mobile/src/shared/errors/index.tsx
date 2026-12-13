@@ -63,9 +63,20 @@ export function StateBanner({
   return (
     <View
       testID={`state-${state}`}
-      style={{ backgroundColor: '#fff', padding: 10, flexShrink: 1 }}
+      style={{
+        backgroundColor: '#fff',
+        padding: 10,
+        flexShrink: 1,
+        borderLeftWidth: 4,
+        borderLeftColor: isError ? '#B91C1C' : '#1557B0',
+        borderRadius: 8,
+      }}
     >
-      <View accessible accessibilityRole={isError ? 'alert' : undefined}>
+      <View
+        accessible
+        accessibilityLiveRegion={isError ? 'assertive' : 'polite'}
+        accessibilityRole={isError ? 'alert' : undefined}
+      >
         <Text style={{ fontWeight: '700', color: '#172643' }}>{title}</Text>
         {message ? <Text style={{ color: '#172643' }}>{message}</Text> : null}
         <Text style={{ color: '#172643' }}>{action}</Text>
@@ -73,9 +84,11 @@ export function StateBanner({
       </View>
       {retryable && onRetry ? (
         <Pressable
+          accessibilityHint={action}
+          accessibilityLabel={t('stateRetry')}
           accessibilityRole="button"
           onPress={onRetry}
-          style={{ paddingVertical: 12 }}
+          style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 10 }}
         >
           <Text style={{ color: '#004697', fontWeight: '700' }}>{t('stateRetry')}</Text>
         </Pressable>
