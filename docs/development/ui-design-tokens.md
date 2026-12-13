@@ -10,7 +10,7 @@ En `apps/mobile/src/shared/theme.ts` se conservan las claves existentes (`univer
 
 | Token           | Valor     | Uso principal                                               | Contraste de referencia                       |
 | --------------- | --------- | ----------------------------------------------------------- | --------------------------------------------- |
-| `brand`         | `#B71234` | Identidad UCM en cabecera y acentos institucionales         | `6,66:1` sobre `#FFFFFF`                      |
+| `brand`         | `#B71234` | Identidad UCM en cabecera y acentos institucionales         | `6,67:1` sobre `#FFFFFF`                      |
 | `brandStrong`   | `#8F102C` | Enlaces institucionales y acento de marca de alto contraste | `9,22:1` sobre `#FFFFFF`                      |
 | `brandSoft`     | `#FCF0F3` | Fondos institucionales discretos                            | Base clara para `brandStrong`                 |
 | `primary`       | `#1557B0` | Acción principal en mapa, rutas activas y foco visible      | `6,95:1` sobre `#FFFFFF` (`6,06:1` soft)      |
@@ -21,7 +21,7 @@ En `apps/mobile/src/shared/theme.ts` se conservan las claves existentes (`univer
 | `surface`       | `#FFFFFF` | Tarjetas, paneles, buscador y controles flotantes           | —                                             |
 | `surfaceAlt`    | `#F8F9FA` | Superficies secundarias y bloques informativos              | —                                             |
 | `divider`       | `#E5E9F0` | Separadores decorativos y divisores entre filas             | —                                             |
-| `controlBorder` | `#667085` | Bordes de inputs, chips y controles que exigen contraste AA | `4,98:1` sobre `#FFFFFF` (`>= 3:1` SC 1.4.11) |
+| `controlBorder` | `#667085` | Bordes de inputs, chips y controles que exigen contraste AA | `4,97:1` sobre `#FFFFFF` (`>= 3:1` SC 1.4.11) |
 | `focusRing`     | `#1557B0` | Anillo de foco por teclado (`outline: 3px solid`)           | `6,95:1` sobre `#FFFFFF`                      |
 | `successText`   | `#166534` | Mensajes de confirmación y estado válido                    | `6,36:1` sobre `successSoft` (`#E8F5EE`)      |
 | `dangerText`    | `#9B1C31` | Errores reales y acciones destructivas                      | `6,87:1` sobre `dangerSoft` (`#FCE8EC`)       |
