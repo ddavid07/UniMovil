@@ -397,6 +397,16 @@ async function verifyNoticeRecovery(page, viewport) {
   }
 }
 
+async function assertNoPersistentTooltips(page, failureMessage) {
+  await page.mouse.move(0, 0);
+  await page.waitForFunction(
+    () => globalThis.document.querySelectorAll('.leaflet-tooltip').length === 0,
+    undefined,
+    { timeout: 2000 },
+  );
+  assert.equal(await page.locator('.leaflet-tooltip').count(), 0, failureMessage);
+}
+
 async function verifyViewport(browser, viewport) {
   const page = await browser.newPage({ viewport });
   await page.addInitScript(() => {
@@ -465,12 +475,12 @@ async function verifyViewport(browser, viewport) {
       'Jardines, activa',
       'Edificios, activa',
     ]);
+
     await page
       .getByText(/Biblioteca publicada · Fuente: Inventario del campus/)
       .waitFor();
-    assert.equal(
-      await page.locator('.leaflet-tooltip').count(),
-      0,
+    await assertNoPersistentTooltips(
+      page,
       'Selecting a place should not leave a permanent tooltip open over nearby markers.',
     );
     await page.getByText('Información antigua · revisión pendiente.').waitFor();
@@ -517,9 +527,8 @@ async function verifyViewport(browser, viewport) {
       .first();
     await stopButton.scrollIntoViewIfNeeded();
     await stopButton.click();
-    assert.equal(
-      await page.locator('.leaflet-tooltip').count(),
-      0,
+    await assertNoPersistentTooltips(
+      page,
       'Selecting a transit stop should not leave a permanent tooltip open over nearby markers.',
     );
 

@@ -18,6 +18,8 @@ jest.mock('leaflet', () => ({
   })),
 }));
 
+const mockCloseTooltip = jest.fn();
+
 jest.mock('react-leaflet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
   const { Pressable, Text, View } =
@@ -39,11 +41,15 @@ jest.mock('react-leaflet', () => {
     }: {
       alt?: string;
       children?: ReactNode;
-      eventHandlers?: { click?: () => void };
+      eventHandlers?: { click?: (event: unknown) => void };
     }) =>
       React.createElement(
         Pressable,
-        { accessibilityLabel: alt, onPress: eventHandlers?.click },
+        {
+          accessibilityLabel: alt,
+          onPress: () =>
+            eventHandlers?.click?.({ target: { closeTooltip: mockCloseTooltip } }),
+        },
         children,
       ),
     Tooltip: ({
@@ -259,5 +265,6 @@ describe('LeafletCampusMap web tooltips and marker interactions', () => {
 
     expect(onSelect).toHaveBeenCalledWith(place.id);
     expect(onSelectTransitStop).toHaveBeenCalledWith(stop);
+    expect(mockCloseTooltip).toHaveBeenCalledTimes(2);
   });
 });

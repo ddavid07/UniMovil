@@ -227,7 +227,12 @@ export function LeafletCampusMap({
         {places.map((place) => (
           <Marker
             alt={`${place.name}, ${placeCategoryName(place)}`}
-            eventHandlers={{ click: () => onSelect(place.id) }}
+            eventHandlers={{
+              click: (event) => {
+                event?.target?.closeTooltip?.();
+                onSelect(place.id);
+              },
+            }}
             icon={categoryIcon(place)}
             key={place.id}
             keyboard
@@ -300,7 +305,12 @@ export function LeafletCampusMap({
           return (
             <Marker
               alt={`${stop.name}, parada de autobús`}
-              eventHandlers={{ click: () => onSelectTransitStop(stop) }}
+              eventHandlers={{
+                click: (event) => {
+                  event?.target?.closeTooltip?.();
+                  onSelectTransitStop(stop);
+                },
+              }}
               icon={divIcon({
                 className: `transit-stop-icon${stop.id === selectedTransitStop?.id || isBoardingStop || isAlightingStop ? ' transit-stop-icon-selected' : ''}`,
                 html: '<span class="transit-stop-marker" aria-hidden="true">B</span>',
@@ -319,7 +329,12 @@ export function LeafletCampusMap({
         {incidents.map((incident) => (
           <Marker
             alt={`Incidencia pública: ${INCIDENT_CATEGORY_LABELS[incident.category]}, ${INCIDENT_STATUS_LABELS[incident.status]}`}
-            eventHandlers={{ click: () => onSelectIncident(incident.publicId) }}
+            eventHandlers={{
+              click: (event) => {
+                event?.target?.closeTooltip?.();
+                onSelectIncident(incident.publicId);
+              },
+            }}
             icon={incidentIcon()}
             key={incident.publicId}
             keyboard
@@ -338,7 +353,12 @@ export function LeafletCampusMap({
           return (
             <Marker
               alt={`${label}${isSelected ? ', seleccionado' : ''}`}
-              eventHandlers={{ click: () => onSelectNotice(notice.publicId) }}
+              eventHandlers={{
+                click: (event) => {
+                  event?.target?.closeTooltip?.();
+                  onSelectNotice(notice.publicId);
+                },
+              }}
               icon={noticeIcon(isSelected)}
               key={notice.publicId}
               keyboard
