@@ -1,3 +1,4 @@
+import { HttpFailure } from '../../../shared/errors';
 import {
   isNoticeActive,
   sortPublicNotices,
@@ -70,12 +71,13 @@ export async function fetchPublicNotices(
   });
 
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`);
+    throw new HttpFailure(response.status);
   }
 
   const payload = (await response.json()) as
     { items?: PublicNotice[] } | PublicNotice[];
-  const rawItems = Array.isArray(payload) ? payload : (payload.items ?? []);
+  const rawItems = Array.isArray(payload) ? payload : payload.items;
+  if (!Array.isArray(rawItems)) throw new HttpFailure(502);
   return {
     notices: prepareActiveNotices(rawItems),
     fetchedAt,

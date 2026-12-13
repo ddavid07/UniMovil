@@ -1,3 +1,5 @@
+import { useDraftGuard } from './useDraftGuard';
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   manualTransitQualityStatuses,
@@ -53,6 +55,7 @@ export function TransitEntitiesPanel({
   const [busy, setBusy] = useState(false);
 
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
+  const stopGuard = useDraftGuard();
   const [creatingStop, setCreatingStop] = useState(false);
   const [stopDraft, setStopDraft] = useState<TransitStopFormDraft>(() =>
     createEmptyStopDraft(),
@@ -60,6 +63,7 @@ export function TransitEntitiesPanel({
   const [stopDeactivateReason, setStopDeactivateReason] = useState('');
 
   const [selectedLineId, setSelectedLineId] = useState<string | null>(null);
+  const lineGuard = useDraftGuard();
   const [creatingLine, setCreatingLine] = useState(false);
   const [lineDraft, setLineDraft] = useState<TransitLineFormDraft>(() =>
     createEmptyLineDraft(),
@@ -87,11 +91,7 @@ export function TransitEntitiesPanel({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudieron cargar las paradas y líneas de transporte.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setLoading(false);
     }
@@ -112,6 +112,7 @@ export function TransitEntitiesPanel({
 
   async function handleSaveStop(event: FormEvent) {
     event.preventDefault();
+    if (creatingStop && !stopGuard.canCreate()) return;
     const validationError = validateManualStopDraft(stopDraft, creatingStop);
     if (validationError) {
       setError(validationError);
@@ -126,6 +127,7 @@ export function TransitEntitiesPanel({
         );
         setCreatingStop(false);
         setSelectedStopId(res.stop.id);
+        stopGuard.clear();
         setStopDraft(stopToFormDraft(res.stop));
         onStatusNotice(`Parada manual «${res.stop.name}» creada.`);
       } else if (selectedStop) {
@@ -133,18 +135,18 @@ export function TransitEntitiesPanel({
           selectedStop.id,
           buildManualStopUpdatePayload(stopDraft, selectedStop.revision),
         );
+        stopGuard.clear();
         setStopDraft(stopToFormDraft(res.stop));
         onStatusNotice(`Parada manual «${res.stop.name}» actualizada.`);
       }
       await loadEntities();
       await onDataChanged();
     } catch (cause) {
+      if (creatingStop) stopGuard.failed(cause);
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo guardar la parada manual.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setBusy(false);
     }
@@ -167,6 +169,7 @@ export function TransitEntitiesPanel({
         reason: deactivate ? stopDeactivateReason.trim() : undefined,
       });
       setStopDeactivateReason('');
+      stopGuard.clear();
       setStopDraft(stopToFormDraft(res.stop));
       onStatusNotice(
         deactivate
@@ -179,11 +182,7 @@ export function TransitEntitiesPanel({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo actualizar el estado administrativo local de la parada.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setBusy(false);
     }
@@ -191,6 +190,7 @@ export function TransitEntitiesPanel({
 
   async function handleSaveLine(event: FormEvent) {
     event.preventDefault();
+    if (creatingLine && !lineGuard.canCreate()) return;
     const validationError = validateManualLineDraft(lineDraft, creatingLine);
     if (validationError) {
       setError(validationError);
@@ -205,6 +205,7 @@ export function TransitEntitiesPanel({
         );
         setCreatingLine(false);
         setSelectedLineId(res.line.id);
+        lineGuard.clear();
         setLineDraft(lineToFormDraft(res.line));
         onStatusNotice(
           `Línea manual «${res.line.reference} · ${res.line.name}» creada.`,
@@ -214,6 +215,7 @@ export function TransitEntitiesPanel({
           selectedLine.id,
           buildManualLineUpdatePayload(lineDraft, selectedLine.revision),
         );
+        lineGuard.clear();
         setLineDraft(lineToFormDraft(res.line));
         onStatusNotice(
           `Línea manual «${res.line.reference} · ${res.line.name}» actualizada.`,
@@ -222,12 +224,11 @@ export function TransitEntitiesPanel({
       await loadEntities();
       await onDataChanged();
     } catch (cause) {
+      if (creatingLine) lineGuard.failed(cause);
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error ? cause.message : 'No se pudo guardar la línea manual.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setBusy(false);
     }
@@ -250,6 +251,7 @@ export function TransitEntitiesPanel({
         reason: deactivate ? lineDeactivateReason.trim() : undefined,
       });
       setLineDeactivateReason('');
+      lineGuard.clear();
       setLineDraft(lineToFormDraft(res.line));
       onStatusNotice(
         deactivate
@@ -262,11 +264,7 @@ export function TransitEntitiesPanel({
       if (cause instanceof AdminApiError && cause.status === 401) {
         onSessionExpired();
       }
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo actualizar el estado administrativo local de la línea.',
-      );
+      setError(adminFailure(cause).message);
     } finally {
       setBusy(false);
     }
@@ -377,6 +375,7 @@ export function TransitEntitiesPanel({
                 type="button"
                 className="button button-primary"
                 onClick={() => {
+                  if (!stopGuard.replace()) return;
                   setCreatingStop(true);
                   setSelectedStopId(null);
                   setStopDraft(createEmptyStopDraft());
@@ -386,7 +385,7 @@ export function TransitEntitiesPanel({
                 Nueva parada manual
               </button>
             </div>
-            {stops.length === 0 ? (
+            {(loading || error) && !stops.length ? null : stops.length === 0 ? (
               <p className="muted-text">No hay paradas con los filtros aplicados.</p>
             ) : (
               <ul className="queue-list">
@@ -399,6 +398,7 @@ export function TransitEntitiesPanel({
                         !creatingStop && selectedStopId === stop.id ? 'true' : undefined
                       }
                       onClick={() => {
+                        if (!stopGuard.replace()) return;
                         setCreatingStop(false);
                         setSelectedStopId(stop.id);
                         setStopDraft(stopToFormDraft(stop));
@@ -465,6 +465,7 @@ export function TransitEntitiesPanel({
                 ) : null}
 
                 <form
+                  {...stopGuard.fields}
                   onSubmit={(event) => void handleSaveStop(event)}
                   className="section-stack"
                 >
@@ -630,6 +631,7 @@ export function TransitEntitiesPanel({
                 type="button"
                 className="button button-primary"
                 onClick={() => {
+                  if (!lineGuard.replace()) return;
                   setCreatingLine(true);
                   setSelectedLineId(null);
                   setLineDraft(createEmptyLineDraft());
@@ -639,7 +641,7 @@ export function TransitEntitiesPanel({
                 Nueva línea manual
               </button>
             </div>
-            {lines.length === 0 ? (
+            {(loading || error) && !lines.length ? null : lines.length === 0 ? (
               <p className="muted-text">No hay líneas con los filtros aplicados.</p>
             ) : (
               <ul className="queue-list">
@@ -652,6 +654,7 @@ export function TransitEntitiesPanel({
                         !creatingLine && selectedLineId === line.id ? 'true' : undefined
                       }
                       onClick={() => {
+                        if (!lineGuard.replace()) return;
                         setCreatingLine(false);
                         setSelectedLineId(line.id);
                         setLineDraft(lineToFormDraft(line));
@@ -721,6 +724,7 @@ export function TransitEntitiesPanel({
                 ) : null}
 
                 <form
+                  {...lineGuard.fields}
                   onSubmit={(event) => void handleSaveLine(event)}
                   className="section-stack"
                 >

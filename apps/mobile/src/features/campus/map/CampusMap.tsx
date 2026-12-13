@@ -1,3 +1,4 @@
+import { usePreferences } from '../../../shared/preferences/PreferencesContext';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
@@ -87,6 +88,7 @@ export function CampusMap({
   const camera = useRef<CameraRef>(null);
   const zoom = useRef(14);
   const [mapResourcesReady, setMapResourcesReady] = useState(false);
+  const { t } = usePreferences();
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
   const selectedPlace = places.find((place) => place.id === selectedId);
@@ -502,9 +504,7 @@ export function CampusMap({
           <Text accessibilityRole="alert" style={styles.errorTitle}>
             No se pudo cargar el mapa base.
           </Text>
-          <Text style={styles.errorText}>
-            Puedes seguir consultando todos los lugares en la lista.
-          </Text>
+          <Text style={styles.errorText}>{t('localMode')}</Text>
           <Pressable
             accessibilityRole="button"
             onPress={retryMap}
@@ -517,7 +517,7 @@ export function CampusMap({
 
       {showEmptyState && mapState !== 'error' && (
         <View style={styles.emptyPlaces}>
-          <Text accessibilityRole="alert" style={styles.emptyPlacesText}>
+          <Text style={styles.emptyPlacesText}>
             No hay lugares visibles con estas categorías.
           </Text>
           <Pressable

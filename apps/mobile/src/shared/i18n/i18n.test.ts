@@ -43,3 +43,18 @@ describe('i18n catalog completeness and formatters (HU-065)', () => {
     expect(formatClockTime('14:45', '24h')).toBe('14:45');
   });
 });
+
+it('translates state titles, next actions and the basemap restriction', () => {
+  for (const key of [
+    'state_network',
+    'state_empty',
+    'state_expired',
+    'state_undated',
+    'action_network',
+    'stateRetry',
+    'confirmDiscard',
+    'localMode',
+  ] as const) {
+    expect(translate('es', key)).not.toBe(translate('en', key));
+  }
+});

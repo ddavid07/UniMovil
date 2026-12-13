@@ -1,3 +1,5 @@
+import { confirmNavigation } from './components/useDraftGuard';
+import { adminFailure } from './api/admin-client';
 import { useCallback, useEffect, useState } from 'react';
 import type {
   AdminIncidentDetail,
@@ -53,11 +55,15 @@ export function App() {
   const [totalIncidents, setTotalIncidents] = useState(0);
   const [managers, setManagers] = useState<readonly ManagerSummary[]>([]);
   const [loadingQueue, setLoadingQueue] = useState(false);
-  const [queueError, setQueueError] = useState('');
+  const [queueError, setQueueError] = useState<ReturnType<typeof adminFailure> | null>(
+    null,
+  );
   const [selectedIncidentId, setSelectedIncidentId] = useState<string | null>(null);
   const [detail, setDetail] = useState<AdminIncidentDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
-  const [detailError, setDetailError] = useState('');
+  const [detailError, setDetailError] = useState<ReturnType<
+    typeof adminFailure
+  > | null>(null);
   const [notice, setNotice] = useState('');
 
   const loadSession = useCallback(async () => {
@@ -89,7 +95,7 @@ export function App() {
   const loadQueue = useCallback(async () => {
     if (!sessionUser || !canOperateManagementQueue(sessionUser.role)) return;
     setLoadingQueue(true);
-    setQueueError('');
+    setQueueError(null);
     try {
       const response = await adminApiClient.listIncidents({
         status: filters.status || undefined,
@@ -106,11 +112,7 @@ export function App() {
       if (cause instanceof AdminApiError && cause.status === 401) {
         setSessionUser(null);
       }
-      setQueueError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo cargar la cola de incidencias.',
-      );
+      setQueueError(adminFailure(cause));
       setIncidents([]);
     } finally {
       setLoadingQueue(false);
@@ -121,16 +123,12 @@ export function App() {
     async (incidentId: string) => {
       if (!sessionUser || !canOperateManagementQueue(sessionUser.role)) return;
       setLoadingDetail(true);
-      setDetailError('');
+      setDetailError(null);
       try {
         const response = await adminApiClient.getIncidentDetail(incidentId);
         setDetail(response.incident);
       } catch (cause) {
-        setDetailError(
-          cause instanceof Error
-            ? cause.message
-            : 'No se pudo cargar el detalle de la incidencia.',
-        );
+        setDetailError(adminFailure(cause));
         setDetail(null);
       } finally {
         setLoadingDetail(false);
@@ -185,7 +183,9 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'queue'}
-                  onClick={() => setSection('queue')}
+                  onClick={() => {
+                    if (section !== 'queue' && confirmNavigation()) setSection('queue');
+                  }}
                 >
                   Cola de incidencias
                 </button>
@@ -193,7 +193,10 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'notices'}
-                  onClick={() => setSection('notices')}
+                  onClick={() => {
+                    if (section !== 'notices' && confirmNavigation())
+                      setSection('notices');
+                  }}
                 >
                   Avisos y restricciones
                 </button>
@@ -201,7 +204,10 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'catalog'}
-                  onClick={() => setSection('catalog')}
+                  onClick={() => {
+                    if (section !== 'catalog' && confirmNavigation())
+                      setSection('catalog');
+                  }}
                 >
                   Catálogo
                 </button>
@@ -209,7 +215,10 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'accessibility'}
-                  onClick={() => setSection('accessibility')}
+                  onClick={() => {
+                    if (section !== 'accessibility' && confirmNavigation())
+                      setSection('accessibility');
+                  }}
                 >
                   Accesibilidad
                 </button>
@@ -217,7 +226,10 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'health'}
-                  onClick={() => setSection('health')}
+                  onClick={() => {
+                    if (section !== 'health' && confirmNavigation())
+                      setSection('health');
+                  }}
                 >
                   Estado de datos
                 </button>
@@ -225,7 +237,10 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'transit'}
-                  onClick={() => setSection('transit')}
+                  onClick={() => {
+                    if (section !== 'transit' && confirmNavigation())
+                      setSection('transit');
+                  }}
                 >
                   Transporte y GTFS
                 </button>
@@ -238,7 +253,10 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'accounts'}
-                  onClick={() => setSection('accounts')}
+                  onClick={() => {
+                    if (section !== 'accounts' && confirmNavigation())
+                      setSection('accounts');
+                  }}
                 >
                   Cuentas y roles
                 </button>
@@ -246,7 +264,9 @@ export function App() {
                   type="button"
                   className="button button-secondary"
                   aria-pressed={section === 'audit'}
-                  onClick={() => setSection('audit')}
+                  onClick={() => {
+                    if (section !== 'audit' && confirmNavigation()) setSection('audit');
+                  }}
                 >
                   Auditoría administrativa
                 </button>
@@ -255,7 +275,9 @@ export function App() {
             <button
               type="button"
               className="button button-secondary"
-              onClick={() => void handleSignOut()}
+              onClick={() => {
+                if (confirmNavigation()) void handleSignOut();
+              }}
             >
               Cerrar sesión
             </button>

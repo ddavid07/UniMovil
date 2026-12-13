@@ -2,6 +2,36 @@ import type { SupportedLanguage } from '@unimovil/contracts';
 
 export const TRANSLATIONS = {
   es: {
+    stateRetry: 'Reintentar',
+    discardDraft: 'Descartar borrador',
+    confirmDiscard: '¿Descartar los cambios sin guardar?',
+    localMode:
+      'El mapa base requiere conexión. El modo A solo incluye catálogo local, rutas a pie y horarios GTFS empaquetados.',
+    state_network: 'Sin respuesta',
+    action_network:
+      'No se pudo confirmar la operación. Comprueba la conexión o espera unos instantes.',
+    state_server: 'Servicio no disponible',
+    action_server:
+      'No se pudo completar la solicitud. Comprueba el resultado antes de continuar.',
+    state_validation: 'Solicitud no válida',
+    action_validation: 'Revisa los datos introducidos.',
+    state_permission: 'Acceso denegado',
+    action_permission: 'Revisa tu sesión y tus permisos.',
+    state_not_found: 'Recurso no encontrado',
+    action_not_found: 'Actualiza la lista y comprueba la selección.',
+    state_conflict: 'Conflicto de datos',
+    action_conflict: 'Comprueba la versión actual antes de guardar.',
+    state_rate_limit: 'Demasiadas solicitudes',
+    action_rate_limit: 'Espera unos minutos antes de continuar.',
+    state_unknown: 'Operación sin confirmar',
+    action_unknown: 'Comprueba el resultado antes de continuar.',
+    state_empty: 'Sin resultados',
+    action_empty: 'Prueba con otros filtros o consulta más tarde.',
+    state_expired: 'Vigencia vencida',
+    action_expired: 'Comprueba la información en la fuente antes de usarla.',
+    state_undated: 'Vigencia desconocida',
+    action_undated:
+      'La fuente no indica la vigencia. Confirma los datos antes de usarlos.',
     appName: 'UniMovil',
     campusSubtitle: 'Campus de Moncloa',
     navAccount: 'Cuenta',
@@ -215,6 +245,36 @@ export const TRANSLATIONS = {
     routeSavedNamePlaceholder: 'Nombre de ruta (p. ej., Metro a Informática)',
   },
   en: {
+    stateRetry: 'Retry',
+    discardDraft: 'Discard draft',
+    confirmDiscard: 'Discard unsaved changes?',
+    localMode:
+      'The basemap requires a connection. Mode A only includes local places, walking routes and bundled GTFS schedules.',
+    state_network: 'No response',
+    action_network:
+      'The operation could not be confirmed. Check your connection or wait a moment.',
+    state_server: 'Service unavailable',
+    action_server:
+      'The request could not be completed. Check the result before continuing.',
+    state_validation: 'Invalid request',
+    action_validation: 'Check your entries.',
+    state_permission: 'Access denied',
+    action_permission: 'Check your session and permissions.',
+    state_not_found: 'Resource not found',
+    action_not_found: 'Refresh the list and check your selection.',
+    state_conflict: 'Data conflict',
+    action_conflict: 'Check the current version before saving.',
+    state_rate_limit: 'Too many requests',
+    action_rate_limit: 'Wait a few minutes before continuing.',
+    state_unknown: 'Operation unconfirmed',
+    action_unknown: 'Check the result before continuing.',
+    state_empty: 'No results',
+    action_empty: 'Try other filters or check again later.',
+    state_expired: 'Expired data',
+    action_expired: 'Check the source before using this information.',
+    state_undated: 'Unknown validity',
+    action_undated:
+      'The source provides no validity period. Verify the data before use.',
     appName: 'UniMovil',
     campusSubtitle: 'Moncloa Campus',
     navAccount: 'Account',

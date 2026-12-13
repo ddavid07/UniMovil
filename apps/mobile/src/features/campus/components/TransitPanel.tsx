@@ -1,3 +1,4 @@
+import { StateBanner } from '../../../shared/errors';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Linking,
@@ -117,29 +118,12 @@ export function TransitPanel({
       </Pressable>
       {expanded && (
         <View style={styles.content}>
-          {validityState === 'outdated' && (
-            <View accessibilityRole="alert" style={styles.validityAlert}>
-              <Text style={styles.validityAlertTitle}>
-                Horario GTFS desactualizado · periodo de servicio vencido (
-                {servicePeriodLabel}).
-              </Text>
-              <Text style={styles.validityAlertBody}>
-                Se conserva el último conjunto válido publicado, pero su calendario no
-                equivale a una comprobación vigente.
-              </Text>
-            </View>
-          )}
-          {validityState === 'unknown' && (
-            <View accessibilityRole="alert" style={styles.validityNotice}>
-              <Text style={styles.validityNoticeTitle}>
-                Vigencia del horario GTFS no declarada.
-              </Text>
-              <Text style={styles.validityNoticeBody}>
-                El conjunto actual no declara un intervalo de servicio evaluable; no se
-                presenta como horario vigente.
-              </Text>
-            </View>
-          )}
+          {validityState !== 'valid' ? (
+            <StateBanner
+              state={validityState === 'outdated' ? 'expired' : 'undated'}
+              message={servicePeriodLabel}
+            />
+          ) : null}
           <TextInput
             accessibilityLabel="Buscar línea de autobús"
             autoCorrect={false}
@@ -149,6 +133,7 @@ export function TransitPanel({
             style={styles.input}
             value={query}
           />
+          {lines.length === 0 ? <StateBanner state="empty" /> : null}
           {dataset.lines.length === 0 ? (
             <Text style={styles.notice}>
               No hay líneas de autobús activas en el conjunto publicado.

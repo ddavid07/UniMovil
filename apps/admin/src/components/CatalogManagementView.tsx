@@ -1,3 +1,5 @@
+import { useDraftGuard } from './useDraftGuard';
+import { adminFailure } from '../api/admin-client';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   catalogIconKeys,
@@ -43,8 +45,11 @@ export function CatalogManagementView({
   // Shared categories catalog (needed both by Categories tab and Place category selector)
   const [categories, setCategories] = useState<readonly AdminCatalogCategory[]>([]);
   const [loadingCategories, setLoadingCategories] = useState(false);
-  const [categoriesError, setCategoriesError] = useState('');
+  const [categoriesError, setCategoriesError] = useState<ReturnType<
+    typeof adminFailure
+  > | null>(null);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const categoryGuard = useDraftGuard();
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [categoryDraft, setCategoryDraft] = useState<CategoryFormDraft>(() =>
     createEmptyCategoryDraft(),
@@ -64,11 +69,14 @@ export function CatalogManagementView({
   const [places, setPlaces] = useState<readonly AdminCatalogPlace[]>([]);
   const [totalPlaces, setTotalPlaces] = useState(0);
   const [loadingPlaces, setLoadingPlaces] = useState(false);
-  const [placesError, setPlacesError] = useState('');
+  const [placesError, setPlacesError] = useState<ReturnType<
+    typeof adminFailure
+  > | null>(null);
 
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null);
   const [selectedPlace, setSelectedPlace] = useState<AdminCatalogPlace | null>(null);
   const [loadingPlaceDetail, setLoadingPlaceDetail] = useState(false);
+  const placeGuard = useDraftGuard();
   const [creatingPlace, setCreatingPlace] = useState(false);
   const [placeDraft, setPlaceDraft] = useState<PlaceFormDraft>(() =>
     createEmptyPlaceDraft(),
@@ -89,17 +97,13 @@ export function CatalogManagementView({
 
   const loadCategories = useCallback(async () => {
     setLoadingCategories(true);
-    setCategoriesError('');
+    setCategoriesError(null);
     try {
       const response = await adminApiClient.listCatalogCategories({ limit: 100 });
       setCategories(response.categories);
     } catch (cause) {
       handleUnauthorized(cause);
-      setCategoriesError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudieron cargar las categorías.',
-      );
+      setCategoriesError(adminFailure(cause));
       setCategories([]);
     } finally {
       setLoadingCategories(false);
@@ -108,7 +112,7 @@ export function CatalogManagementView({
 
   const loadPlaces = useCallback(async () => {
     setLoadingPlaces(true);
-    setPlacesError('');
+    setPlacesError(null);
     try {
       const response = await adminApiClient.listCatalogPlaces({
         status: placeStatusFilter || undefined,
@@ -122,11 +126,7 @@ export function CatalogManagementView({
       setTotalPlaces(response.total);
     } catch (cause) {
       handleUnauthorized(cause);
-      setPlacesError(
-        cause instanceof Error
-          ? cause.message
-          : 'No se pudo cargar el catálogo de lugares.',
-      );
+      setPlacesError(adminFailure(cause));
       setPlaces([]);
     } finally {
       setLoadingPlaces(false);
@@ -183,11 +183,7 @@ export function CatalogManagementView({
           return;
         }
         handleUnauthorized(cause);
-        setPlaceActionError(
-          cause instanceof Error
-            ? cause.message
-            : 'No se pudo cargar el detalle del lugar.',
-        );
+        setPlaceActionError(adminFailure(cause).message);
       })
       .finally(() => {
         if (!cancelled) setLoadingPlaceDetail(false);
@@ -217,6 +213,7 @@ export function CatalogManagementView({
   });
 
   function startNewPlace() {
+    if (!placeGuard.replace()) return;
     setCreatingPlace(true);
     setSelectedPlaceId(null);
     setSelectedPlace(null);
@@ -233,6 +230,7 @@ export function CatalogManagementView({
   }
 
   function startNewCategory() {
+    if (!categoryGuard.replace()) return;
     setCreatingCategory(true);
     setSelectedCategoryId(null);
     setCategoryActionError('');
@@ -242,6 +240,7 @@ export function CatalogManagementView({
 
   async function handleSavePlace(event: FormEvent) {
     event.preventDefault();
+    if (creatingPlace && !placeGuard.canCreate()) return;
     if (!canMutatePlace) return;
     setPlaceActionError('');
     const validationError = validatePlaceFormDraft(placeDraft);
@@ -258,6 +257,7 @@ export function CatalogManagementView({
         setCreatingPlace(false);
         setSelectedPlaceId(response.place.id);
         setSelectedPlace(response.place);
+        placeGuard.clear();
         setPlaceDraft(placeToFormDraft(response.place));
         onStatusNotice('Borrador de lugar creado. Todavía no es visible públicamente.');
       } else if (selectedPlace) {
@@ -266,6 +266,7 @@ export function CatalogManagementView({
           buildPlaceUpdatePayload(placeDraft, selectedPlace.revision),
         );
         setSelectedPlace(response.place);
+        placeGuard.clear();
         setPlaceDraft(placeToFormDraft(response.place));
         onStatusNotice(
           response.place.status === 'published'
@@ -275,10 +276,9 @@ export function CatalogManagementView({
       }
       await loadPlaces();
     } catch (cause) {
+      if (creatingPlace) placeGuard.failed(cause);
       handleUnauthorized(cause);
-      setPlaceActionError(
-        cause instanceof Error ? cause.message : 'No se pudo guardar el lugar.',
-      );
+      setPlaceActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -294,14 +294,13 @@ export function CatalogManagementView({
         selectedPlace.revision,
       );
       setSelectedPlace(response.place);
+      placeGuard.clear();
       setPlaceDraft(placeToFormDraft(response.place));
       onStatusNotice('Lugar publicado en la proyección pública del campus.');
       await loadPlaces();
     } catch (cause) {
       handleUnauthorized(cause);
-      setPlaceActionError(
-        cause instanceof Error ? cause.message : 'No se pudo publicar el lugar.',
-      );
+      setPlaceActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -322,6 +321,7 @@ export function CatalogManagementView({
         placeDeactivateReason.trim(),
       );
       setSelectedPlace(response.place);
+      placeGuard.clear();
       setPlaceDraft(placeToFormDraft(response.place));
       setPlaceDeactivateReason('');
       onStatusNotice(
@@ -330,9 +330,7 @@ export function CatalogManagementView({
       await loadPlaces();
     } catch (cause) {
       handleUnauthorized(cause);
-      setPlaceActionError(
-        cause instanceof Error ? cause.message : 'No se pudo desactivar el lugar.',
-      );
+      setPlaceActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -340,6 +338,7 @@ export function CatalogManagementView({
 
   async function handleSaveCategory(event: FormEvent) {
     event.preventDefault();
+    if (creatingCategory && !categoryGuard.canCreate()) return;
     setCategoryActionError('');
     const validationError = validateCategoryFormDraft(categoryDraft, {
       creating: creatingCategory,
@@ -358,6 +357,7 @@ export function CatalogManagementView({
         );
         setCreatingCategory(false);
         setSelectedCategoryId(response.category.id);
+        categoryGuard.clear();
         setCategoryDraft(categoryToFormDraft(response.category));
         onStatusNotice(
           'Categoría creada como borrador. Publícala para hacerla visible.',
@@ -367,6 +367,7 @@ export function CatalogManagementView({
           selectedCategory.id,
           buildCategoryUpdatePayload(categoryDraft, selectedCategory.revision),
         );
+        categoryGuard.clear();
         setCategoryDraft(categoryToFormDraft(response.category));
         onStatusNotice(
           response.category.status === 'published'
@@ -376,10 +377,9 @@ export function CatalogManagementView({
       }
       await loadCategories();
     } catch (cause) {
+      if (creatingCategory) categoryGuard.failed(cause);
       handleUnauthorized(cause);
-      setCategoryActionError(
-        cause instanceof Error ? cause.message : 'No se pudo guardar la categoría.',
-      );
+      setCategoryActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -394,14 +394,13 @@ export function CatalogManagementView({
         selectedCategory.id,
         selectedCategory.revision,
       );
+      categoryGuard.clear();
       setCategoryDraft(categoryToFormDraft(response.category));
       onStatusNotice('Categoría publicada y visible en la leyenda del catálogo.');
       await Promise.all([loadCategories(), loadPlaces()]);
     } catch (cause) {
       handleUnauthorized(cause);
-      setCategoryActionError(
-        cause instanceof Error ? cause.message : 'No se pudo publicar la categoría.',
-      );
+      setCategoryActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -423,15 +422,14 @@ export function CatalogManagementView({
         selectedCategory.revision,
         categoryDeactivateReason.trim(),
       );
+      categoryGuard.clear();
       setCategoryDraft(categoryToFormDraft(response.category));
       setCategoryDeactivateReason('');
       onStatusNotice('Categoría desactivada lógicamente sin eliminar su historial.');
       await loadCategories();
     } catch (cause) {
       handleUnauthorized(cause);
-      setCategoryActionError(
-        cause instanceof Error ? cause.message : 'No se pudo desactivar la categoría.',
-      );
+      setCategoryActionError(adminFailure(cause).message);
     } finally {
       setBusyAction('');
     }
@@ -563,14 +561,16 @@ export function CatalogManagementView({
 
             {placesError ? (
               <div role="alert" className="alert-error">
-                <p style={{ margin: '0 0 0.5rem' }}>{placesError}</p>
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={() => void loadPlaces()}
-                >
-                  Reintentar carga
-                </button>
+                <p style={{ margin: '0 0 0.5rem' }}>{placesError.message}</p>
+                {placesError.retryable ? (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => void loadPlaces()}
+                  >
+                    Reintentar carga
+                  </button>
+                ) : null}
               </div>
             ) : null}
 
@@ -593,6 +593,7 @@ export function CatalogManagementView({
                       !creatingPlace && selectedPlaceId === item.id ? 'true' : undefined
                     }
                     onClick={() => {
+                      if (!placeGuard.replace()) return;
                       setCreatingPlace(false);
                       setSelectedPlaceId(item.id);
                     }}
@@ -659,6 +660,7 @@ export function CatalogManagementView({
               </p>
             ) : (
               <form
+                {...placeGuard.fields}
                 className="section-stack"
                 onSubmit={(event) => void handleSavePlace(event)}
               >
@@ -998,14 +1000,16 @@ export function CatalogManagementView({
 
             {categoriesError ? (
               <div role="alert" className="alert-error">
-                <p style={{ margin: '0 0 0.5rem' }}>{categoriesError}</p>
-                <button
-                  type="button"
-                  className="button button-secondary"
-                  onClick={() => void loadCategories()}
-                >
-                  Reintentar carga
-                </button>
+                <p style={{ margin: '0 0 0.5rem' }}>{categoriesError.message}</p>
+                {categoriesError.retryable ? (
+                  <button
+                    type="button"
+                    className="button button-secondary"
+                    onClick={() => void loadCategories()}
+                  >
+                    Reintentar carga
+                  </button>
+                ) : null}
               </div>
             ) : loadingCategories ? (
               <p aria-live="polite" className="muted-text">
@@ -1026,6 +1030,7 @@ export function CatalogManagementView({
                         : undefined
                     }
                     onClick={() => {
+                      if (!categoryGuard.replace()) return;
                       setCreatingCategory(false);
                       setSelectedCategoryId(cat.id);
                       setCategoryDraft(categoryToFormDraft(cat));
@@ -1067,6 +1072,7 @@ export function CatalogManagementView({
               </p>
             ) : (
               <form
+                {...categoryGuard.fields}
                 className="section-stack"
                 onSubmit={(event) => void handleSaveCategory(event)}
               >

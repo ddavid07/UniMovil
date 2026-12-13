@@ -1,3 +1,4 @@
+import { HttpFailure } from '../../../shared/errors';
 import type {
   PublicCatalogPlace,
   PublicCatalogCategory,
@@ -18,10 +19,14 @@ import {
 } from '../domain/transit';
 
 export interface PlacesRepository {
-  list(): Promise<readonly Place[]>;
-  categories?(): Promise<readonly CatalogCategory[]>;
-  accessibility?(): Promise<readonly PublicAccessibilityResource[]>;
-  transit?(): Promise<TransitDataset>;
+  list(onFallback?: (cause: unknown) => void): Promise<readonly Place[]>;
+  categories?(
+    onFallback?: (cause: unknown) => void,
+  ): Promise<readonly CatalogCategory[]>;
+  accessibility?(
+    onFallback?: (cause: unknown) => void,
+  ): Promise<readonly PublicAccessibilityResource[]>;
+  transit?(onFallback?: (cause: unknown) => void): Promise<TransitDataset>;
 }
 
 async function listPublished<T>(collection: string): Promise<T[]> {
@@ -31,7 +36,7 @@ async function listPublished<T>(collection: string): Promise<T[]> {
     const response = await fetch(`${API_BASE_URL}/catalog/${collection}`, {
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error('Catálogo no disponible');
+    if (!response.ok) throw new HttpFailure(response.status);
     const { items } = await response.json();
     if (!Array.isArray(items)) throw new Error('Respuesta de catálogo inválida');
     return items.filter(
@@ -49,7 +54,7 @@ async function fetchPublicTransitDataset(): Promise<TransitDataset> {
     const response = await fetch(`${API_BASE_URL}/transit/dataset`, {
       signal: controller.signal,
     });
-    if (!response.ok) throw new Error('Transporte público no disponible');
+    if (!response.ok) throw new HttpFailure(response.status);
     return parseTransitDataset(await response.json());
   } finally {
     clearTimeout(timeout);
@@ -57,7 +62,7 @@ async function fetchPublicTransitDataset(): Promise<TransitDataset> {
 }
 
 export const catalogRepository = {
-  async list() {
+  async list(onFallback?: (cause: unknown) => void) {
     try {
       const items = await listPublished<PublicCatalogPlace>('places');
       return items.map((p): Place => ({
@@ -75,30 +80,34 @@ export const catalogRepository = {
           checkedAt: p.checkedAt,
         },
       }));
-    } catch {
+    } catch (cause) {
+      onFallback?.(cause);
       return parsePlaces(catalog);
     }
   },
-  async categories() {
+  async categories(onFallback?: (cause: unknown) => void) {
     try {
       return (await listPublished<PublicCatalogCategory>('categories')).sort(
         (a, b) => a.displayOrder - b.displayOrder,
       );
-    } catch {
+    } catch (cause) {
+      onFallback?.(cause);
       return defaultCategories;
     }
   },
-  async accessibility() {
+  async accessibility(onFallback?: (cause: unknown) => void) {
     try {
       return await listPublished<PublicAccessibilityResource>('accessibility');
-    } catch {
+    } catch (cause) {
+      onFallback?.(cause);
       return [];
     }
   },
-  async transit() {
+  async transit(onFallback?: (cause: unknown) => void) {
     try {
       return await fetchPublicTransitDataset();
-    } catch {
+    } catch (cause) {
+      onFallback?.(cause);
       return CAMPUS_TRANSIT;
     }
   },

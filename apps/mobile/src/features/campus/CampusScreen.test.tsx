@@ -299,17 +299,13 @@ describe('campus screen', () => {
           ReturnType<PlacesRepository['list']>,
           Parameters<PlacesRepository['list']>
         >()
-        .mockRejectedValueOnce(new Error('Catalog unavailable'))
+        .mockRejectedValueOnce(new TypeError('Failed to fetch'))
         .mockResolvedValue(places),
     };
     const screen = await render(<CampusScreen repository={repository} />);
 
-    await waitFor(() =>
-      expect(
-        screen.getByText('No se pudo cargar el catálogo de lugares.'),
-      ).toBeTruthy(),
-    );
-    await fireEvent.press(screen.getByText('Reintentar catálogo'));
+    await waitFor(() => expect(screen.getByText('Sin respuesta')).toBeTruthy());
+    await fireEvent.press(screen.getByText('Reintentar'));
     await waitFor(() => expect(screen.getByTestId('place-search-input')).toBeTruthy());
 
     expect(repository.list).toHaveBeenCalledTimes(2);
