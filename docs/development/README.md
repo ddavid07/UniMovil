@@ -126,6 +126,7 @@ npm run test:web
 - El catálogo, las redes peatonales, el horario EMT y sus atribuciones se describen en [fuentes de datos](data-sources.md).
 - El cálculo peatonal local, sus límites y la generación del grafo están en [ADR-0012](../adr/0012-campus-pedestrian-routing.md).
 - El horario programado EMT y la ruta directa con tramos a pie están en [ADR-0013](../adr/0013-emt-gtfs-and-transit-routing.md); no son datos de llegada en tiempo real.
+- La propuesta de paleta AA, tipografía, elevaciones y primitivos visuales para la evolución de la interfaz está en la [guía de tokens de diseño y criterios visuales AA](ui-design-tokens.md).
 
 ## Ubicación en primer plano
 
