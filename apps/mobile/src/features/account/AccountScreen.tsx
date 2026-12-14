@@ -4,7 +4,7 @@ import {
   type Failure,
   confirmDiscard,
 } from '../../shared/errors';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -27,6 +27,7 @@ import { usePreferences } from '../../shared/preferences/PreferencesContext';
 import { PreferencesPanel } from './PreferencesPanel';
 import { SavedRoutesHistoryPanel } from './SavedRoutesHistoryPanel';
 import { NotificationInboxPanel } from './NotificationInboxPanel';
+import { getArtifactReleaseMetadata } from '../../shared/version-info';
 
 type FavoriteType = (typeof favoriteTypes)[number];
 type FavoriteResource = {
@@ -61,6 +62,7 @@ export function AccountScreen() {
   const { user, loading, signUp, signIn, signOut, requestRecovery, request, refresh } =
     useAuth();
   const { t } = usePreferences();
+  const artifactMetadata = useMemo(() => getArtifactReleaseMetadata(), []);
   const [mode, setMode] = useState<FormMode>('sign-in');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -259,12 +261,20 @@ export function AccountScreen() {
         >
           <Text style={styles.backLink}>{t('navBackToCampus')}</Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => leave(() => router.push('/incidents'))}
-        >
-          <Text style={styles.backLink}>{t('navIncidents')}</Text>
-        </Pressable>
+        <View style={styles.linkRow}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => leave(() => router.push('/incidents'))}
+          >
+            <Text style={styles.backLink}>{t('navIncidents')}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => leave(() => router.push('/help' as Href))}
+          >
+            <Text style={styles.backLink}>{t('navHelp')}</Text>
+          </Pressable>
+        </View>
       </View>
       {loadFailure ? (
         <StateBanner state={loadFailure} onRetry={() => setAttempt((n) => n + 1)} />
@@ -594,6 +604,23 @@ export function AccountScreen() {
           </View>
         </>
       )}
+
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          {t('accountHelpSectionTitle')}
+        </Text>
+        <Text style={styles.copy}>
+          {artifactMetadata.appName} v{artifactMetadata.version}
+        </Text>
+        <Pressable
+          accessibilityRole="link"
+          onPress={() => leave(() => router.push('/help' as Href))}
+          style={styles.secondaryButton}
+          testID="account-open-help"
+        >
+          <Text style={styles.secondaryButtonText}>{t('accountHelpLink')}</Text>
+        </Pressable>
+      </View>
 
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>

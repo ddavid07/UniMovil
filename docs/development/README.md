@@ -83,7 +83,7 @@ npx playwright install firefox webkit
 npm run test:web:matrix
 ```
 
-`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium (o con `--browsers chromium,firefox,webkit`) la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, el reflow `320 × 640`, la navegación con teclado, `/incidents`, `/notices` con marcador, `/account` y las ventanas de escritorio (1280 × 800), estrecha (390 × 844) y `320 × 640`. Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público y admite `--report <ruta>` para exportar evidencia JSON sin secretos. CI ejecuta Chromium en el check obligatorio y Firefox/WebKit en un job paralelo (`web-browser-matrix`), conforme a [ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). La matriz automatizada no sustituye pruebas manuales completas con lectores de pantalla.
+`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium (o con `--browsers chromium,firefox,webkit`) la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, el reflow `320 × 640`, la navegación con teclado, `/incidents`, `/notices` con marcador, `/account`, `/help` (preguntas frecuentes, versión instalada y notas de versión empaquetadas) y las ventanas de escritorio (1280 × 800), estrecha (390 × 844) y `320 × 640`. Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público y admite `--report <ruta>` para exportar evidencia JSON sin secretos. CI ejecuta Chromium en el check obligatorio y Firefox/WebKit en un job paralelo (`web-browser-matrix`), conforme a [ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). La matriz automatizada no sustituye pruebas manuales completas con lectores de pantalla.
 
 La ubicación del navegador es opcional y solo se solicita tras una acción explícita. Si se deniega, la consulta manual sigue disponible. En web se usa el agente normal del navegador para solicitar teselas OSM.
 
@@ -127,6 +127,7 @@ npm run test:web
 - El cálculo peatonal local, sus límites y la generación del grafo están en [ADR-0012](../adr/0012-campus-pedestrian-routing.md).
 - El horario programado EMT y la ruta directa con tramos a pie están en [ADR-0013](../adr/0013-emt-gtfs-and-transit-routing.md); no son datos de llegada en tiempo real.
 - La propuesta de paleta AA, tipografía, elevaciones y primitivos visuales para la evolución de la interfaz está en la [guía de tokens de diseño y criterios visuales AA](ui-design-tokens.md).
+- Las notas de la versión candidata `0.1.0`, la revisión de licencias/dependencias y los límites operativos están en [notas de versión y preparación](release-notes.md).
 
 ## Ubicación en primer plano
 

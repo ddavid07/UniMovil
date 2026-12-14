@@ -102,11 +102,11 @@ Las fichas de nivel **IN** y **H** reciben tratamiento prioritario porque afecta
 
 ### RG-05 — Ausencia de validación nativa Android/iOS
 
-- **Valoración:** Frecuente (5) × Seria (3) = **H (15)**.
-- **Evidencia:** los planes de Sprints 1–7 registran que no se realizaron builds ni pruebas nativas iOS por no disponer de macOS/Xcode. Las exportaciones JavaScript iOS solo acreditan la exportación web/JS correspondiente.
-- **Reducción:** preparar acceso a un entorno macOS/Xcode o runner compatible antes de declarar validada una entrega nativa; incluir build, instalación y recorrido de los flujos afectados en la verificación del Sprint.
-- **Supervisión:** distinguir en cada resultado la exportación JS de la compilación y prueba nativas; revisar qué plataformas cubrió realmente la evidencia.
-- **Gestión:** declarar la limitación de compatibilidad nativa y mantener sin validar los criterios dependientes de ejecución nativa hasta completar el build y la prueba. Las excepciones de los Sprints 10, 11 y 12 se aceptaron por separado y con su alcance explícito; no se extienden automáticamente a otros incrementos.
+- **Valoración:** Ocasional (3) × Seria (3) = **M (9)** (`Revisado el 13 de diciembre de 2026`).
+- **Evidencia:** los planes de Sprints 1–7 y 10–12 registraron excepciones de validación nativa por falta de macOS/Xcode local. En Sprint 13 ([ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md), PR `#117`), el workflow `.github/workflows/native-builds.yml` verificó en GitHub Actions la compilación limpia del APK debug de Android (`ubuntu-latest`) y la compilación Release más instalación y arranque con `simctl` en simulador iOS (`macos-latest`), además de permisos en `AndroidManifest.xml` e `Info.plist`. Siguen pendientes los recorridos interactivos manuales y con lectores de pantalla en dispositivo.
+- **Reducción:** ejecutar `.github/workflows/native-builds.yml` ante cambios en `apps/mobile/**`, `packages/contracts/**` o configuración nativa y conservar resúmenes JSON sanitizados; completar recorridos manuales antes de declarar lista una publicación en tiendas.
+- **Supervisión:** distinguir en cada resultado la exportación JS, la compilación/arranque automatizado en runner/simulador y la prueba manual interactiva en dispositivo físico.
+- **Gestión:** declarar explícitamente el alcance cubierto por CI y mantener abiertos los recorridos interactivos con TalkBack/VoiceOver y actualización física app-sobre-app hasta ejecutarlos. Las excepciones de los Sprints 10, 11 y 12 conservan su alcance histórico.
 
 ### RG-03 — Disponibilidad y condiciones del proveedor de teselas
 
@@ -158,8 +158,8 @@ Las fichas de nivel **IN** y **H** reciben tratamiento prioritario porque afecta
 
 ### RG-11 — Pérdida de ritmo semanal y acumulación de trabajo en Sprints 8–13
 
-- **Valoración histórica y vigente:** Probable (4) × Seria (3) = **H (12)** (`Última revisión: 12 de diciembre de 2026`).
-- **Evidencia:** los Sprints 1–12 constan cerrados en el [índice de iteraciones](../iterations/README.md); Sprints 11 y 12 conservan sus excepciones nativas aceptadas. HU-094, HU-095, HU-096 y HU-098 están refinadas por el Product Owner; la selección de trabajo e implementación de Sprint 13 siguen pendientes.
+- **Valoración histórica y vigente:** Ocasional (3) × Seria (3) = **M (9)** (`Última revisión: 13 de diciembre de 2026`).
+- **Evidencia:** los Sprints 1–12 constan cerrados en el [índice de iteraciones](../iterations/README.md). En Sprint 13 se han completado en cortes separados `HU-094` (`#115`), `HU-095` (`#116`), `ADR-0024` / matriz web / CI nativa (`#117`) y el corte de `/help`, notas de versión `0.1.0` y alineación documental (`HU-096`, `HU-098`), quedando pendiente la inspección final del Product Owner.
 - **Riesgo residual:** continúa la posibilidad de acumular integración, validación de plataformas y cierre documental si las PR de un Sprint se quedan abiertas o si el alcance crece antes de terminar el corte actual.
 - **Señal de revisión obligatoria:** cualquier PR que permanezca abierta más de 5 días sin avance verificable, un cierre de Sprint sin sincronizar documentación/retrospectiva o el aplazamiento de más de una historia planificada.
 - **Reducción:** dividir cada Sprint en cortes verticales independientes (contratos y esquema, API con pruebas, interfaz, cierre documental), asignar responsables por historia al planificar cada iteración y priorizar funcionalidades mínimas demostrables antes que abarcar un Sprint completo en bloque.

@@ -236,14 +236,13 @@ No se recogen estadísticas de uso ni se exportan informes. Cualquier capacidad 
 ## 20. Experiencia de uso y soporte
 
 **Historias relacionadas:** HU-094–098.
-**Estado:** estados básicos accesibles, lista textual y cliente web publicados; resiliencia y preparación integral de versión futuras.
+**Estado:** estados normalizados de error/vacío/vigencia (`HU-094`), mejoras de accesibilidad y matriz web (`HU-095`), ayuda FAQ (`HU-096.1/.2/.5`) y notas de versión empaquetadas (`HU-098`) implementados en el Sprint 13; canal de soporte operativo (`HU-096.3/.4`) y recorridos manuales nativos pendientes.
 
-- La interfaz incluye estados de carga, error recuperable, reintento y ausencia de resultados en los flujos cubiertos.
-- La lista de resultados ofrece una alternativa textual al mapa.
-- El cliente web se comprobó con Chromium en ventanas de 1280 × 800 y 390 × 844.
-- Esa comprobación no certifica Firefox, Safari, Edge ni todos los lectores de pantalla.
-- No se ofrece uso offline del mapa base.
-- HU-094, HU-095, HU-096 y HU-098 están refinadas por el Product Owner para Sprint 13; selección e implementación siguen pendientes. La documentación no identifica un canal de soporte aprobado.
+- La interfaz diferencia falta de conexión, error de servidor, permisos, validación, ausencia de resultados y vigencia del dato sin exponer trazas técnicas, conservando borradores activos y evitando envíos duplicados.
+- La lista de resultados y los paneles operables ofrecen alternativa textual al mapa y las rutas.
+- El cliente web se comprueba automáticamente con Chromium, Firefox y WebKit en ventanas de `1280 × 800`, `390 × 844` y `320 × 640` (`ADR-0024`), sin sustituir Safari real ni los recorridos manuales con TalkBack y VoiceOver.
+- No se ofrece uso offline del mapa base (`ADR-0007`).
+- La pantalla `/help` muestra preguntas frecuentes bilingües (`es`/`en`), la versión derivada de `apps/mobile/app.json`, el estado de compilación candidata de desarrollo y las notas de versión empaquetadas con conservación de datos en actualización (`HU-098.4`). No existe un canal institucional de soporte aprobado, por lo que `HU-096.3` y `HU-096.4` permanecen abiertos sin publicar direcciones personales ni enlaces a GitHub.
 
 ## Documentación relacionada
 
