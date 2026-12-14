@@ -1,6 +1,6 @@
 # Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA
 
-- **Estado:** Plan futuro propuesto. El Sprint 14 y la historia candidata `HU-100` siguen pendientes de cierre del Sprint 13, refinamiento y aprobación del Product Owner. Como avance técnico en rama de trabajo se ha implementado el corte **PR 14.1** (`feat/sprint-14-design-tokens`, commit `6b60a5a`) con comprobaciones estáticas y pruebas unitarias Jest en local; quedan pendientes `PR 14.2`–`14.4`, `export:web`, `test:web`, comprobaciones de administración/nativo y el cierre con el Product Owner. No constan reuniones celebradas.
+- **Estado:** Plan futuro propuesto. El Sprint 14 y la historia candidata `HU-100` siguen pendientes de cierre del Sprint 13, refinamiento y aprobación del Product Owner. Como avance técnico en rama de trabajo se ha implementado el corte **PR 14.1** (`feat/sprint-14-design-tokens`, commit `6b60a5a`) con comprobaciones estáticas, pruebas unitarias Jest y exportación web (`export:web`) en local; quedan pendientes `PR 14.2`–`14.4`, `test:web`, comprobaciones de administración/nativo y el cierre con el Product Owner. No constan reuniones celebradas.
 
 ## Sprint Goal y valor
 
@@ -99,7 +99,8 @@ Unificar el sistema visual de UniMovil hacia una interfaz cartográfica más lim
     - `npm run lint` (sin errores).
     - `npm run typecheck` (correcto en los 4 workspaces: `@unimovil/admin`, `@unimovil/api`, `@unimovil/mobile`, `@unimovil/contracts`).
     - `npm run test:ci`: `38` suites / `196` pruebas pasando, incluyendo las nuevas pruebas de contraste AA, tipografía, primitivos UI y banners semánticos en `apps/mobile/src/shared/ui/ui-primitives.test.tsx` y `apps/mobile/src/shared/errors/states.test.tsx`.
-  - **Pendiente:** `npm run admin:test`, `npm run admin:build`, `npm run export:web`, `npm run test:web` (incluido reflow a `320 px` y ampliación al `200 %`), recorrido manual de teclado y TalkBack/VoiceOver, implementación de `PR 14.2`–`14.4` y aceptación del Product Owner.
+    - `npm run export:web` (exportación web completada sin errores; `8` rutas estáticas).
+  - **Pendiente:** `npm run admin:test`, `npm run admin:build`, `npm run test:web` (incluido reflow a `320 px` y ampliación al `200 %`), recorrido manual de teclado y TalkBack/VoiceOver, implementación de `PR 14.2`–`14.4` y aceptación del Product Owner.
 
 ## Incremento y cierre
 
