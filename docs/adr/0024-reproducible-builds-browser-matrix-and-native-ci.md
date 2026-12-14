@@ -1,8 +1,8 @@
 # ADR-0024: builds reproducibles, matriz de navegadores y CI nativa Android/iOS
 
-- **Estado:** Propuesta
+- **Estado:** Aceptada
 - **Fecha:** 2026-12-13
-- **Decisores:** pendiente de acordar
+- **Decisores:** Equipo UniMovil
 - **Relacionado con:** ADR-0005, ADR-0006, ADR-0009, ADR-0010 y ADR-0011
 
 ## Contexto

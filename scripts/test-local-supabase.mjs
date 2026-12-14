@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { deflateRawSync } from 'node:zlib';
@@ -1919,6 +1920,89 @@ async function run() {
   }
 
   await verifyPrivateRowPolicies(first.id, second.id);
+
+  // Sprint 13 (HU-098.4): verify an in-place database migration/upgrade run preserves
+  // existing account favorites, preferences, saved routes and submitted incidents.
+  const preUpgradeFavorites = (
+    await json(await api('/me/favorites', { headers: authHeaders(first.accessToken) }))
+  ).favorites;
+  const preUpgradePrefs = (
+    await json(
+      await api('/me/preferences', { headers: authHeaders(first.accessToken) }),
+    )
+  ).preferences;
+  const preUpgradeRoutes = (
+    await json(
+      await api('/me/saved-routes', { headers: authHeaders(first.accessToken) }),
+    )
+  ).routes;
+  const preUpgradeIncidents = (
+    await json(await api('/me/incidents', { headers: authHeaders(first.accessToken) }))
+  ).incidents;
+  assert.ok(preUpgradeFavorites.length > 0, 'account has favorites before upgrade');
+  assert.ok(preUpgradeIncidents.some((item) => item.id === incident.id));
+
+  const upgradeMigration = spawnSync(
+    process.execPath,
+    [
+      'node_modules/drizzle-kit/bin.cjs',
+      'migrate',
+      '--config',
+      'apps/api/drizzle.config.ts',
+    ],
+    { cwd: process.cwd(), env: process.env, encoding: 'utf8' },
+  );
+  assert.equal(
+    upgradeMigration.status,
+    0,
+    `upgrade migration failed: ${upgradeMigration.stderr ?? ''}`,
+  );
+
+  const postUpgradeFavorites = (
+    await json(await api('/me/favorites', { headers: authHeaders(first.accessToken) }))
+  ).favorites;
+  const postUpgradePrefs = (
+    await json(
+      await api('/me/preferences', { headers: authHeaders(first.accessToken) }),
+    )
+  ).preferences;
+  const postUpgradeRoutes = (
+    await json(
+      await api('/me/saved-routes', { headers: authHeaders(first.accessToken) }),
+    )
+  ).routes;
+  const postUpgradeIncidents = (
+    await json(await api('/me/incidents', { headers: authHeaders(first.accessToken) }))
+  ).incidents;
+
+  assert.deepEqual(
+    postUpgradeFavorites.map((item) => item.id),
+    preUpgradeFavorites.map((item) => item.id),
+    'upgrade preserves account favorites (HU-098.4)',
+  );
+  assert.equal(
+    postUpgradePrefs.revision,
+    preUpgradePrefs.revision,
+    'upgrade preserves account preferences revision (HU-098.4)',
+  );
+  assert.equal(
+    postUpgradePrefs.language,
+    preUpgradePrefs.language,
+    'upgrade preserves account preferences values (HU-098.4)',
+  );
+  assert.deepEqual(
+    postUpgradeRoutes.map((item) => item.id),
+    preUpgradeRoutes.map((item) => item.id),
+    'upgrade preserves saved routes (HU-098.4)',
+  );
+  assert.ok(
+    postUpgradeIncidents.some((item) => item.id === incident.id),
+    'upgrade preserves submitted account incidents (HU-098.4)',
+  );
+  console.log(
+    '✓ Sprint 13 upgrade migration preserves favorites, preferences, saved routes and incidents (HU-098.4)',
+  );
+
   const deleted = await api('/me', {
     method: 'DELETE',
     headers: authHeaders(first.accessToken),

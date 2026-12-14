@@ -37,6 +37,7 @@ export const TRANSLATIONS = {
     navAccount: 'Cuenta',
     navIncidents: 'Incidencias',
     navNotices: 'Avisos',
+    navHelp: 'Ayuda',
     navBackToCampus: '‹ Volver al campus',
     navMap: 'Mapa',
     navList: 'Lista',
@@ -243,6 +244,34 @@ export const TRANSLATIONS = {
     routeWheelchairUnknown:
       'No hay datos verificados suficientes para ofrecer una ruta en silla de ruedas. La ruta a pie no implica que sea accesible.',
     routeSavedNamePlaceholder: 'Nombre de ruta (p. ej., Metro a Informática)',
+    helpEyebrow: 'UNIMOVIL · AYUDA Y VERSIÓN',
+    helpTitle: 'Ayuda, soporte y cambios de versión',
+    helpIntro:
+      'Consulta cómo funcionan las herramientas del campus, sus límites actuales y las novedades incluidas en esta compilación sin depender de servicios externos.',
+    helpArtifactTitle: 'Versión instalada del artefacto',
+    helpVersionLabel: 'Versión',
+    helpPlatformLabel: 'Superficie activa',
+    helpStageDevelopment:
+      'Compilación candidata de desarrollo (no publicada en tiendas)',
+    helpStagePublished: 'Versión publicada',
+    helpFaqTitle: 'Preguntas frecuentes',
+    helpFaqSubtitle:
+      'Respuestas basadas únicamente en las funciones presentes en este artefacto.',
+    helpFaqLimitPrefix: 'Límite actual:',
+    helpSupportTitle: 'Soporte y comunicación de errores técnicos',
+    helpSupportUnconfigured:
+      'No hay un canal de soporte operativo ni tiempos de respuesta aprobados en esta compilación de desarrollo. Para comunicar barreras de movilidad del campus en el entorno configurado, utiliza la sección Incidencias.',
+    helpSupportCredentialsWarning:
+      'Si comunicas un error técnico cuando exista un canal autorizado, indica únicamente la versión y la plataforma: nunca incluyas contraseñas, tokens de sesión ni credenciales.',
+    helpSupportResponsiblePrefix: 'Equipo responsable:',
+    helpSupportOpenChannel: 'Abrir canal de soporte autorizado',
+    helpSupportOpenFailed: 'No se pudo abrir el canal de soporte en este dispositivo.',
+    helpReleaseNotesTitle: 'Cambios de esta versión',
+    helpReleaseHighlightsHeading: 'Funciones incluidas y verificadas',
+    helpReleaseLimitsHeading: 'Límites y exclusiones vigentes',
+    helpReleaseDataHeading: 'Conservación de datos al actualizar',
+    accountHelpSectionTitle: 'Ayuda y versión instalada',
+    accountHelpLink: 'Consultar ayuda, preguntas frecuentes y cambios de versión',
   },
   en: {
     stateRetry: 'Retry',
@@ -280,6 +309,7 @@ export const TRANSLATIONS = {
     navAccount: 'Account',
     navIncidents: 'Incidents',
     navNotices: 'Notices',
+    navHelp: 'Help',
     navBackToCampus: '‹ Back to campus',
     navMap: 'Map',
     navList: 'List',
@@ -485,6 +515,32 @@ export const TRANSLATIONS = {
     routeWheelchairUnknown:
       'There is not enough verified data to offer a wheelchair-accessible route. A walking route is not necessarily accessible.',
     routeSavedNamePlaceholder: 'Route name (e.g. Metro to Computer Science)',
+    helpEyebrow: 'UNIMOVIL · HELP & RELEASE',
+    helpTitle: 'Help, support and release notes',
+    helpIntro:
+      'Review how campus tools work, their current limits and the changes bundled in this build without calling external services.',
+    helpArtifactTitle: 'Installed artifact version',
+    helpVersionLabel: 'Version',
+    helpPlatformLabel: 'Active platform',
+    helpStageDevelopment: 'Development candidate build (not published to app stores)',
+    helpStagePublished: 'Published release',
+    helpFaqTitle: 'Frequently asked questions',
+    helpFaqSubtitle: 'Answers describing only features present in this build.',
+    helpFaqLimitPrefix: 'Current limit:',
+    helpSupportTitle: 'Support and technical issue reporting',
+    helpSupportUnconfigured:
+      'No approved operational support channel or response time agreement is configured in this development build. To report campus mobility barriers in the configured environment, use the Incidents section.',
+    helpSupportCredentialsWarning:
+      'Whenever reporting a technical issue through an approved channel, share the app version and platform only—never include passwords, session tokens or credentials.',
+    helpSupportResponsiblePrefix: 'Responsible team:',
+    helpSupportOpenChannel: 'Open approved support channel',
+    helpSupportOpenFailed: 'Could not open the support channel on this device.',
+    helpReleaseNotesTitle: 'Release notes',
+    helpReleaseHighlightsHeading: 'Included and verified features',
+    helpReleaseLimitsHeading: 'Current limits and exclusions',
+    helpReleaseDataHeading: 'Data preservation on update',
+    accountHelpSectionTitle: 'Help and installed version',
+    accountHelpLink: 'View help, FAQ and release notes',
   },
 } as const;
 

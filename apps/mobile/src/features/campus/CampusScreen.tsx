@@ -664,6 +664,11 @@ export function CampusScreen({
             <Text style={styles.headerActionText}>{t('navNotices')}</Text>
           </Pressable>
         </Link>
+        <Link href={'/help' as Href} asChild>
+          <Pressable accessibilityRole="button" style={styles.headerAction}>
+            <Text style={styles.headerActionText}>{t('navHelp')}</Text>
+          </Pressable>
+        </Link>
       </View>
     </View>
   );

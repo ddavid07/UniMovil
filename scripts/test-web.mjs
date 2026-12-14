@@ -645,9 +645,49 @@ async function verifyViewport(browser, viewport) {
     await verifyPrivateInbox(page);
     await checkPageWidth(page, viewport);
 
+    await page.goto(baseUrl, { waitUntil: 'networkidle' });
+    await page.getByRole('link', { name: 'Ayuda', exact: true }).click();
+    await page.waitForURL((url) => url.pathname === '/help');
+    await page
+      .getByRole('heading', { name: 'Ayuda, soporte y cambios de versión' })
+      .waitFor();
+    await page
+      .getByTestId('installed-app-version')
+      .getByText(`UniMovil v${appConfig.expo?.version ?? '0.1.0'}`, { exact: true })
+      .waitFor();
+    await page
+      .getByTestId('release-stage-notice')
+      .getByText('Compilación candidata de desarrollo (no publicada en tiendas)', {
+        exact: true,
+      })
+      .waitFor();
+    await page.getByText(/El mapa base no funciona offline/).waitFor();
+    await page.getByText(/Las llegadas de autobús no son en tiempo real/).waitFor();
+    await page
+      .getByText(/No se certifican rutas accesibles sin datos confirmados/)
+      .waitFor();
+    await page
+      .getByText(/Las notificaciones no se entregan remotamente ni en segundo plano/)
+      .waitFor();
+    await page.getByTestId('support-unconfigured-notice').waitFor();
+    await page.getByRole('heading', { name: 'Cambios de esta versión' }).waitFor();
+    await page.getByTestId('release-data-preservation').waitFor();
+    const faqToggle = page.getByRole('button', {
+      name: '¿Cómo consulto el mapa, la búsqueda y qué funciona sin conexión?',
+    });
+    await faqToggle.click();
+    assert.equal(await faqToggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.getByText(/El mapa base no funciona offline/).count(), 0);
+    await faqToggle.click();
+    assert.equal(await faqToggle.getAttribute('aria-expanded'), 'true');
+    await page.getByText(/El mapa base no funciona offline/).waitFor();
+    const helpBodyText = await page.locator('body').innerText();
+    assert.equal(helpBodyText.includes('github.com'), false);
+    await checkPageWidth(page, viewport);
+
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
     stdout.write(
-      `Web smoke passed for /, /incidents, /notices and /account at ${viewport.width} × ${viewport.height}\n`,
+      `Web smoke passed for /, /incidents, /notices, /account and /help at ${viewport.width} × ${viewport.height}\n`,
     );
   } finally {
     await page.close();

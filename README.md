@@ -27,6 +27,7 @@ UniMovil está dirigido a Android, iOS y navegadores web. La misma aplicación E
 - Consulta pública de avisos y restricciones oficiales vigentes con fuente, zona afectada, marcador cuando existe ubicación resoluble y advertencia en rutas peatonales.
 - Catálogo dinámico de lugares, categorías ordenadas y recursos de accesibilidad publicados desde el panel administrativo con procedencia, fecha de comprobación, certeza (`ADR-0017`), indicación de antigüedad y respaldo local sin conexión (`Modo A`).
 - Estados accesibles de carga, error, reintento y búsqueda sin resultados.
+- Sección de ayuda y cambios de versión (`/help`) con preguntas frecuentes bilingües (`es`/`en`), límites explícitos, versión instalada derivada de los metadatos del artefacto y notas de versión empaquetadas sin dependencia de red.
 
 Los horarios de autobús no son llegadas en tiempo real y la alternativa calculada no combina líneas. La ruta ciclista y la accesibilidad de los caminos no están verificadas. Los avisos operativos se consultan en la fuente oficial de EMT desde el enlace del panel de transporte.
 
