@@ -1,6 +1,6 @@
 # Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA
 
-- **Estado:** Plan futuro propuesto. Pendiente de cierre del Sprint 13, refinamiento y aprobación del Product Owner. No se ha iniciado su implementación ni constan reuniones ni comprobaciones ejecutadas.
+- **Estado:** Plan futuro propuesto. El Sprint 14 y la historia candidata `HU-100` siguen pendientes de cierre del Sprint 13, refinamiento y aprobación del Product Owner. Como avance técnico en rama de trabajo se ha implementado el corte **PR 14.1** (`feat/sprint-14-design-tokens`, commit `6b60a5a`) con comprobaciones estáticas y pruebas unitarias Jest en local; quedan pendientes `PR 14.2`–`14.4`, `export:web`, `test:web`, comprobaciones de administración/nativo y el cierre con el Product Owner. No constan reuniones celebradas.
 
 ## Sprint Goal y valor
 
@@ -60,23 +60,23 @@ Unificar el sistema visual de UniMovil hacia una interfaz cartográfica más lim
 
 ### Responsabilidades y tareas
 
-| ID  | Actividad y entregable                                                                                                                                   | Depende de       | Área funcional        |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------- |
-| T1  | Validación del alcance con el PO (`HU-095`, `HU-100`, refinamientos de `HU-010`/`HU-099`) y definición de matriz de comprobación `320 px` y `200 %`.     | Cierre Sprint 13 | PO + equipo           |
-| T2  | Ampliar `theme.ts` con tokens AA, crear primitivos en `apps/mobile/src/shared/ui/`, ajustar `:focus-visible` en `web.css` y renovar `StateBanner`.       | T1               | Sistema visual        |
-| T3  | Suavizar perímetro del campus, unificar ruta peatonal y pines Web/Nativo, y diferenciar forma y símbolo de incidencias y avisos en mapa.                 | T2, ADR-0007     | Cartografía           |
-| T4  | Pulir cabecera a `320 px`, buscador, filtros, ficha de lugar con acceso «Cómo llegar», lista `PlaceResults` (contraste AA) y `MapAttribution`.           | T2, T3           | Mapa y búsqueda       |
-| T5  | Aplicar primitivos y suelo tipográfico `>= 12 px` en `RoutePlanner`, `TransitPanel`, `NearbyPlaces` y `MobilityResourcesPanel`.                          | T2               | Rutas y transporte    |
-| T6  | Unificar `NoticesScreen`, `AccountScreen`, `PreferencesPanel`, `SavedRoutesHistoryPanel`, `NotificationInboxPanel` («Sin leer») e `IncidentsScreen`.     | T2               | Pantallas secundarias |
-| T7  | Alinear variables CSS AA, bordes de control `>= 3:1` y navegación adaptable en `apps/admin/src/styles.css` y `App.tsx`.                                  | T1               | Administración        |
-| T8  | Ejecutar verificación transversal (`format:check`, `lint`, `typecheck`, `test:ci`, `admin:test`, `admin:build`, `export:web`, `test:web`, teclado/a11y). | T4–T7            | Calidad               |
+| ID  | Actividad y entregable                                                                                                                                   | Depende de       | Área funcional        | Estado                                      |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------- | ------------------------------------------- |
+| T1  | Validación del alcance con el PO (`HU-095`, `HU-100`, refinamientos de `HU-010`/`HU-099`) y definición de matriz de comprobación `320 px` y `200 %`.     | Cierre Sprint 13 | PO + equipo           | Pendiente                                   |
+| T2  | Ampliar `theme.ts` con tokens AA, crear primitivos en `apps/mobile/src/shared/ui/`, ajustar `:focus-visible` en `web.css` y renovar `StateBanner`.       | T1               | Sistema visual        | Implementada en rama (`PR 14.1`, `6b60a5a`) |
+| T3  | Suavizar perímetro del campus, unificar ruta peatonal y pines Web/Nativo, y diferenciar forma y símbolo de incidencias y avisos en mapa.                 | T2, ADR-0007     | Cartografía           | Pendiente                                   |
+| T4  | Pulir cabecera a `320 px`, buscador, filtros, ficha de lugar con acceso «Cómo llegar», lista `PlaceResults` (contraste AA) y `MapAttribution`.           | T2, T3           | Mapa y búsqueda       | Pendiente                                   |
+| T5  | Aplicar primitivos y suelo tipográfico `>= 12 px` en `RoutePlanner`, `TransitPanel`, `NearbyPlaces` y `MobilityResourcesPanel`.                          | T2               | Rutas y transporte    | Pendiente                                   |
+| T6  | Unificar `NoticesScreen`, `AccountScreen`, `PreferencesPanel`, `SavedRoutesHistoryPanel`, `NotificationInboxPanel` («Sin leer») e `IncidentsScreen`.     | T2               | Pantallas secundarias | Pendiente                                   |
+| T7  | Alinear variables CSS AA, bordes de control `>= 3:1` y navegación adaptable en `apps/admin/src/styles.css` y `App.tsx`.                                  | T1               | Administración        | Pendiente                                   |
+| T8  | Ejecutar verificación transversal (`format:check`, `lint`, `typecheck`, `test:ci`, `admin:test`, `admin:build`, `export:web`, `test:web`, teclado/a11y). | T4–T7            | Calidad               | Pendiente                                   |
 
 ### Desglose de PRs ordenados
 
-1. **PR 14.1 (`feat/sprint-14-design-tokens`) — Tokens AA, primitivos base y `StateBanner`:** cubre `T2` en `theme.ts`, `apps/mobile/src/shared/ui/`, `apps/mobile/src/styles/web.css` y `apps/mobile/src/shared/errors/index.tsx`.
-2. **PR 14.2 (`feat/sprint-14-campus-map-refresh`) — Experiencia cartográfica, buscador, ficha de lugar y resultados:** cubre `T3` y `T4` en `CampusMap.tsx`, `LeafletCampusMap.web.tsx`, `leaflet.css`, `CampusScreen.tsx`, `PlaceSearch.tsx`, `PlaceCategoryFilters.tsx`, `PlaceResults.tsx` y `MapAttribution.tsx`.
-3. **PR 14.3 (`feat/sprint-14-mobile-consistency`) — Paneles de herramientas y coherencia de pantallas secundarias:** cubre `T5` y `T6` en los paneles de ruta/transporte/accesibilidad y en Avisos, Cuenta e Incidencias.
-4. **PR 14.4 (`feat/sprint-14-admin-refresh`) — Pulido visual del Panel de Administración:** cubre `T7` de forma independiente en `apps/admin/src/styles.css` y `apps/admin/src/App.tsx`.
+1. **PR 14.1 (`feat/sprint-14-design-tokens`) — Tokens AA, primitivos base y `StateBanner` (`Implementado en rama`, commit `6b60a5a`):** cubre `T2` en `apps/mobile/src/shared/theme.ts`, los 5 primitivos + barrel + pruebas en `apps/mobile/src/shared/ui/` (`SurfaceCard.tsx`, `ActionButton.tsx`, `FilterChip.tsx`, `CollapsibleSection.tsx`, `ScreenShell.tsx`, `index.ts`, `ui-primitives.test.tsx`), `apps/mobile/src/styles/web.css` y `apps/mobile/src/shared/errors/` (`index.tsx`, `states.test.tsx`).
+2. **PR 14.2 (`feat/sprint-14-campus-map-refresh`) — Experiencia cartográfica, buscador, ficha de lugar y resultados (`Pendiente`):** cubre `T3` y `T4` en `CampusMap.tsx`, `LeafletCampusMap.web.tsx`, `leaflet.css`, `CampusScreen.tsx`, `PlaceSearch.tsx`, `PlaceCategoryFilters.tsx`, `PlaceResults.tsx` y `MapAttribution.tsx`.
+3. **PR 14.3 (`feat/sprint-14-mobile-consistency`) — Paneles de herramientas y coherencia de pantallas secundarias (`Pendiente`):** cubre `T5` y `T6` en los paneles de ruta/transporte/accesibilidad y en Avisos, Cuenta e Incidencias.
+4. **PR 14.4 (`feat/sprint-14-admin-refresh`) — Pulido visual del Panel de Administración (`Pendiente`):** cubre `T7` de forma independiente en `apps/admin/src/styles.css` y `apps/admin/src/App.tsx`.
 
 ## Riesgos y respuestas
 
@@ -91,9 +91,15 @@ Unificar el sistema visual de UniMovil hacia una interfaz cartográfica más lim
 ## Verificación, documentación y Definition of Done
 
 - **Comprobaciones previstas:** `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run test:ci`, `npm run admin:test`, `npm run admin:build`, `npm run export:web`, `npm run test:web` (ampliado con comprobación de reflow a `320 px` y ampliación de texto al `200 %`), recorrido completo por teclado y revisión manual con TalkBack/VoiceOver cuando haya dispositivo disponible.
-- **Documentación afectada:** [guía de tokens de diseño](../../development/ui-design-tokens.md), [catálogo de historias](../../requirements/user-stories/10-visual-consistency-and-ux.md), [Product Backlog](../../backlog/product-backlog.md) y este plan.
+- **Documentación afectada:** [guía de tokens de diseño](../../development/ui-design-tokens.md), [catálogo de historias](../../requirements/user-stories/10-visual-consistency-and-ux.md), [Product Backlog](../../backlog/product-backlog.md), [matriz de trazabilidad](../../validation/traceability.md) y este plan.
 - **Definition of Done aplicable:** [Definición de Terminado común](../../methodology/definition-of-done.md), `ADR-0007` y criterios WCAG 2.2 AA (`HU-095`).
-- **Evidencia:** pendiente; ninguna comprobación se ha ejecutado porque este documento recoge un plan futuro propuesto.
+- **Evidencia:**
+  - **Ejecutado sobre `PR 14.1` (`feat/sprint-14-design-tokens`, commit `6b60a5a`):**
+    - `npm run format:check` (`All matched files use Prettier code style!`).
+    - `npm run lint` (sin errores).
+    - `npm run typecheck` (correcto en los 4 workspaces: `@unimovil/admin`, `@unimovil/api`, `@unimovil/mobile`, `@unimovil/contracts`).
+    - `npm run test:ci`: `38` suites / `196` pruebas pasando, incluyendo las nuevas pruebas de contraste AA, tipografía, primitivos UI y banners semánticos en `apps/mobile/src/shared/ui/ui-primitives.test.tsx` y `apps/mobile/src/shared/errors/states.test.tsx`.
+  - **Pendiente:** `npm run admin:test`, `npm run admin:build`, `npm run export:web`, `npm run test:web` (incluido reflow a `320 px` y ampliación al `200 %`), recorrido manual de teclado y TalkBack/VoiceOver, implementación de `PR 14.2`–`14.4` y aceptación del Product Owner.
 
 ## Incremento y cierre
 
