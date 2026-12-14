@@ -1,5 +1,7 @@
 import { categoryForStatus, type ApiErrorCategory } from '@unimovil/contracts';
-import { Alert, Platform, Pressable, Text, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Text, View } from 'react-native';
+import { ActionButton } from '../ui/ActionButton';
+import { colors, radius, spacing, typography } from '../theme';
 import { usePreferences } from '../preferences/PreferencesContext';
 import type { TranslationKey } from '../i18n';
 
@@ -60,39 +62,52 @@ export function StateBanner({
 }) {
   const { t } = usePreferences();
   const { title, action, isError, retryable } = describeState(state, t);
+
+  const tone = isError
+    ? colors.dangerText
+    : state === 'empty'
+      ? colors.ink
+      : colors.warningText;
+  const background = isError
+    ? styles.error
+    : state === 'empty'
+      ? styles.empty
+      : styles.warning;
+  const copy = [styles.copy, { color: tone }];
   return (
-    <View
-      testID={`state-${state}`}
-      style={{
-        backgroundColor: '#fff',
-        padding: 10,
-        flexShrink: 1,
-        borderLeftWidth: 4,
-        borderLeftColor: isError ? '#B91C1C' : '#1557B0',
-        borderRadius: 8,
-      }}
-    >
+    <View testID={`state-${state}`} style={[styles.banner, background]}>
       <View
         accessible
         accessibilityLiveRegion={isError ? 'assertive' : 'polite'}
         accessibilityRole={isError ? 'alert' : undefined}
       >
-        <Text style={{ fontWeight: '700', color: '#172643' }}>{title}</Text>
-        {message ? <Text style={{ color: '#172643' }}>{message}</Text> : null}
-        <Text style={{ color: '#172643' }}>{action}</Text>
-        {offline ? <Text style={{ color: '#172643' }}>{t('localMode')}</Text> : null}
+        <Text style={[styles.title, { color: tone }]}>{title}</Text>
+        {message ? <Text style={copy}>{message}</Text> : null}
+        <Text style={copy}>{action}</Text>
+        {offline ? <Text style={copy}>{t('localMode')}</Text> : null}
       </View>
       {retryable && onRetry ? (
-        <Pressable
+        <ActionButton
+          label={t('stateRetry')}
           accessibilityHint={action}
-          accessibilityLabel={t('stateRetry')}
-          accessibilityRole="button"
           onPress={onRetry}
-          style={{ minHeight: 44, justifyContent: 'center', paddingVertical: 10 }}
-        >
-          <Text style={{ color: '#004697', fontWeight: '700' }}>{t('stateRetry')}</Text>
-        </Pressable>
+          variant="outline"
+        />
       ) : null}
     </View>
   );
 }
+const styles = StyleSheet.create({
+  banner: {
+    padding: spacing.md,
+    gap: spacing.sm,
+    flexShrink: 1,
+    borderLeftWidth: 4,
+    borderRadius: radius.sm,
+  },
+  error: { backgroundColor: colors.dangerSoft, borderLeftColor: colors.dangerText },
+  warning: { backgroundColor: colors.warningSoft, borderLeftColor: colors.warningText },
+  empty: { backgroundColor: colors.surfaceAlt, borderLeftColor: colors.ink },
+  title: typography.heading,
+  copy: typography.secondary,
+});
