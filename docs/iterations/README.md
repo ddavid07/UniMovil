@@ -27,8 +27,12 @@ Los Sprints 1–12 están cerrados. El Sprint 12 se aceptó el 12/12/2026 tras p
 
 ## Sprint 13 — estado actual
 
-El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). El primer corte (`HU-094`, errores recuperables y conservación de borradores) quedó integrado en `main` (`#115`), y el segundo corte (`HU-095`, `T4`–`T5`, junto con mejoras de tooltips bajo puntero en mapa web, respaldo en dos niveles para paradas de autobús a `<= 900 m` y simplificación de giros peatonales en `routing.ts`) se encuentra en la rama `feat/sprint-13-accessibility-hu095`. Quedan pendientes la validación CI web, `HU-096`/`HU-098` (`T6`), el recorrido manual de accesibilidad con teclado y lector de pantalla, la validación nativa y el cierre del Sprint (`T7`–`T10`).
+El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` está registrado en el [plan del Sprint 13](sprint-13/README.md). Los dos primeros cortes (`HU-094` en `#115` y `HU-095` + mejoras de mapa/rutas en `#116`) están integrados en `main`. La [PR #117](https://github.com/ddavid07/UniMovil/pull/117) integró los builds reproducibles y la matriz web. La [evidencia de CI](sprint-13/build-evidence.md) recoge los resultados de navegador, Android e iOS. Siguen pendientes HU-096, HU-098, la validación manual y el cierre del Sprint.
 
 - [Sprint 13 — resiliencia, accesibilidad y preparación de versión](sprint-13/README.md)
+
+## Planes propuestos
+
+- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md) (plan futuro propuesto, pendiente de cierre del Sprint 13 y aprobación del Product Owner).
 
 Las actas de reuniones se mantienen en [`../meetings/`](../meetings/) y registran únicamente reuniones celebradas; los planes de Sprint no las sustituyen.

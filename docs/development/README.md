@@ -72,15 +72,18 @@ npm run web:start
 
 El cliente web local se sirve por defecto en `http://localhost:8081` mientras Expo siga ejecutándose.
 
-Para exportar la web y ejecutar su comprobación de navegador (instala Chromium una vez):
+Para exportar la web y ejecutar su comprobación de navegador (instala Chromium una vez; `test:web:matrix` requiere además Firefox y WebKit):
 
 ```bash
 npm run export:web
 npx playwright install chromium
 npm run test:web
+# Opcional: matriz multi-navegador (Chromium, Firefox y WebKit)
+npx playwright install firefox webkit
+npm run test:web:matrix
 ```
 
-`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, `/incidents`, `/notices` con marcador y las ventanas de escritorio (1280 × 800) y estrecha (390 × 844). Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público. Instala Chromium una vez con `npx playwright install chromium`. CI ejecuta la misma prueba de navegador tras exportar la web. No se declara verificada la matriz completa Firefox/Safari/Edge ni la compatibilidad con cada lector de pantalla.
+`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium (o con `--browsers chromium,firefox,webkit`) la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, el reflow `320 × 640`, la navegación con teclado, `/incidents`, `/notices` con marcador, `/account` y las ventanas de escritorio (1280 × 800), estrecha (390 × 844) y `320 × 640`. Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público y admite `--report <ruta>` para exportar evidencia JSON sin secretos. CI ejecuta Chromium en el check obligatorio y Firefox/WebKit en un job paralelo (`web-browser-matrix`), conforme a [ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). La matriz automatizada no sustituye pruebas manuales completas con lectores de pantalla.
 
 La ubicación del navegador es opcional y solo se solicita tras una acción explícita. Si se deniega, la consulta manual sigue disponible. En web se usa el agente normal del navegador para solicitar teselas OSM.
 
@@ -91,7 +94,7 @@ npm run mobile:android
 npm run mobile:ios
 ```
 
-El comando de iOS debe ejecutarse en macOS con Xcode instalado. Los directorios nativos se generan mediante Expo y no se versionan; la configuración se conserva en `apps/mobile/app.json`.
+El comando de iOS debe ejecutarse en macOS con Xcode instalado; en CI existe además el workflow `.github/workflows/native-builds.yml` para ejecutar compilación limpia Android Gradle (`ubuntu-latest`) y simulador iOS Xcode (`macos-latest`) con recogida de evidencia sanitizada (`scripts/collect-native-evidence.mjs`). Los directorios nativos se generan mediante Expo y no se versionan; la configuración se conserva en `apps/mobile/app.json`.
 
 ## Comprobaciones locales
 
@@ -99,15 +102,18 @@ El comando de iOS debe ejecutarse en macOS con Xcode instalado. Los directorios 
 npm run format:check
 npm run lint
 npm run typecheck
+npm run test:scripts
 npm test
 npm run check:expo
 npm run export:android
 npm run export:ios
 npm run export:web
+npm run admin:build
+npm run build:verify -- --require-dist
 npm run test:web
 ```
 
-Las exportaciones comprueban los bundles JavaScript de ambas plataformas. No sustituyen la compilación nativa ni la ejecución en dispositivos.
+`build:verify` comprueba versiones alineadas (`.node-version`, `packageManager` y workspaces), plantilla `.env.example` sin secretos, gobernanza SHA-pinned de `.github/workflows/*.yml`, permisos declarados en `app.json` y hashes SHA-256 reproducibles de `apps/mobile/dist` y `apps/admin/dist`. Tras `expo prebuild`, usa `--check-native android` o `--check-native ios` para exigir y revisar el manifiesto correspondiente. Las exportaciones JavaScript siguen sin sustituir la compilación ni las pruebas nativas en dispositivo o emulador.
 
 ## Aplicación móvil
 
@@ -120,6 +126,7 @@ Las exportaciones comprueban los bundles JavaScript de ambas plataformas. No sus
 - El catálogo, las redes peatonales, el horario EMT y sus atribuciones se describen en [fuentes de datos](data-sources.md).
 - El cálculo peatonal local, sus límites y la generación del grafo están en [ADR-0012](../adr/0012-campus-pedestrian-routing.md).
 - El horario programado EMT y la ruta directa con tramos a pie están en [ADR-0013](../adr/0013-emt-gtfs-and-transit-routing.md); no son datos de llegada en tiempo real.
+- La propuesta de paleta AA, tipografía, elevaciones y primitivos visuales para la evolución de la interfaz está en la [guía de tokens de diseño y criterios visuales AA](ui-design-tokens.md).
 
 ## Ubicación en primer plano
 

@@ -6,7 +6,7 @@ Este catálogo describe las necesidades funcionales de UniMovil desde la perspec
 
 Los nombres de carpetas y archivos siguen la convención en inglés; el contenido de la documentación está en español. Se han aclarado algunas historias y dependencias para que no se confundan responsabilidades distintas.
 
-Las 69 historias están agrupadas por área funcional. Esta agrupación no define el orden global del Product Backlog. Las capacidades públicas planificadas para los Sprints 3–13 deben ofrecerse también en navegador, conforme a [ADR-0010](../../adr/0010-public-web-client.md); HU-099 cubre la incorporación inicial del cliente web y no declara implementadas las funciones aún pendientes. Los Sprints 5–7 incorporan recursos de movilidad, cuentas e incidencias en los clientes disponibles; el backlog registra su estado local y los límites de validación.
+Las 69 historias aprobadas están agrupadas por área funcional. Esta agrupación no define el orden global del Product Backlog. Existe además una historia propuesta (`HU-100`) pendiente de validación del Product Owner. Las capacidades públicas planificadas para los Sprints 3–13 deben ofrecerse también en navegador, conforme a [ADR-0010](../../adr/0010-public-web-client.md); HU-099 cubre la incorporación inicial del cliente web y no declara implementadas las funciones aún pendientes. Los Sprints 5–7 incorporan recursos de movilidad, cuentas e incidencias en los clientes disponibles; el backlog registra su estado local y los límites de validación.
 
 ## Roles
 
@@ -17,17 +17,18 @@ Las 69 historias están agrupadas por área funcional. Esta agrupación no defin
 
 ## Índice
 
-| Área                                  | Historias     | Archivo                                                                                  |
-| ------------------------------------- | ------------- | ---------------------------------------------------------------------------------------- |
-| Acceso y cuentas                      | HU-001–HU-007 | [01-account-access.md](01-account-access.md)                                             |
-| Mapa, búsqueda y lugares              | HU-010–HU-017 | [02-campus-map-search-and-places.md](02-campus-map-search-and-places.md)                 |
-| Rutas y transporte                    | HU-020–HU-029 | [03-routes-and-transit.md](03-routes-and-transit.md)                                     |
-| Accesibilidad y recursos de movilidad | HU-040–HU-045 | [04-accessibility-and-mobility-resources.md](04-accessibility-and-mobility-resources.md) |
-| Incidencias y avisos                  | HU-050–HU-059 | [05-incidents-and-notices.md](05-incidents-and-notices.md)                               |
-| Personalización y notificaciones      | HU-060–HU-066 | [06-personalization-and-notifications.md](06-personalization-and-notifications.md)       |
-| Administración y datos                | HU-070–HU-080 | [07-administration-and-data.md](07-administration-and-data.md)                           |
-| Seguridad, privacidad y calidad       | HU-090–HU-098 | [08-security-privacy-and-quality.md](08-security-privacy-and-quality.md)                 |
-| Cliente público web                   | HU-099        | [09-public-web-client.md](09-public-web-client.md)                                       |
+| Área                                                   | Historias          | Archivo                                                                                  |
+| ------------------------------------------------------ | ------------------ | ---------------------------------------------------------------------------------------- |
+| Acceso y cuentas                                       | HU-001–HU-007      | [01-account-access.md](01-account-access.md)                                             |
+| Mapa, búsqueda y lugares                               | HU-010–HU-017      | [02-campus-map-search-and-places.md](02-campus-map-search-and-places.md)                 |
+| Rutas y transporte                                     | HU-020–HU-029      | [03-routes-and-transit.md](03-routes-and-transit.md)                                     |
+| Accesibilidad y recursos de movilidad                  | HU-040–HU-045      | [04-accessibility-and-mobility-resources.md](04-accessibility-and-mobility-resources.md) |
+| Incidencias y avisos                                   | HU-050–HU-059      | [05-incidents-and-notices.md](05-incidents-and-notices.md)                               |
+| Personalización y notificaciones                       | HU-060–HU-066      | [06-personalization-and-notifications.md](06-personalization-and-notifications.md)       |
+| Administración y datos                                 | HU-070–HU-080      | [07-administration-and-data.md](07-administration-and-data.md)                           |
+| Seguridad, privacidad y calidad                        | HU-090–HU-098      | [08-security-privacy-and-quality.md](08-security-privacy-and-quality.md)                 |
+| Cliente público web                                    | HU-099             | [09-public-web-client.md](09-public-web-client.md)                                       |
+| Coherencia visual y experiencia de usuario (propuesta) | HU-100 (propuesta) | [10-visual-consistency-and-ux.md](10-visual-consistency-and-ux.md)                       |
 
 ## Forma de redactar y revisar las historias
 
