@@ -33,6 +33,6 @@ El refinamiento del Product Owner de `HU-094`, `HU-095`, `HU-096` y `HU-098` est
 
 ## Planes propuestos
 
-- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md) (plan futuro propuesto, pendiente de cierre del Sprint 13 y aprobación del Product Owner).
+- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md) (propuesta con [avances técnicos y evidencia local](sprint-14/verification.md), pendiente de decisión del Product Owner).
 
 Las actas de reuniones se mantienen en [`../meetings/`](../meetings/) y registran únicamente reuniones celebradas; los planes de Sprint no las sustituyen.
