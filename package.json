@@ -36,6 +36,7 @@
     "build:verify": "node scripts/verify-reproducible-build.mjs",
     "test:scripts": "node --test scripts/test/*.spec.mjs",
     "test:web": "node scripts/test-web.mjs",
+    "test:admin-web": "node scripts/test-admin-web.mjs",
     "test:web:matrix": "node scripts/test-web.mjs --browsers chromium,firefox,webkit",
     "check:expo": "npm run expo:check --workspace=@unimovil/mobile",
     "export:android": "node scripts/run-expo-local.mjs export:android",
