@@ -1,5 +1,5 @@
 import { usePreferences } from '../../../shared/preferences/PreferencesContext';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   CircleMarker,
@@ -158,6 +158,7 @@ export function LeafletCampusMap({
 }: CampusMapProps) {
   const { t } = usePreferences();
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const handleMapReady = useCallback(() => setMapState('ready'), []);
   const [tileAttempt, setTileAttempt] = useState(0);
   const selectedPlace = places.find((place) => place.id === selectedId);
   const selectedTransitStop = transitStops.find(
@@ -205,11 +206,11 @@ export function LeafletCampusMap({
         maxZoom={18.5}
         minZoom={12}
         scrollWheelZoom
-        whenReady={() => setMapState('ready')}
+        whenReady={handleMapReady}
         zoomControl={false}
       >
         <ZoomControl position="bottomright" />
-        <MapReady onReady={() => setMapState('ready')} />
+        <MapReady onReady={handleMapReady} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
           eventHandlers={{
