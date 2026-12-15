@@ -63,6 +63,7 @@ export function FilterChip({
 }
 const styles = StyleSheet.create({
   chip: {
+    maxWidth: '100%',
     minHeight: 44,
     minWidth: 44,
     flexDirection: 'row',

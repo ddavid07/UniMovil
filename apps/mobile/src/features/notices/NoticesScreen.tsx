@@ -1,10 +1,11 @@
+import { SurfaceCard, ScreenShell, ActionButton } from '../../shared/ui';
+import { colors } from '../../shared/theme';
 import { StateBanner, classifyFailure, type Failure } from '../../shared/errors';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -122,7 +123,7 @@ export function NoticesScreen({
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScreenShell onBackToCampus={() => router.replace('/')}>
       <Text accessibilityRole="header" style={styles.title}>
         {t('noticesTitle')}
       </Text>
@@ -199,7 +200,7 @@ export function NoticesScreen({
           onRetry={loadNotices}
         />
       ) : selectedNotice ? (
-        <View
+        <SurfaceCard
           style={styles.detailCard}
           accessibilityRole={Platform.OS === 'web' ? 'region' : undefined}
         >
@@ -240,19 +241,16 @@ export function NoticesScreen({
           </Text>
 
           {resolveNoticeCoordinates(selectedNotice, campusPlaces) ? (
-            <Pressable
-              accessibilityRole="button"
+            <ActionButton
+              label={noticesCopy.openMap}
               onPress={() => openNoticeInMap(selectedNotice)}
-              style={styles.primaryButton}
-            >
-              <Text style={styles.primaryButtonText}>{noticesCopy.openMap}</Text>
-            </Pressable>
+            />
           ) : (
             <Text style={styles.metaText}>
               La ubicación de este aviso no está disponible en el mapa.
             </Text>
           )}
-        </View>
+        </SurfaceCard>
       ) : visibleNotices.length === 0 ? (
         <View style={styles.stateBox}>
           <StateBanner state="empty" message={noticesCopy.empty} />
@@ -287,27 +285,23 @@ export function NoticesScreen({
           ))}
         </View>
       )}
-    </ScrollView>
+    </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    gap: 12,
-  },
   title: {
     fontSize: 22,
     fontWeight: '700',
-    color: '#111827',
+    color: colors.ink,
   },
   subtitle: {
     fontSize: 14,
-    color: '#4B5563',
+    color: colors.muted,
   },
   updatedAt: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.muted,
   },
   filterRow: {
     flexDirection: 'row',
@@ -315,41 +309,45 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterChip: {
+    minHeight: 44,
+    maxWidth: '100%',
+    justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.controlBorder,
+    backgroundColor: colors.surface,
   },
   filterChipActive: {
-    backgroundColor: '#1D4ED8',
-    borderColor: '#1D4ED8',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   filterChipText: {
     fontSize: 13,
-    color: '#1F2937',
+    color: colors.ink,
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
+    textDecorationLine: 'underline',
+    color: colors.surface,
     fontWeight: '600',
   },
   stateBox: {
     padding: 20,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
+    borderColor: colors.divider,
     alignItems: 'center',
     gap: 10,
   },
   stateText: {
     fontSize: 14,
-    color: '#4B5563',
+    color: colors.muted,
     textAlign: 'center',
   },
   errorText: {
     fontSize: 14,
-    color: '#B91C1C',
+    color: colors.dangerText,
     textAlign: 'center',
   },
   list: {
@@ -359,12 +357,11 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.divider,
     gap: 6,
   },
   restrictionCard: {
-    borderColor: '#DC2626',
+    borderColor: colors.dangerText,
     borderLeftWidth: 4,
   },
   cardHeader: {
@@ -377,70 +374,57 @@ const styles = StyleSheet.create({
   badge: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#1D4ED8',
+    color: colors.primary,
   },
   priorityText: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.muted,
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    color: colors.ink,
   },
   cardSummary: {
     fontSize: 14,
-    color: '#374151',
+    color: colors.ink,
   },
   metaText: {
     fontSize: 12,
-    color: '#4B5563',
+    color: colors.muted,
   },
   detailCard: {
     padding: 16,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#D1D5DB',
-    backgroundColor: '#FFFFFF',
+    borderColor: colors.controlBorder,
+    backgroundColor: colors.surface,
     gap: 8,
   },
   detailTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#111827',
+    color: colors.ink,
   },
   bodyText: {
     fontSize: 14,
-    color: '#1F2937',
+    color: colors.ink,
     marginTop: 4,
   },
   routingNote: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#92400E',
+    color: colors.warningText,
     marginTop: 4,
-  },
-  primaryButton: {
-    backgroundColor: '#1D4ED8',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-    fontSize: 14,
   },
   secondaryButton: {
     alignSelf: 'flex-start',
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingVertical: 4,
   },
   secondaryButtonText: {
-    color: '#1D4ED8',
+    color: colors.primary,
     fontWeight: '600',
     fontSize: 13,
   },

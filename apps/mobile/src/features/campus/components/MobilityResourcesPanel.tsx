@@ -1,3 +1,4 @@
+import { CollapsibleSection, SurfaceCard } from '../../../shared/ui';
 import type { PublicAccessibilityResource } from '@unimovil/contracts';
 import { useMemo, useState } from 'react';
 import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -62,24 +63,13 @@ export function MobilityResourcesPanel({
   );
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
+    <SurfaceCard style={styles.container} level="raised">
+      <CollapsibleSection
+        title="Accesibilidad y movilidad"
+        subtitle="Fuentes, fecha y certeza de la información"
+        expanded={expanded}
         onPress={() => setExpanded((value) => !value)}
-        style={styles.heading}
       >
-        <View style={styles.headingCopy}>
-          <Text style={styles.title}>Accesibilidad y movilidad</Text>
-          <Text style={styles.subtitle}>
-            Fuentes, fecha y certeza de la información
-          </Text>
-        </View>
-        <Text accessibilityElementsHidden style={styles.expandIcon}>
-          {expanded ? '−' : '+'}
-        </Text>
-      </Pressable>
-      {expanded && (
         <View style={styles.content}>
           <Text style={styles.explanation}>
             Los datos cartográficos ayudan a localizar lugares, pero no certifican
@@ -268,40 +258,19 @@ export function MobilityResourcesPanel({
             </View>
           )}
         </View>
-      )}
-    </View>
+      </CollapsibleSection>
+    </SurfaceCard>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    elevation: 1,
-    shadowColor: '#000000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  heading: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 14,
-  },
-  headingCopy: { flex: 1, gap: 2 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  subtitle: { color: colors.muted, fontSize: 11 },
-  expandIcon: { color: colors.googleBlue, fontSize: 22, fontWeight: '600' },
-  content: { gap: 9, paddingHorizontal: 14, paddingBottom: 14 },
+  container: { paddingVertical: 4, borderWidth: 1, borderColor: colors.divider },
+  content: { gap: 12, paddingBottom: 12 },
   label: { color: colors.ink, fontSize: 12, fontWeight: '600' },
   input: {
-    minHeight: 40,
+    minHeight: 44,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     color: colors.ink,
@@ -309,44 +278,44 @@ const styles = StyleSheet.create({
   },
   suggestions: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     overflow: 'hidden',
   },
-  suggestion: { minHeight: 40, justifyContent: 'center', paddingHorizontal: 12 },
+  suggestion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   suggestionText: { color: colors.ink, fontSize: 13 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   secondaryAction: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: colors.googleBlueSoft,
   },
   primaryAction: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: colors.googleBlue,
   },
-  actionText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
-  primaryActionText: { color: colors.surface, fontSize: 11, fontWeight: '600' },
-  explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  actionText: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
+  primaryActionText: { color: colors.surface, fontSize: 12, fontWeight: '600' },
+  explanation: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   categoryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   categoryButton: {
-    minHeight: 32,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 999,
   },
   categorySelected: {
     borderColor: colors.googleBlue,
     backgroundColor: colors.googleBlueSoft,
   },
-  categoryText: { color: colors.muted, fontSize: 11 },
+  categoryText: { color: colors.muted, fontSize: 12 },
   categoryTextSelected: { color: colors.googleBlueDark, fontWeight: '700' },
   resourceList: { gap: 8 },
   resource: {
@@ -356,12 +325,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
   },
   resourceName: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  status: { color: colors.error, fontSize: 11, fontWeight: '700' },
-  distance: { color: colors.ink, fontSize: 11, fontWeight: '700' },
+  status: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+  distance: { color: colors.ink, fontSize: 12, fontWeight: '700' },
   sourceLink: { alignSelf: 'flex-start' },
   sourceText: {
     color: colors.googleBlueDark,
-    fontSize: 10,
+    fontSize: 12,
     textDecorationLine: 'underline',
   },
   empty: { color: colors.muted, fontSize: 12, lineHeight: 18 },

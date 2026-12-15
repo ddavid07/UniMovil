@@ -40,7 +40,12 @@ export function PlaceSearch({
   return (
     <View style={styles.container}>
       <View style={styles.searchField}>
-        <Text accessibilityElementsHidden style={styles.searchIcon}>
+        <Text
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          style={styles.searchIcon}
+        >
           ⌕
         </Text>
         <TextInput
@@ -74,7 +79,12 @@ export function PlaceSearch({
             style={styles.clearButton}
             testID="clear-search-button"
           >
-            <Text accessibilityElementsHidden style={styles.clearText}>
+            <Text
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+              style={styles.clearText}
+            >
               ×
             </Text>
           </Pressable>
@@ -117,7 +127,12 @@ export function PlaceSearch({
                     {placeCategoryName(place)}
                   </Text>
                 </View>
-                <Text accessibilityElementsHidden style={styles.arrow}>
+                <Text
+                  aria-hidden
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                  style={styles.arrow}
+                >
                   ›
                 </Text>
               </Pressable>
@@ -153,9 +168,16 @@ const styles = StyleSheet.create({
   searchIcon: {
     color: colors.googleBlue,
     fontSize: 22,
-    lineHeight: 24,
+    lineHeight: 29,
   },
-  input: { minWidth: 0, flex: 1, minHeight: 44, color: colors.ink, fontSize: 15 },
+  input: {
+    minWidth: 0,
+    flex: 1,
+    minHeight: 44,
+    paddingVertical: 6,
+    color: colors.ink,
+    fontSize: 15,
+  },
   clearButton: {
     minWidth: 44,
     minHeight: 44,

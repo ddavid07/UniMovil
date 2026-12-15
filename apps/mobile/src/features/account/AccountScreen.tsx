@@ -1,3 +1,4 @@
+import { SurfaceCard, ScreenShell } from '../../shared/ui';
 import {
   StateBanner,
   classifyFailure,
@@ -11,7 +12,6 @@ import {
   Linking,
   Pressable,
   Platform,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -253,14 +253,8 @@ export function AccountScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
+    <ScreenShell onBackToCampus={() => leave(() => router.replace('/'))}>
       <View style={styles.topBar}>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => leave(() => router.replace('/'))}
-        >
-          <Text style={styles.backLink}>{t('navBackToCampus')}</Text>
-        </Pressable>
         <View style={styles.linkRow}>
           <Pressable
             accessibilityRole="link"
@@ -295,7 +289,7 @@ export function AccountScreen() {
       />
       {user ? <NotificationInboxPanel onNotice={setNotice} onError={setError} /> : null}
 
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('privacySectionTitle')}
         </Text>
@@ -314,15 +308,15 @@ export function AccountScreen() {
             </Text>
           </Pressable>
         ) : null}
-      </View>
+      </SurfaceCard>
 
       {loading ? (
-        <View style={styles.card}>
-          <ActivityIndicator color={colors.universityRed} />
+        <SurfaceCard style={styles.card}>
+          <ActivityIndicator color={colors.primary} />
           <Text style={styles.copy}>{t('authChecking')}</Text>
-        </View>
+        </SurfaceCard>
       ) : !user ? (
-        <View style={styles.card}>
+        <SurfaceCard style={styles.card}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {mode === 'sign-in'
               ? t('authSignInTitle')
@@ -399,10 +393,10 @@ export function AccountScreen() {
               </Pressable>
             )}
           </View>
-        </View>
+        </SurfaceCard>
       ) : (
         <>
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <View style={styles.sectionHeading}>
               <View style={{ flex: 1 }}>
                 <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -455,9 +449,9 @@ export function AccountScreen() {
               ))}
             </View>
             <Text style={styles.explanation}>{t('accountRelationExplanation')}</Text>
-          </View>
+          </SurfaceCard>
 
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t('favoritesHeading')}
             </Text>
@@ -558,11 +552,11 @@ export function AccountScreen() {
                 );
               })
             )}
-          </View>
+          </SurfaceCard>
 
           <SavedRoutesHistoryPanel onError={setError} onNotice={setNotice} />
 
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t('deleteAccountHeading')}
             </Text>
@@ -601,11 +595,11 @@ export function AccountScreen() {
                 </View>
               </View>
             )}
-          </View>
+          </SurfaceCard>
         </>
       )}
 
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('accountHelpSectionTitle')}
         </Text>
@@ -620,7 +614,7 @@ export function AccountScreen() {
         >
           <Text style={styles.secondaryButtonText}>{t('accountHelpLink')}</Text>
         </Pressable>
-      </View>
+      </SurfaceCard>
 
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -632,44 +626,33 @@ export function AccountScreen() {
           {notice}
         </Text>
       ) : null}
-    </ScrollView>
+    </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    width: '100%',
-    maxWidth: 900,
-    alignSelf: 'center',
-    gap: 14,
-    padding: 18,
-    paddingBottom: 60,
-  },
   topBar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
-    minHeight: 42,
+    minHeight: 44,
   },
-  backLink: { color: colors.universityRedDark, fontSize: 13, fontWeight: '700' },
+  backLink: { color: colors.primary, fontSize: 13, fontWeight: '700' },
   header: { gap: 6, paddingBottom: 6 },
   eyebrow: {
-    color: colors.universityRedDark,
-    fontSize: 10,
-    fontWeight: '800',
+    color: colors.brandStrong,
+    fontSize: 12,
+    fontWeight: '700',
     letterSpacing: 1.1,
   },
-  pageTitle: { color: colors.ink, fontSize: 25, fontWeight: '800' },
+  pageTitle: { color: colors.ink, fontSize: 25, fontWeight: '700' },
   copy: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   card: {
     gap: 11,
-    padding: 16,
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.divider,
   },
   sectionHeading: {
     flexDirection: 'row',
@@ -677,13 +660,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
   },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800' },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '700' },
   input: {
     minHeight: 46,
     paddingHorizontal: 12,
     color: colors.ink,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     backgroundColor: colors.canvas,
   },
@@ -693,66 +676,69 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: colors.universityRedDark,
+    backgroundColor: colors.primary,
   },
-  primaryButtonText: { color: colors.surface, fontWeight: '800' },
+  primaryButtonText: { color: colors.surface, fontWeight: '700' },
   secondaryButton: {
-    minHeight: 38,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: '#F2E3E7',
+    backgroundColor: colors.primarySoft,
   },
   secondaryButtonText: {
-    color: colors.universityRedDark,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
   },
   dangerButton: {
-    minHeight: 42,
+    minHeight: 44,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: '#FCE8EC',
+    backgroundColor: colors.dangerSoft,
   },
-  dangerButtonText: { color: colors.error, fontSize: 12, fontWeight: '800' },
+  dangerButtonText: { color: colors.dangerText, fontSize: 12, fontWeight: '700' },
   linkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   inlineLink: {
-    color: colors.universityRedDark,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
-  label: { color: colors.ink, fontSize: 12, fontWeight: '800' },
+  label: { color: colors.ink, fontSize: 12, fontWeight: '700' },
   relationships: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   relationship: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 18,
   },
   relationshipSelected: {
-    borderColor: colors.universityRed,
-    backgroundColor: '#F2E3E7',
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
-  relationshipText: { color: colors.muted, fontSize: 11 },
-  relationshipTextSelected: { color: colors.universityRedDark, fontWeight: '700' },
-  explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  relationshipText: { color: colors.muted, fontSize: 12 },
+  relationshipTextSelected: { color: colors.primary, fontWeight: '700' },
+  explanation: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   favoriteList: { gap: 7 },
   typeFilter: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 17,
   },
-  typeFilterSelected: { borderColor: colors.universityRed, backgroundColor: '#F2E3E7' },
-  typeFilterText: { color: colors.muted, fontSize: 11 },
-  typeFilterTextSelected: { color: colors.universityRedDark, fontWeight: '700' },
+  typeFilterSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
+  },
+  typeFilterText: { color: colors.muted, fontSize: 12 },
+  typeFilterTextSelected: { color: colors.primary, fontWeight: '700' },
   favoriteRow: {
     minHeight: 50,
     flexDirection: 'row',
@@ -774,15 +760,15 @@ const styles = StyleSheet.create({
   error: {
     padding: 12,
     borderRadius: 10,
-    color: colors.error,
-    backgroundColor: '#FCE8EC',
+    color: colors.dangerText,
+    backgroundColor: colors.dangerSoft,
     fontSize: 13,
   },
   notice: {
     padding: 12,
     borderRadius: 10,
     color: colors.success,
-    backgroundColor: '#E8F5EE',
+    backgroundColor: colors.successSoft,
     fontSize: 13,
   },
 });

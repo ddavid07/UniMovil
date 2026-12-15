@@ -1,3 +1,4 @@
+import { SurfaceCard, ScreenShell, FilterChip } from '../../shared/ui';
 import {
   StateBanner,
   classifyFailure,
@@ -309,14 +310,8 @@ function IncidentContent({
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
+    <ScreenShell onBackToCampus={() => leave(() => router.replace('/'))}>
       <View style={styles.topBar}>
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => leave(() => router.replace('/'))}
-        >
-          <Text style={styles.link}>{t('navBackToCampus')}</Text>
-        </Pressable>
         <Pressable
           accessibilityRole="link"
           onPress={() => leave(() => router.push('/account'))}
@@ -335,7 +330,7 @@ function IncidentContent({
         </Text>
       </View>
 
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <View style={styles.sectionHeading}>
           <View style={{ flex: 1 }}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -456,7 +451,7 @@ function IncidentContent({
         {loadingFeed ? (
           <ActivityIndicator
             accessibilityLabel="Cargando incidencias públicas"
-            color={colors.universityRed}
+            color={colors.primary}
           />
         ) : feedFailure ? (
           <StateBanner state={feedFailure} onRetry={loadFeed} />
@@ -508,11 +503,11 @@ function IncidentContent({
             ))}
           </View>
         )}
-      </View>
+      </SurfaceCard>
 
       {user ? (
         <>
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               Comunicar una incidencia
             </Text>
@@ -690,8 +685,8 @@ function IncidentContent({
                 <Text style={styles.primaryButtonText}>Enviar incidencia privada</Text>
               )}
             </Pressable>
-          </View>
-          <View style={styles.card}>
+          </SurfaceCard>
+          <SurfaceCard style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               Mis incidencias
             </Text>
@@ -743,10 +738,10 @@ function IncidentContent({
                 </View>
               ))
             )}
-          </View>
+          </SurfaceCard>
         </>
       ) : (
-        <View style={styles.card}>
+        <SurfaceCard style={styles.card}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             ¿Necesitas comunicar una incidencia?
           </Text>
@@ -759,7 +754,7 @@ function IncidentContent({
               <Text style={styles.primaryButtonText}>Ir a la cuenta</Text>
             </Pressable>
           </Link>
-        </View>
+        </SurfaceCard>
       )}
       {error ? (
         <Text accessibilityRole="alert" style={styles.error}>
@@ -771,7 +766,7 @@ function IncidentContent({
           {notice}
         </Text>
       ) : null}
-    </ScrollView>
+    </ScreenShell>
   );
 }
 
@@ -785,30 +780,19 @@ function FilterButton({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <FilterChip
+      label={label}
+      selected={selected}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.filter, selected && styles.filterSelected]}
-    >
-      <Text style={[styles.filterText, selected && styles.filterTextSelected]}>
-        {label}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    width: '100%',
-    maxWidth: 1000,
-    alignSelf: 'center',
-    gap: 14,
-    padding: 18,
-    paddingBottom: 60,
-  },
   topBar: {
-    minHeight: 42,
+    minHeight: 44,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
@@ -817,26 +801,23 @@ const styles = StyleSheet.create({
   },
   header: { gap: 6, paddingBottom: 5 },
   eyebrow: {
-    color: colors.universityRedDark,
-    fontSize: 10,
-    fontWeight: '800',
+    color: colors.brandStrong,
+    fontSize: 12,
+    fontWeight: '700',
     letterSpacing: 1.1,
   },
-  title: { color: colors.ink, fontSize: 25, fontWeight: '800' },
+  title: { color: colors.ink, fontSize: 25, fontWeight: '700' },
   body: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   link: {
-    color: colors.universityRedDark,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
   card: {
     gap: 11,
-    padding: 16,
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.divider,
   },
   sectionHeading: {
     flexDirection: 'row',
@@ -845,44 +826,33 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800' },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '700' },
   filterRow: { flexDirection: 'row', gap: 6, paddingVertical: 2 },
-  filter: {
-    minHeight: 34,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 17,
-  },
-  filterSelected: { borderColor: colors.universityRed, backgroundColor: '#F2E3E7' },
-  filterText: { color: colors.muted, fontSize: 11 },
-  filterTextSelected: { color: colors.universityRedDark, fontWeight: '700' },
   incidentList: { gap: 8 },
   incident: { gap: 8, padding: 12, borderRadius: 12, backgroundColor: colors.canvas },
-  incidentSelected: { borderWidth: 2, borderColor: colors.universityRed },
-  category: { flex: 1, color: colors.ink, fontSize: 13, fontWeight: '800' },
-  status: { color: colors.universityRedDark, fontSize: 11, fontWeight: '800' },
-  meta: { color: colors.muted, fontSize: 10, lineHeight: 15 },
+  incidentSelected: { borderWidth: 2, borderColor: colors.primary },
+  category: { flex: 1, color: colors.ink, fontSize: 13, fontWeight: '700' },
+  status: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  meta: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   secondaryButton: {
-    minHeight: 38,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: '#F2E3E7',
+    backgroundColor: colors.primarySoft,
   },
   secondaryButtonText: {
-    color: colors.universityRedDark,
-    fontSize: 11,
+    color: colors.primary,
+    fontSize: 12,
     fontWeight: '700',
   },
-  label: { color: colors.ink, fontSize: 12, fontWeight: '800' },
+  label: { color: colors.ink, fontSize: 12, fontWeight: '700' },
   optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   input: {
     minHeight: 44,
     paddingHorizontal: 11,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 11,
     color: colors.ink,
     backgroundColor: colors.canvas,
@@ -891,11 +861,11 @@ const styles = StyleSheet.create({
     maxHeight: 220,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 10,
   },
   suggestion: {
-    minHeight: 42,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderBottomWidth: 1,
@@ -907,30 +877,30 @@ const styles = StyleSheet.create({
   photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   photoItem: { alignItems: 'center', gap: 4 },
   preview: { width: 76, height: 76, borderRadius: 10, backgroundColor: colors.canvas },
-  removePhotoButton: { minHeight: 32, justifyContent: 'center', paddingHorizontal: 6 },
-  removePhoto: { color: colors.error, fontSize: 11, fontWeight: '700' },
+  removePhotoButton: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 },
+  removePhoto: { color: colors.dangerText, fontSize: 12, fontWeight: '700' },
   primaryButton: {
     minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 12,
-    backgroundColor: colors.universityRedDark,
+    backgroundColor: colors.primary,
   },
-  primaryButtonText: { color: colors.surface, fontSize: 12, fontWeight: '800' },
+  primaryButtonText: { color: colors.surface, fontSize: 12, fontWeight: '700' },
   disabled: { opacity: 0.65 },
   error: {
     padding: 12,
     borderRadius: 10,
-    color: colors.error,
-    backgroundColor: '#FCE8EC',
+    color: colors.dangerText,
+    backgroundColor: colors.dangerSoft,
     fontSize: 13,
   },
   notice: {
     padding: 12,
     borderRadius: 10,
     color: colors.success,
-    backgroundColor: '#E8F5EE',
+    backgroundColor: colors.successSoft,
     fontSize: 13,
     lineHeight: 19,
   },

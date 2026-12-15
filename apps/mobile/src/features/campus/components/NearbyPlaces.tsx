@@ -1,3 +1,4 @@
+import { CollapsibleSection, SurfaceCard } from '../../../shared/ui';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../../../shared/theme';
@@ -53,22 +54,13 @@ export function NearbyPlaces({
   }, [category, places, reference]);
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
+    <SurfaceCard style={styles.container} level="raised">
+      <CollapsibleSection
+        title={t('nearbyHeading')}
+        subtitle={t('nearbySubtitle')}
+        expanded={expanded}
         onPress={() => setExpanded((value) => !value)}
-        style={styles.heading}
       >
-        <View style={styles.headingCopy}>
-          <Text style={styles.title}>{t('nearbyHeading')}</Text>
-          <Text style={styles.subtitle}>{t('nearbySubtitle')}</Text>
-        </View>
-        <Text accessibilityElementsHidden style={styles.expandIcon}>
-          {expanded ? '−' : '+'}
-        </Text>
-      </Pressable>
-      {expanded && (
         <View style={styles.content}>
           <Text style={styles.label}>Ubicación de referencia</Text>
           <TextInput
@@ -194,40 +186,19 @@ export function NearbyPlaces({
             </View>
           )}
         </View>
-      )}
-    </View>
+      </CollapsibleSection>
+    </SurfaceCard>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    elevation: 1,
-    shadowColor: '#000000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  heading: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    gap: 8,
-  },
-  headingCopy: { flex: 1, gap: 2 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  subtitle: { color: colors.muted, fontSize: 11 },
-  expandIcon: { color: colors.googleBlue, fontSize: 22, fontWeight: '600' },
-  content: { gap: 8, paddingHorizontal: 14, paddingBottom: 14 },
+  container: { paddingVertical: 4, borderWidth: 1, borderColor: colors.divider },
+  content: { gap: 12, paddingBottom: 12 },
   label: { color: colors.ink, fontSize: 12, fontWeight: '600' },
   input: {
-    minHeight: 40,
+    minHeight: 44,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     color: colors.ink,
@@ -235,38 +206,39 @@ const styles = StyleSheet.create({
   },
   suggestions: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     overflow: 'hidden',
   },
-  suggestion: { minHeight: 38, justifyContent: 'center', paddingHorizontal: 12 },
+  suggestion: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12 },
   suggestionText: { color: colors.ink, fontSize: 12 },
   locationButton: {
-    minHeight: 34,
+    minHeight: 44,
     alignSelf: 'flex-start',
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: colors.googleBlueSoft,
   },
-  actionText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
+  actionText: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
   categories: { gap: 6, paddingVertical: 2 },
   category: {
-    minHeight: 32,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 999,
   },
   categorySelected: {
     borderColor: colors.googleBlue,
     backgroundColor: colors.googleBlueSoft,
   },
-  categoryText: { color: colors.muted, fontSize: 10 },
+  categoryText: { color: colors.muted, fontSize: 12 },
   categoryTextSelected: { color: colors.googleBlueDark, fontWeight: '700' },
   results: { gap: 4 },
   result: {
+    flexWrap: 'wrap',
     minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
@@ -274,16 +246,16 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: colors.hairline,
   },
-  resultCopy: { flex: 1, gap: 2 },
+  resultCopy: { minWidth: 112, flex: 1, gap: 2 },
   resultName: { color: colors.ink, fontSize: 12, fontWeight: '700' },
-  distance: { color: colors.muted, fontSize: 10 },
+  distance: { color: colors.muted, fontSize: 12 },
   resultAction: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 999,
     backgroundColor: colors.googleBlueSoft,
   },
-  notice: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  notice: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   pressed: { opacity: 0.72 },
 });

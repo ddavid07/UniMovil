@@ -4,12 +4,14 @@ import { colors, spacing, typography } from '../theme';
 
 type Props = Omit<PressableProps, 'style' | 'children' | 'accessibilityRole'> & {
   title: string;
+  subtitle?: string;
   expanded: boolean;
   children: ReactNode;
 };
 
 export function CollapsibleSection({
   title,
+  subtitle,
   expanded,
   children,
   accessibilityState,
@@ -20,6 +22,7 @@ export function CollapsibleSection({
     <View>
       <Pressable
         accessibilityLabel={title}
+        accessibilityHint={subtitle}
         {...props}
         accessibilityRole="button"
         aria-expanded={expanded}
@@ -27,7 +30,10 @@ export function CollapsibleSection({
         accessibilityState={{ ...accessibilityState, expanded, disabled: !!disabled }}
         style={({ pressed }) => [styles.header, pressed && styles.pressed]}
       >
-        <Text style={[styles.title, disabled && styles.disabled]}>{title}</Text>
+        <View style={styles.copy}>
+          <Text style={[styles.title, disabled && styles.disabled]}>{title}</Text>
+          {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}
+        </View>
         <Text
           accessible={false}
           accessibilityElementsHidden
@@ -50,7 +56,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm,
   },
-  title: { ...typography.heading, flex: 1, color: colors.ink },
+  copy: { flex: 1, gap: spacing.xs },
+  subtitle: { ...typography.caption, color: colors.muted },
+  title: { ...typography.heading, color: colors.ink },
   disabled: { color: colors.muted },
   indicator: { ...typography.heading, color: colors.primary },
   pressed: { backgroundColor: colors.primarySoft },

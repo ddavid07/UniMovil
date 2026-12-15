@@ -236,19 +236,78 @@ async function checkPageWidth(page, viewport) {
   );
 }
 
-async function checkKeyboardAndTextAlternative(page) {
-  await page.keyboard.press('Tab');
-  const activeTag = await page.evaluate("document.activeElement?.tagName ?? 'BODY'");
-  assert.notEqual(
-    activeTag,
-    'BODY',
-    `Keyboard Tab should move focus to an interactive element on ${page.url()}.`,
+async function checkDoubledText(page, viewport) {
+  // Scale rendered text, including pixel-based RN Web styles, without zooming the map.
+  const clipped = await page.evaluate(() => {
+    const text = [...document.querySelectorAll('#root *')].filter(
+      (el) =>
+        !el.closest('.leaflet-container, [aria-hidden=true]') &&
+        [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) &&
+        el.clientWidth,
+    );
+    const sizes = text.map((el) => {
+      const css = getComputedStyle(el);
+      return [
+        el,
+        el.getAttribute('style'),
+        parseFloat(css.fontSize),
+        parseFloat(css.lineHeight),
+      ];
+    });
+    try {
+      for (const [el, , size, line] of sizes) {
+        el.style.fontSize = size * 2 + 'px';
+        if (line) el.style.lineHeight = line * 2 + 'px';
+      }
+      const failures = text.filter(
+        (el) =>
+          el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+      );
+      if (!sizes.length || document.documentElement.scrollWidth > innerWidth)
+        return ['invalid layout'];
+      return failures.map((el) => el.textContent.slice(0, 40));
+    } finally {
+      for (const [el, style] of sizes) {
+        if (style === null) el.removeAttribute('style');
+        else el.setAttribute('style', style);
+      }
+    }
+  });
+  assert.deepEqual(
+    clipped,
+    [],
+    'Clipped text at 200% on ' +
+      page.url() +
+      ' (' +
+      viewport.width +
+      '): ' +
+      clipped.join(', '),
   );
+}
+
+async function checkKeyboardAndTextAlternative(page, viewport) {
   const toggle = page.getByTestId('toggle-map-list');
-  await toggle.waitFor();
-  await toggle.click();
+  const location = page.getByTestId('show-current-location');
+  await location.focus();
+  await page.keyboard.press('Tab');
+  assert.ok(
+    await toggle.evaluate(
+      (el) =>
+        document.activeElement === el && getComputedStyle(el).outlineStyle !== 'none',
+    ),
+    'Tab must visibly focus the list toggle.',
+  );
+  await page.keyboard.press('Shift+Tab');
+  assert.ok(
+    await location.evaluate((el) => document.activeElement === el),
+    'Shift+Tab must return to location.',
+  );
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
   await page.getByRole('heading', { name: 'Lugares del campus' }).waitFor();
-  await toggle.click();
+  await checkDoubledText(page, viewport);
+  await toggle.press('Enter');
+  await page.locator('.leaflet-container').waitFor();
 }
 
 async function verifyIncidents(page) {
@@ -345,7 +404,10 @@ async function verifyPrivateInbox(page) {
     .getByText('No disponible en esta superficie')
     .waitFor();
   await page.getByRole('heading', { name: 'Avisos de tu cuenta' }).waitFor();
-  await page.getByRole('button', { name: /Nuevo aviso del campus/ }).click();
+  await page.getByText('Sin leer', { exact: true }).waitFor();
+  await page
+    .getByRole('button', { name: /Sin leer.*Nuevo aviso del campus/ })
+    .press('Enter');
   await page.waitForURL(
     (url) =>
       url.pathname === '/notices' &&
@@ -459,7 +521,8 @@ async function verifyViewport(browser, viewport) {
     await page.getByRole('heading', { name: 'UniMovil' }).waitFor();
     await page.getByLabel('Buscar lugares del campus').waitFor();
     await page.locator('.leaflet-container').waitFor();
-    await checkKeyboardAndTextAlternative(page);
+    await checkDoubledText(page, viewport);
+    await checkKeyboardAndTextAlternative(page, viewport);
 
     const placeSearch = page.getByLabel('Buscar lugares del campus');
     await placeSearch.fill('biblioteca');
@@ -502,18 +565,21 @@ async function verifyViewport(browser, viewport) {
       'Both the outdated selected place and the outdated accessibility resource should display review warnings.',
     );
     await checkPageWidth(page, viewport);
+    await page.getByRole('button', { name: 'Cómo llegar', exact: true }).press('Enter');
+    const destinationInput = page.getByLabel('Destino de la ruta');
+    await destinationInput.waitFor();
+    assert.equal(await destinationInput.inputValue(), 'Biblioteca publicada');
     await placeSearch.fill('');
-
-    await page.getByRole('button', { name: 'Planificar ruta' }).click();
     await page.getByLabel('Origen de la ruta').fill('Facultad de Farmacia');
     await page
       .getByRole('button', { name: 'Facultad de Farmacia', exact: true })
       .click();
-    await page.getByLabel('Destino de la ruta').fill('Facultad de Medicina');
+    await destinationInput.fill('Facultad de Medicina');
     await page
       .getByRole('button', { name: 'Facultad de Medicina', exact: true })
       .click();
     await page.getByRole('heading', { name: 'Ruta a pie estimada' }).waitFor();
+    await checkDoubledText(page, viewport);
 
     await page.getByRole('button', { name: 'Autobuses y paradas' }).click();
     await page.getByText('2026-11-01 a 2026-11-20', { exact: true }).waitFor();
@@ -560,9 +626,11 @@ async function verifyViewport(browser, viewport) {
 
     await checkPageWidth(page, viewport);
     await verifyIncidents(page);
+    await checkDoubledText(page, viewport);
     await checkPageWidth(page, viewport);
     await page.goto(baseUrl, { waitUntil: 'networkidle' });
     await verifyNotices(page);
+    await checkDoubledText(page, viewport);
     await checkPageWidth(page, viewport);
 
     const privateMarker = 'qa-private-marker';
@@ -603,6 +671,7 @@ async function verifyViewport(browser, viewport) {
       .getByRole('heading', { name: 'Idioma y formato de presentación' })
       .waitFor();
     await page.getByTestId('location-permission-card').waitFor();
+    await checkDoubledText(page, viewport);
     const permissionCard = page.getByTestId('notifications-permission-card');
     await permissionCard.getByText('No disponible en esta superficie').waitFor();
     assert.equal(await permissionCard.getByRole('button').count(), 0);
