@@ -4,6 +4,8 @@ Este directorio reúne la trazabilidad entre requisitos (`HU-XXX` y criterios `H
 
 ## Contenido
 
+- [Sprint 14 · Regresión, navegación por teclado y ampliación de texto](../iterations/sprint-14/verification.md)
+
 - [Builds y matriz web del Sprint 13](../iterations/sprint-13/build-evidence.md)
 
 - [Matriz de trazabilidad](traceability.md): relación de las 69 historias de usuario (354 criterios) con sus pruebas reales en Jest, API (`tsx --test`), administración (`tsx --test`), integración con Supabase local, smoke web en Chromium y límites vigentes.

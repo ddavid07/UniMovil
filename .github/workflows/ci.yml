@@ -96,6 +96,9 @@ jobs:
       - name: Smoke-test the web application
         run: npm run test:web -- --browsers chromium --report tmp/chromium-smoke-report.json
 
+      - name: Check admin keyboard navigation and role visibility
+        run: npm run test:admin-web
+
       - name: Upload reproducible web and bundle evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

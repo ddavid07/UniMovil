@@ -178,7 +178,7 @@ export function App() {
 
         {sessionUser ? (
           <nav className="admin-nav" aria-label="Navegación administrativa">
-            <span className="badge">{ROLE_LABELS[sessionUser.role]}</span>
+            <span className="badge admin-role">{ROLE_LABELS[sessionUser.role]}</span>
             {canOperateManagementQueue(sessionUser.role) &&
             (sessionUser.accountStatus ?? 'active') === 'active' ? (
               <>
@@ -277,7 +277,7 @@ export function App() {
             ) : null}
             <button
               type="button"
-              className="button button-secondary"
+              className="button button-secondary sign-out"
               onClick={() => {
                 if (confirmNavigation()) void handleSignOut();
               }}
@@ -288,7 +288,7 @@ export function App() {
         ) : null}
       </header>
 
-      <main id="admin-main" className="admin-main">
+      <main id="admin-main" className="admin-main" tabIndex={-1}>
         {checkingSession ? (
           <p aria-live="polite" className="muted-text">
             Comprobando sesión...
