@@ -4,11 +4,13 @@ El 15 de diciembre de 2026 se comprobó en Windows el incremento conjunto sobre 
 
 ## Orden de revisión
 
-| Corte y rama                              | Base | Qué revisar                                                                                                                                       |
-| ----------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 14.2 · codex/sprint-14-campus-map-refresh | main | HU-010, HU-099 y HU-100.2. Perímetro al 0,035 de opacidad, símbolos diferenciados, ruta, atribución OSM, buscador, lista y «Cómo llegar».         |
-| 14.3 · codex/sprint-14-mobile-consistency | 14.2 | HU-095 y HU-100.1, .3 y .4. Primitivos y estados de 14.1 en paneles y pantallas secundarias, aviso «Sin leer» y conservación del destino de ruta. |
-| 14.4 · codex/sprint-14-admin-refresh      | 14.3 | HU-095 y HU-100.5. Variables de color, indicador de sección activa, salto al contenido y navegación según el rol.                                 |
+La tabla indica de qué corte partió cada rama. Las PR se dirigen a `main` en orden. Tras integrar #129 y #130, la comparación de 14.4 con `683057e` solo incluye administración, pruebas, CI y documentación.
+
+| Corte y rama                              | Base inicial | Qué revisar                                                                                                                                       |
+| ----------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 14.2 · codex/sprint-14-campus-map-refresh | main         | HU-010, HU-099 y HU-100.2. Perímetro al 0,035 de opacidad, símbolos diferenciados, ruta, atribución OSM, buscador, lista y «Cómo llegar».         |
+| 14.3 · codex/sprint-14-mobile-consistency | 14.2         | HU-095 y HU-100.1, .3 y .4. Primitivos y estados de 14.1 en paneles y pantallas secundarias, aviso «Sin leer» y conservación del destino de ruta. |
+| 14.4 · codex/sprint-14-admin-refresh      | 14.3         | HU-095 y HU-100.5. Variables de color, indicador de sección activa, salto al contenido y navegación según el rol.                                 |
 
 Se mantuvieron los contratos públicos y los identificadores de prueba existentes. Se añadió una regresión para que Leaflet no vuelva a encuadrar todo el campus al actualizar la selección. La prueba web espera al centrado del aviso antes de pulsar su marcador. Las pruebas utilizan respuestas controladas y no requieren descargar teselas.
 
