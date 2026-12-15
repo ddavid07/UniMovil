@@ -19,6 +19,7 @@ jest.mock('leaflet', () => ({
 }));
 
 const mockCloseTooltip = jest.fn();
+const mockMap = { fitBounds: jest.fn(), flyTo: jest.fn(), invalidateSize: jest.fn() };
 
 jest.mock('react-leaflet', () => {
   const React = jest.requireActual<typeof import('react')>('react');
@@ -70,11 +71,7 @@ jest.mock('react-leaflet', () => {
         },
         children,
       ),
-    useMap: () => ({
-      fitBounds: jest.fn(),
-      flyTo: jest.fn(),
-      invalidateSize: jest.fn(),
-    }),
+    useMap: () => mockMap,
   };
 });
 
@@ -121,6 +118,16 @@ describe('LeafletCampusMap web tooltips and marker interactions', () => {
   afterAll(() => {
     (globalThis as unknown as { document: typeof originalDocument }).document =
       originalDocument;
+  });
+
+  it('keeps the selected camera position across parent renders', async () => {
+    mockMap.fitBounds.mockClear();
+    const place = buildPlace('etsam', 'Aparcamiento de profesores ETSAM');
+    const props = { places: [place], selectedId: place.id, onSelect: jest.fn() };
+    const view = await render(<LeafletCampusMap {...props} />);
+    await view.rerender(<LeafletCampusMap {...props} onSelect={jest.fn()} />);
+    expect(mockMap.fitBounds).toHaveBeenCalledTimes(1);
+    expect(mockMap.flyTo).toHaveBeenCalled();
   });
 
   it('keeps tooltips hover-only instead of permanently stuck over nearby features', async () => {
