@@ -58,6 +58,16 @@ export function PlaceCategoryFilters({
               <Text style={[styles.filterText, isActive && styles.filterTextActive]}>
                 {name}
               </Text>
+              {isActive && (
+                <Text
+                  aria-hidden
+                  accessibilityElementsHidden
+                  importantForAccessibility="no"
+                  style={styles.filterTextActive}
+                >
+                  ✓
+                </Text>
+              )}
             </Pressable>
           );
         })}
@@ -92,11 +102,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resetButton: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 999,
     backgroundColor: colors.surface,
     elevation: 2,
@@ -106,7 +116,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
   },
   resetDisabled: {
-    opacity: 0.55,
+    borderColor: colors.divider,
   },
   resetText: {
     color: colors.googleBlue,
@@ -119,18 +129,18 @@ const styles = StyleSheet.create({
   filters: {
     alignItems: 'center',
     gap: 8,
-    paddingHorizontal: 2,
-    paddingVertical: 2,
+    paddingHorizontal: 5,
+    paddingVertical: 5,
   },
   filter: {
-    minHeight: 36,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingLeft: 7,
     paddingRight: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 999,
     backgroundColor: colors.surface,
     elevation: 2,
@@ -140,12 +150,12 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 1 },
   },
   filterActive: {
-    borderColor: '#D2E3FC',
+    borderColor: colors.primary,
     backgroundColor: colors.googleBlueSoft,
   },
   symbol: {
-    width: 22,
-    height: 22,
+    minWidth: 24,
+    minHeight: 24,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 11,
@@ -156,7 +166,7 @@ const styles = StyleSheet.create({
   },
   symbolText: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   symbolTextActive: {

@@ -1,5 +1,5 @@
 import { usePreferences } from '../../../shared/preferences/PreferencesContext';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   CircleMarker,
@@ -121,7 +121,7 @@ function categoryIcon(place: Place) {
 function incidentIcon() {
   return divIcon({
     className: 'incident-marker-icon',
-    html: '<span class="incident-marker" aria-hidden="true">!</span>',
+    html: '<span class="incident-marker" aria-hidden="true"><span>!</span></span>',
     iconSize: [30, 30],
     iconAnchor: [15, 15],
   });
@@ -130,7 +130,7 @@ function incidentIcon() {
 function noticeIcon(isSelected: boolean) {
   return divIcon({
     className: 'notice-marker-icon',
-    html: `<span class="notice-marker${isSelected ? ' notice-marker-selected' : ''}" aria-hidden="true">!</span>`,
+    html: `<span class="notice-marker${isSelected ? ' notice-marker-selected' : ''}" aria-hidden="true">i</span>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
@@ -158,6 +158,7 @@ export function LeafletCampusMap({
 }: CampusMapProps) {
   const { t } = usePreferences();
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const handleMapReady = useCallback(() => setMapState('ready'), []);
   const [tileAttempt, setTileAttempt] = useState(0);
   const selectedPlace = places.find((place) => place.id === selectedId);
   const selectedTransitStop = transitStops.find(
@@ -177,7 +178,7 @@ export function LeafletCampusMap({
       color: colors.universityRedDark,
       weight: 2,
       fillColor: colors.universityRed,
-      fillOpacity: 0.1,
+      fillOpacity: 0.035,
     }),
     [],
   );
@@ -205,11 +206,11 @@ export function LeafletCampusMap({
         maxZoom={18.5}
         minZoom={12}
         scrollWheelZoom
-        whenReady={() => setMapState('ready')}
+        whenReady={handleMapReady}
         zoomControl={false}
       >
         <ZoomControl position="bottomright" />
-        <MapReady onReady={() => setMapState('ready')} />
+        <MapReady onReady={handleMapReady} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>'
           eventHandlers={{
@@ -385,13 +386,22 @@ export function LeafletCampusMap({
           </CircleMarker>
         )}
         {route && (
-          <Polyline
-            positions={route.coordinates.map((point) => [
-              point.latitude,
-              point.longitude,
-            ])}
-            pathOptions={{ color: colors.googleBlue, weight: 6, opacity: 0.9 }}
-          />
+          <>
+            <Polyline
+              positions={route.coordinates.map((point) => [
+                point.latitude,
+                point.longitude,
+              ])}
+              pathOptions={{ color: colors.surface, weight: 10, interactive: false }}
+            />
+            <Polyline
+              positions={route.coordinates.map((point) => [
+                point.latitude,
+                point.longitude,
+              ])}
+              pathOptions={{ color: colors.primary, weight: 6 }}
+            />
+          </>
         )}
         {step && (
           <Polyline

@@ -22,16 +22,16 @@
 .campus-leaflet-map .leaflet-control-zoom a {
   background-color: #ffffff !important;
   color: #3c4043 !important;
-  width: 36px !important;
-  height: 36px !important;
-  line-height: 36px !important;
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
   font-size: 18px !important;
   border-bottom: 1px solid #e8eaed !important;
 }
 
 .campus-leaflet-map .leaflet-control-zoom a:hover {
   background-color: #f8f9fa !important;
-  color: #1a73e8 !important;
+  color: #1557b0 !important;
 }
 
 .campus-marker-icon,
@@ -42,7 +42,7 @@
 
 .campus-marker {
   align-items: center;
-  background: #ea4335;
+  background: #b71234;
   border: 2.5px solid #ffffff;
   border-radius: 50%;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
@@ -61,7 +61,7 @@
 }
 
 .campus-location-dot {
-  background: #1a73e8;
+  background: #1557b0;
   border: 3px solid #ffffff;
   border-radius: 50%;
   box-shadow:
@@ -79,13 +79,13 @@
 
 .transit-stop-marker {
   align-items: center;
-  background: #1a73e8;
+  background: #1557b0;
   border: 2px solid #ffffff;
   border-radius: 6px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   color: #ffffff;
   display: inline-flex;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   height: 24px;
   justify-content: center;
@@ -93,7 +93,7 @@
 }
 
 .transit-stop-icon-selected .transit-stop-marker {
-  background: #1557b0;
+  background: #8f102c;
   transform: scale(1.16);
 }
 
@@ -102,11 +102,15 @@
   border: 0;
 }
 
+.incident-marker span {
+  transform: rotate(-45deg);
+}
 .incident-marker {
+  transform: rotate(45deg);
   align-items: center;
   background: #9b1c31;
   border: 2px solid #fff;
-  border-radius: 50%;
+  border-radius: 6px;
   box-shadow: 0 1px 4px #0005;
   color: #fff;
   display: inline-flex;
@@ -124,9 +128,9 @@
 
 .notice-marker {
   align-items: center;
-  background: #8a4b08;
+  background: #92400e;
   border: 2px solid #fff;
-  border-radius: 50%;
+  border-radius: 50% 50% 50% 2px;
   box-shadow: 0 1px 4px #0005;
   color: #fff;
   display: inline-flex;
