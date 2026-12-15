@@ -239,14 +239,14 @@ async function checkPageWidth(page, viewport) {
 async function checkDoubledText(page, viewport) {
   // Scale rendered text, including pixel-based RN Web styles, without zooming the map.
   const clipped = await page.evaluate(() => {
-    const text = [...document.querySelectorAll('#root *')].filter(
+    const text = [...globalThis.document.querySelectorAll('#root *')].filter(
       (el) =>
         !el.closest('.leaflet-container, [aria-hidden=true]') &&
         [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) &&
         el.clientWidth,
     );
     const sizes = text.map((el) => {
-      const css = getComputedStyle(el);
+      const css = globalThis.getComputedStyle(el);
       return [
         el,
         el.getAttribute('style'),
@@ -263,7 +263,10 @@ async function checkDoubledText(page, viewport) {
         (el) =>
           el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
       );
-      if (!sizes.length || document.documentElement.scrollWidth > innerWidth)
+      if (
+        !sizes.length ||
+        globalThis.document.documentElement.scrollWidth > globalThis.innerWidth
+      )
         return ['invalid layout'];
       return failures.map((el) => el.textContent.slice(0, 40));
     } finally {
@@ -293,13 +296,14 @@ async function checkKeyboardAndTextAlternative(page, viewport) {
   assert.ok(
     await toggle.evaluate(
       (el) =>
-        document.activeElement === el && getComputedStyle(el).outlineStyle !== 'none',
+        globalThis.document.activeElement === el &&
+        globalThis.getComputedStyle(el).outlineStyle !== 'none',
     ),
     'Tab must visibly focus the list toggle.',
   );
   await page.keyboard.press('Shift+Tab');
   assert.ok(
-    await location.evaluate((el) => document.activeElement === el),
+    await location.evaluate((el) => globalThis.document.activeElement === el),
     'Shift+Tab must return to location.',
   );
   await page.keyboard.press('Tab');
