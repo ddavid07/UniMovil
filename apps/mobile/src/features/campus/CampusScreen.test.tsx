@@ -278,6 +278,10 @@ describe('campus screen', () => {
 
     await fireEvent.changeText(screen.getByTestId('place-search-input'), 'farm');
     await fireEvent.press(screen.getByTestId('suggestion-osm-way-15431483'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Cómo llegar' }));
+    expect(screen.getByLabelText('Destino de la ruta').props.value).toBe(
+      'Facultad de Farmacia',
+    );
 
     expect(screen.getByTestId('selected-map-marker').props.children).toBe(
       'osm-way-15431483',

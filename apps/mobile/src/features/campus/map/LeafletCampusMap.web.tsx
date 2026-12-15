@@ -121,7 +121,7 @@ function categoryIcon(place: Place) {
 function incidentIcon() {
   return divIcon({
     className: 'incident-marker-icon',
-    html: '<span class="incident-marker" aria-hidden="true">!</span>',
+    html: '<span class="incident-marker" aria-hidden="true"><span>!</span></span>',
     iconSize: [30, 30],
     iconAnchor: [15, 15],
   });
@@ -130,7 +130,7 @@ function incidentIcon() {
 function noticeIcon(isSelected: boolean) {
   return divIcon({
     className: 'notice-marker-icon',
-    html: `<span class="notice-marker${isSelected ? ' notice-marker-selected' : ''}" aria-hidden="true">!</span>`,
+    html: `<span class="notice-marker${isSelected ? ' notice-marker-selected' : ''}" aria-hidden="true">i</span>`,
     iconSize: [34, 34],
     iconAnchor: [17, 17],
   });
@@ -177,7 +177,7 @@ export function LeafletCampusMap({
       color: colors.universityRedDark,
       weight: 2,
       fillColor: colors.universityRed,
-      fillOpacity: 0.1,
+      fillOpacity: 0.035,
     }),
     [],
   );
@@ -385,13 +385,22 @@ export function LeafletCampusMap({
           </CircleMarker>
         )}
         {route && (
-          <Polyline
-            positions={route.coordinates.map((point) => [
-              point.latitude,
-              point.longitude,
-            ])}
-            pathOptions={{ color: colors.googleBlue, weight: 6, opacity: 0.9 }}
-          />
+          <>
+            <Polyline
+              positions={route.coordinates.map((point) => [
+                point.latitude,
+                point.longitude,
+              ])}
+              pathOptions={{ color: colors.surface, weight: 10, interactive: false }}
+            />
+            <Polyline
+              positions={route.coordinates.map((point) => [
+                point.latitude,
+                point.longitude,
+              ])}
+              pathOptions={{ color: colors.primary, weight: 6 }}
+            />
+          </>
         )}
         {step && (
           <Polyline

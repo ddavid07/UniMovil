@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   placeCategoryName,
   createSearchIndex,
@@ -82,7 +82,9 @@ export function PlaceSearch({
       </View>
 
       {isOpen && (
-        <View
+        <ScrollView
+          nestedScrollEnabled
+          keyboardShouldPersistTaps="handled"
           accessibilityLabel="Sugerencias de lugares"
           style={styles.suggestions}
           testID="search-suggestions"
@@ -121,7 +123,7 @@ export function PlaceSearch({
               </Pressable>
             ))
           )}
-        </View>
+        </ScrollView>
       )}
     </View>
   );
@@ -139,7 +141,7 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 28,
     backgroundColor: colors.surface,
     elevation: 4,
@@ -153,15 +155,10 @@ const styles = StyleSheet.create({
     fontSize: 22,
     lineHeight: 24,
   },
-  input: {
-    flex: 1,
-    minHeight: 44,
-    color: colors.ink,
-    fontSize: 15,
-  },
+  input: { minWidth: 0, flex: 1, minHeight: 44, color: colors.ink, fontSize: 15 },
   clearButton: {
-    minWidth: 32,
-    minHeight: 32,
+    minWidth: 44,
+    minHeight: 44,
     borderRadius: 16,
     backgroundColor: colors.canvas,
     alignItems: 'center',
@@ -173,14 +170,11 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   suggestions: {
-    position: 'absolute',
-    top: 56,
-    left: 0,
-    right: 0,
+    marginTop: 6,
     maxHeight: 288,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 20,
     backgroundColor: colors.surface,
     elevation: 10,

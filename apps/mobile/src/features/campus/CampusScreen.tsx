@@ -1,3 +1,4 @@
+import { ActionButton, SurfaceCard } from '../../shared/ui';
 import {
   StateBanner,
   classifyFailure,
@@ -737,8 +738,15 @@ export function CampusScreen({
   );
 
   const selectedPlaceCard = selectedPlace ? (
-    <View style={styles.placeCard}>
-      <Text style={styles.placeCardTitle}>{selectedPlace.name}</Text>
+    <SurfaceCard style={styles.placeCard}>
+      <Text accessibilityRole="header" style={styles.placeCardTitle}>
+        {selectedPlace.name}
+      </Text>
+      <ActionButton
+        label={t('directionsToPlace')}
+        testID="selected-place-directions"
+        onPress={() => planRouteToPlace(selectedPlace)}
+      />
       <Text style={styles.placeCardMeta}>
         {selectedPlace.name} · Fuente: {selectedPlace.source.name ?? 'OpenStreetMap'} ·{' '}
         {selectedPlace.source.url} {selectedPlace.source.license} · Fecha de
@@ -771,7 +779,7 @@ export function CampusScreen({
           {shareLinkBanner}
         </Text>
       ) : null}
-    </View>
+    </SurfaceCard>
   ) : activeSelectedTransitStop ? (
     <View style={styles.placeCard} testID="selected-transit-stop-card">
       <Text style={styles.placeCardTitle}>
@@ -1107,7 +1115,7 @@ export function CampusScreen({
     <ScrollView
       contentContainerStyle={styles.listContent}
       keyboardShouldPersistTaps="handled"
-      style={styles.listViewport}
+      style={isWide ? styles.listViewport : undefined}
     >
       <PlaceResults
         onClear={clearSearch}
@@ -1182,48 +1190,37 @@ export function CampusScreen({
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.mobileLayout}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.mobileLayout}
+      >
         <View style={styles.mobileTopBar}>
           {headerBar}
           <View style={styles.searchSlot}>{searchBox}</View>
           {categoryFiltersBar}
           {announcementBanner}
-          {viewMode === 'list' && (
-            <View style={styles.mobileListBar}>{mapActionButtons}</View>
-          )}
+          <View style={styles.mobileListBar}>{mapActionButtons}</View>
           {locationOverlay}
         </View>
 
-        <View style={styles.mobileMapViewport}>
-          {viewMode === 'map' ? (
-            <>
-              {mapNode}
-              <View pointerEvents="box-none" style={styles.floatingBottomRightMobile}>
-                {mapActionButtons}
-              </View>
-            </>
-          ) : (
-            <View style={styles.mobileListBody}>
-              {selectedPlaceCard}
-              {listNode}
+        {viewMode === 'map' ? (
+          <>
+            <View style={styles.mobileMapViewport}>{mapNode}</View>
+            <View style={styles.attribution}>
+              <MapAttribution />
             </View>
-          )}
-        </View>
-
-        {viewMode === 'map' && (
-          <View style={styles.bottomSheet}>
-            <View style={styles.sheetHandle} />
-            <ScrollView
-              contentContainerStyle={styles.sheetContent}
-              keyboardShouldPersistTaps="handled"
-            >
+            <View style={styles.sheetContent}>
               {selectedPlaceCard}
               {toolsStack}
-              <MapAttribution />
-            </ScrollView>
+            </View>
+          </>
+        ) : (
+          <View style={styles.mobileListBody}>
+            {selectedPlaceCard}
+            {listNode}
           </View>
         )}
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -1329,7 +1326,7 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   mobileLayout: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: colors.surface,
   },
   mobileTopBar: {
@@ -1342,49 +1339,19 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.hairline,
     zIndex: 30,
   },
-  mobileListBar: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
+  mobileListBar: { alignItems: 'stretch' },
   mobileMapViewport: {
-    flex: 1,
-    minHeight: 240,
+    minHeight: 280,
+    flexGrow: 1,
     position: 'relative',
   },
   mobileListBody: {
-    flex: 1,
+    flexGrow: 1,
     paddingHorizontal: 12,
     paddingTop: 10,
     backgroundColor: colors.canvas,
   },
-  floatingBottomRightMobile: {
-    position: 'absolute',
-    bottom: 14,
-    right: 64,
-    zIndex: 15,
-  },
-  bottomSheet: {
-    maxHeight: '42%',
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    elevation: 12,
-    shadowColor: '#000000',
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: -4 },
-  },
-  sheetHandle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.border,
-    alignSelf: 'center',
-    marginTop: 8,
-    marginBottom: 4,
-  },
+  attribution: { paddingHorizontal: 12, backgroundColor: colors.surfaceAlt },
   sheetContent: {
     gap: 10,
     paddingHorizontal: 12,
@@ -1408,6 +1375,8 @@ const styles = StyleSheet.create({
     minWidth: 120,
   },
   headerActions: {
+    width: '100%',
+    justifyContent: 'space-between',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -1415,15 +1384,16 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   headerAction: {
-    minHeight: 36,
+    flexShrink: 1,
+    minHeight: 44,
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
     borderRadius: 999,
     backgroundColor: colors.canvas,
   },
   headerActionText: {
     color: colors.ink,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
   },
   title: {
@@ -1434,7 +1404,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
   },
   searchPlaceholder: {
     minHeight: 48,
@@ -1465,7 +1435,7 @@ const styles = StyleSheet.create({
     lineHeight: 19,
   },
   retryButton: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
@@ -1513,11 +1483,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '700',
   },
-  placeCardMeta: {
-    color: colors.muted,
-    fontSize: 12,
-    lineHeight: 17,
-  },
+  placeCardMeta: { flexShrink: 1, color: colors.muted, fontSize: 12, lineHeight: 17 },
   outdatedBadge: {
     alignSelf: 'flex-start',
     paddingHorizontal: 10,
@@ -1527,7 +1493,7 @@ const styles = StyleSheet.create({
   },
   outdatedText: {
     color: '#92400E',
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   toolsStack: {
@@ -1536,12 +1502,12 @@ const styles = StyleSheet.create({
   mapActions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
   },
   locationButton: {
-    minHeight: 40,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1568,7 +1534,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   viewToggle: {
-    minHeight: 40,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 16,
@@ -1635,7 +1601,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   locationRetry: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
@@ -1647,7 +1613,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   locationConfirm: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 999,

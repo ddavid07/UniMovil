@@ -127,14 +127,14 @@ export function PlaceResults({
                 testID={`place-result-${place.id}`}
               >
                 <View style={[styles.marker, selected && styles.selectedMarker]}>
-                  <Text style={styles.markerText}>
+                  <Text
+                    style={[styles.markerText, selected && styles.selectedMarkerText]}
+                  >
                     {place.name.charAt(0).toLocaleUpperCase('es')}
                   </Text>
                 </View>
                 <View style={styles.rowCopy}>
-                  <Text numberOfLines={1} style={styles.placeName}>
-                    {place.name}
-                  </Text>
+                  <Text style={styles.placeName}>{place.name}</Text>
                   <Text style={styles.category}>{placeCategoryName(place)}</Text>
                 </View>
                 <Text accessibilityElementsHidden style={styles.arrow}>
@@ -173,8 +173,8 @@ const styles = StyleSheet.create({
   },
   count: {
     minWidth: 34,
-    height: 34,
-    overflow: 'hidden',
+    minHeight: 34,
+    paddingHorizontal: 6,
     borderRadius: 17,
     color: colors.googleBlueDark,
     backgroundColor: colors.googleBlueSoft,
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderWidth: 1,
-    borderColor: colors.hairline,
+    borderColor: colors.controlBorder,
     borderRadius: 16,
     backgroundColor: colors.surface,
   },
@@ -207,8 +207,8 @@ const styles = StyleSheet.create({
     opacity: 0.78,
   },
   marker: {
-    width: 36,
-    height: 36,
+    minWidth: 36,
+    minHeight: 36,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 18,
@@ -217,6 +217,7 @@ const styles = StyleSheet.create({
   selectedMarker: {
     backgroundColor: colors.googleBlue,
   },
+  selectedMarkerText: { color: colors.surface },
   markerText: {
     color: colors.ink,
     fontSize: 14,
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   clearAction: {
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,

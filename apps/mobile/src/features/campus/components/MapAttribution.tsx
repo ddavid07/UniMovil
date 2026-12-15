@@ -42,19 +42,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     columnGap: 8,
   },
-  link: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingRight: 4,
-  },
+  link: { flexShrink: 1, minHeight: 44, justifyContent: 'center', paddingRight: 4 },
   linkText: {
-    color: colors.universityRedDark,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
   detail: {
     color: colors.muted,
-    fontSize: 11,
+    fontSize: 12,
   },
 });

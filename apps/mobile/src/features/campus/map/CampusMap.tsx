@@ -279,7 +279,7 @@ export function CampusMap({
               id="campus-boundary-fill"
               paint={{
                 'fill-color': colors.universityRed,
-                'fill-opacity': 0.1,
+                'fill-opacity': 0.035,
               }}
               type="fill"
             />
@@ -336,11 +336,15 @@ export function CampusMap({
           {routeFeature && (
             <GeoJSONSource data={routeFeature} id="walking-route">
               <Layer
+                id="walking-route-halo"
+                paint={{ 'line-color': colors.surface, 'line-width': 10 }}
+                type="line"
+              />
+              <Layer
                 id="walking-route-line"
                 paint={{
-                  'line-color': colors.universityRed,
-                  'line-width': 5,
-                  'line-opacity': 0.9,
+                  'line-color': colors.primary,
+                  'line-width': 6,
                 }}
                 type="line"
               />
@@ -351,7 +355,7 @@ export function CampusMap({
               <Layer
                 id="walking-route-step-line"
                 paint={{
-                  'line-color': '#173D8F',
+                  'line-color': colors.googleBlueDark,
                   'line-width': 8,
                   'line-opacity': 0.95,
                 }}
@@ -463,7 +467,7 @@ export function CampusMap({
                       isSelected && styles.noticeMarkerSelected,
                     ]}
                   >
-                    <Text style={styles.noticeMarkerText}>!</Text>
+                    <Text style={styles.noticeMarkerText}>i</Text>
                   </View>
                   {isSelected ? (
                     <Text style={styles.noticeMarkerTitle}>{notice.title}</Text>
@@ -694,18 +698,18 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   selectedDot: {
-    width: 17,
-    height: 17,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: colors.surface,
-    borderRadius: 9,
-    backgroundColor: colors.universityRedDark,
+    borderRadius: 14,
+    backgroundColor: colors.brandStrong,
   },
   selectedSymbol: {
     color: colors.surface,
-    fontSize: 8,
+    fontSize: 12,
     fontWeight: '800',
   },
   incidentMarker: {
@@ -715,10 +719,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderRadius: 15,
-    backgroundColor: colors.error,
+    borderRadius: 6,
+    transform: [{ rotate: '45deg' }],
+    backgroundColor: colors.dangerText,
   },
-  incidentMarkerText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  incidentMarkerText: {
+    transform: [{ rotate: '-45deg' }],
+    color: '#FFFFFF',
+    fontSize: 17,
+    fontWeight: '900',
+  },
   noticeMarker: {
     width: 32,
     height: 32,
@@ -727,7 +737,8 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: '#FFFFFF',
     borderRadius: 16,
-    backgroundColor: '#8A4B08',
+    borderBottomLeftRadius: 2,
+    backgroundColor: colors.warningText,
   },
   noticeMarkerSelected: {
     backgroundColor: '#5B3105',
@@ -740,7 +751,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 3,
     borderRadius: 4,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   noticeMarkerContent: {
@@ -754,8 +765,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: '#FFFFFF',
-    borderRadius: 14,
-    backgroundColor: '#1769AA',
+    borderRadius: 6,
+    backgroundColor: colors.primary,
   },
   transitMarkerSelected: {
     backgroundColor: colors.universityRedDark,
@@ -763,18 +774,18 @@ const styles = StyleSheet.create({
   },
   transitMarkerText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
   placeMarker: {
-    width: 20,
-    height: 20,
+    width: 28,
+    height: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: colors.surface,
-    borderRadius: 10,
-    backgroundColor: colors.universityRed,
+    borderRadius: 14,
+    backgroundColor: colors.brand,
   },
   placeMarkerSymbol: {
     color: colors.surface,
-    fontSize: 9,
+    fontSize: 12,
     fontWeight: '800',
   },
   locationAnnotation: {
@@ -804,7 +815,7 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     color: colors.ink,
     backgroundColor: colors.surface,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
   emptyPlaces: {
