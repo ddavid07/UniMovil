@@ -1,3 +1,4 @@
+import { SurfaceCard } from '../../shared/ui';
 import { useState } from 'react';
 import { StateBanner, classifyFailure, type Failure } from '../../shared/errors';
 import { router, type Href } from 'expo-router';
@@ -65,7 +66,7 @@ export function NotificationInboxPanel({ onNotice }: NotificationInboxPanelProps
   }
 
   return (
-    <View style={styles.card}>
+    <SurfaceCard style={styles.card}>
       {failure ? <StateBanner state={failure} /> : null}
       <View style={styles.header}>
         <Text accessibilityRole="header" style={styles.title}>
@@ -94,11 +95,14 @@ export function NotificationInboxPanel({ onNotice }: NotificationInboxPanelProps
           return (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${getTitle(notification)}. ${getText(notification)} ${date}`}
+              accessibilityLabel={`${notification.readAt ? '' : t('notificationUnread') + '. '}${getTitle(notification)}. ${getText(notification)} ${date}`}
               key={notification.id}
               onPress={() => void openNotification(notification)}
               style={[styles.item, !notification.readAt && styles.unreadItem]}
             >
+              {!notification.readAt && (
+                <Text style={styles.unreadLabel}>{t('notificationUnread')}</Text>
+              )}
               <Text style={styles.itemTitle}>{getTitle(notification)}</Text>
               <Text style={styles.copy}>{getText(notification)}</Text>
               <Text style={styles.date}>{date}</Text>
@@ -106,18 +110,15 @@ export function NotificationInboxPanel({ onNotice }: NotificationInboxPanelProps
           );
         })
       )}
-    </View>
+    </SurfaceCard>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderRadius: 16,
+    borderColor: colors.divider,
     borderWidth: 1,
     gap: 12,
-    padding: 18,
   },
   header: {
     alignItems: 'center',
@@ -128,17 +129,20 @@ const styles = StyleSheet.create({
   },
   title: { color: colors.ink, fontSize: 17, fontWeight: '700' },
   clearButton: {
-    borderColor: colors.border,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderColor: colors.controlBorder,
     borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 7,
   },
-  clearButtonText: { color: colors.universityRed, fontSize: 13, fontWeight: '700' },
+  clearButtonText: { color: colors.dangerText, fontSize: 13, fontWeight: '700' },
   item: { borderRadius: 10, gap: 5, padding: 11 },
+  unreadLabel: { color: colors.primary, fontSize: 12, fontWeight: '700' },
   unreadItem: {
-    backgroundColor: colors.canvas,
-    borderLeftColor: colors.universityRed,
+    backgroundColor: colors.primarySoft,
+    borderLeftColor: colors.primary,
     borderLeftWidth: 3,
   },
   itemTitle: { color: colors.ink, fontSize: 15, fontWeight: '700' },

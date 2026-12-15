@@ -1,3 +1,4 @@
+import { CollapsibleSection, SurfaceCard } from '../../../shared/ui';
 import {
   StateBanner,
   classifyFailure,
@@ -194,8 +195,9 @@ export function RoutePlanner({
   }, [origin?.name, originUsesCurrentLocation, sharedOriginEndpoint?.label]);
 
   useEffect(() => {
+    if (activeEndpoint === 'destination' && !destination) return;
     setDestinationQuery(destination?.name ?? sharedDestinationEndpoint?.label ?? '');
-  }, [destination?.name, sharedDestinationEndpoint?.label]);
+  }, [activeEndpoint, destination, sharedDestinationEndpoint?.label]);
 
   useEffect(() => {
     setPreference(
@@ -412,22 +414,13 @@ export function RoutePlanner({
   }
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
+    <SurfaceCard style={styles.container} level="raised">
+      <CollapsibleSection
+        title={t('planRouteHeading')}
+        subtitle={t('planRouteSubtitle')}
+        expanded={expanded}
         onPress={() => setExpanded((value) => !value)}
-        style={styles.heading}
       >
-        <View style={styles.headingCopy}>
-          <Text style={styles.title}>{t('planRouteHeading')}</Text>
-          <Text style={styles.subtitle}>{t('planRouteSubtitle')}</Text>
-        </View>
-        <Text accessibilityElementsHidden style={styles.expandIcon}>
-          {expanded ? '−' : '+'}
-        </Text>
-      </Pressable>
-      {expanded && (
         <View style={styles.content}>
           {renderEndpoint('origin')}
           {renderEndpoint('destination')}
@@ -738,8 +731,8 @@ export function RoutePlanner({
             </Text>
           )}
         </View>
-      )}
-    </View>
+      </CollapsibleSection>
+    </SurfaceCard>
   );
 }
 
@@ -836,35 +829,14 @@ function PreferenceButton({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    elevation: 1,
-    shadowColor: '#000000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  heading: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    gap: 8,
-  },
-  headingCopy: { flex: 1, gap: 2 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  subtitle: { color: colors.muted, fontSize: 11 },
-  expandIcon: { color: colors.googleBlue, fontSize: 22, fontWeight: '600' },
-  content: { gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
+  container: { paddingVertical: 4, borderWidth: 1, borderColor: colors.divider },
+  content: { gap: 12, paddingBottom: 12 },
   endpoint: { gap: 4 },
   endpointLabel: { color: colors.ink, fontSize: 12, fontWeight: '600' },
   input: {
-    minHeight: 40,
+    minHeight: 44,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     color: colors.ink,
@@ -872,12 +844,12 @@ const styles = StyleSheet.create({
   },
   suggestions: {
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     overflow: 'hidden',
   },
   suggestion: {
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     backgroundColor: colors.surface,
@@ -885,13 +857,13 @@ const styles = StyleSheet.create({
   suggestionText: { color: colors.ink, fontSize: 13 },
   endpointActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   smallAction: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: colors.googleBlueSoft,
   },
-  actionText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
+  actionText: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
   mapHint: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
   modeHeading: { marginTop: 2, color: colors.ink, fontSize: 12, fontWeight: '700' },
   modeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -901,7 +873,7 @@ const styles = StyleSheet.create({
     gap: 4,
     padding: 8,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     backgroundColor: colors.surfaceAlt,
   },
@@ -909,11 +881,11 @@ const styles = StyleSheet.create({
     borderColor: colors.googleBlue,
     backgroundColor: colors.googleBlueSoft,
   },
-  modeTitle: { color: colors.ink, fontSize: 11, fontWeight: '700' },
-  modeDetail: { color: colors.muted, fontSize: 10, lineHeight: 14 },
+  modeTitle: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  modeDetail: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   preferenceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   accessibilityPreference: {
-    minHeight: 40,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -927,20 +899,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   preference: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 999,
   },
   preferenceSelected: {
     borderColor: colors.googleBlue,
     backgroundColor: colors.googleBlueSoft,
   },
-  preferenceText: { color: colors.muted, fontSize: 11 },
+  preferenceText: { color: colors.muted, fontSize: 12 },
   preferenceTextSelected: { color: colors.googleBlueDark, fontWeight: '700' },
-  explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  explanation: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   resultCard: {
     gap: 7,
     padding: 12,
@@ -960,8 +932,8 @@ const styles = StyleSheet.create({
   },
   selectedStep: { backgroundColor: colors.googleBlueSoft },
   stepNumber: {
-    width: 24,
-    height: 24,
+    minWidth: 24,
+    minHeight: 24,
     textAlign: 'center',
     textAlignVertical: 'center',
     borderRadius: 12,
@@ -973,11 +945,11 @@ const styles = StyleSheet.create({
   },
   stepCopy: { flex: 1, gap: 2 },
   stepText: { color: colors.ink, fontSize: 12 },
-  stepDistance: { color: colors.muted, fontSize: 10 },
-  resultMessage: { color: colors.error, fontSize: 12, lineHeight: 17 },
+  stepDistance: { color: colors.muted, fontSize: 12 },
+  resultMessage: { color: colors.error, fontSize: 12, lineHeight: 18 },
   pressed: { opacity: 0.72 },
   noticeAlertCard: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.warningSoft,
     borderWidth: 1,
     borderColor: '#F59E0B',
     borderRadius: 8,
@@ -987,7 +959,7 @@ const styles = StyleSheet.create({
   noticeAlertTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#92400E',
+    color: colors.warningText,
   },
   noticeItem: {
     gap: 2,
@@ -999,12 +971,12 @@ const styles = StyleSheet.create({
     color: '#78350F',
   },
   noticeImpactNote: {
-    fontSize: 11,
-    color: '#92400E',
+    fontSize: 12,
+    color: colors.warningText,
   },
   noticeSource: {
-    fontSize: 10,
-    color: '#92400E',
+    fontSize: 12,
+    color: colors.warningText,
   },
   routeShareActions: {
     flexDirection: 'row',

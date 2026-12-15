@@ -51,9 +51,11 @@ describe('NotificationInboxPanel (HU-064)', () => {
   beforeEach(() => mockPush.mockClear());
 
   it('marks an unread notification as read and opens only its public target', async () => {
-    const { getByRole, markNotificationRead } = await renderInbox();
+    const { getByRole, getByText, markNotificationRead } = await renderInbox();
 
     const item = getByRole('button', { name: /Nuevo aviso del campus/ });
+    expect(getByText('Sin leer')).toBeTruthy();
+    expect(item.props.accessibilityLabel).toContain('Sin leer');
     expect(item.props.accessibilityLabel).toContain(
       new Date(notification.createdAt).toLocaleString('es-ES'),
     );
@@ -65,6 +67,16 @@ describe('NotificationInboxPanel (HU-064)', () => {
     expect(mockPush).toHaveBeenCalledWith('/notices?noticeId=notice-campus-1');
   });
 
+  it('does not announce an already read item as unread', async () => {
+    const view = await renderInbox({
+      notifications: [{ ...notification, readAt: notification.createdAt }],
+    });
+    expect(view.queryByText('Sin leer')).toBeNull();
+    expect(
+      view.getByRole('button', { name: /Nuevo aviso del campus/ }).props
+        .accessibilityLabel,
+    ).not.toContain('Sin leer');
+  });
   it('clears only through the explicit inbox action and reports the result', async () => {
     const { clearNotifications, getByRole, onNotice } = await renderInbox();
 

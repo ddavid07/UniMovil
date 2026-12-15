@@ -1,3 +1,4 @@
+import { CollapsibleSection, SurfaceCard } from '../../../shared/ui';
 import { StateBanner } from '../../../shared/errors';
 import { useEffect, useMemo, useState } from 'react';
 import {
@@ -101,24 +102,13 @@ export function TransitPanel({
   }
 
   return (
-    <View style={styles.container}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
+    <SurfaceCard style={styles.container} level="raised">
+      <CollapsibleSection
+        title="Autobuses y paradas"
+        subtitle="Horarios programados y recorridos del campus"
+        expanded={expanded}
         onPress={() => setExpanded((value) => !value)}
-        style={styles.heading}
       >
-        <View style={styles.headingCopy}>
-          <Text style={styles.title}>Autobuses y paradas</Text>
-          <Text style={styles.subtitle}>
-            Horarios programados y recorridos del campus
-          </Text>
-        </View>
-        <Text accessibilityElementsHidden style={styles.expandIcon}>
-          {expanded ? '−' : '+'}
-        </Text>
-      </Pressable>
-      {expanded && (
         <View style={styles.content}>
           {validityState !== 'valid' ? (
             <StateBanner
@@ -175,9 +165,7 @@ export function TransitPanel({
                     >
                       {line.reference}
                     </Text>
-                    <Text numberOfLines={2} style={styles.lineDirection}>
-                      {direction}
-                    </Text>
+                    <Text style={styles.lineDirection}>{direction}</Text>
                   </Pressable>
                 );
               })}
@@ -347,39 +335,18 @@ export function TransitPanel({
               : '.'}
           </Text>
         </View>
-      )}
-    </View>
+      </CollapsibleSection>
+    </SurfaceCard>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    elevation: 1,
-    shadowColor: '#000000',
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-  },
-  heading: {
-    minHeight: 52,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    gap: 8,
-  },
-  headingCopy: { flex: 1, gap: 2 },
-  title: { color: colors.ink, fontSize: 14, fontWeight: '700' },
-  subtitle: { color: colors.muted, fontSize: 11 },
-  expandIcon: { color: colors.googleBlue, fontSize: 22, fontWeight: '600' },
-  content: { gap: 9, paddingHorizontal: 14, paddingBottom: 14 },
+  container: { paddingVertical: 4, borderWidth: 1, borderColor: colors.divider },
+  content: { gap: 12, paddingBottom: 12 },
   input: {
-    minHeight: 40,
+    minHeight: 44,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     paddingHorizontal: 12,
     color: colors.ink,
@@ -393,7 +360,7 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 12,
     backgroundColor: colors.surfaceAlt,
   },
@@ -403,55 +370,55 @@ const styles = StyleSheet.create({
   },
   lineRef: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   lineRefSelected: { color: colors.googleBlueDark },
-  lineDirection: { color: colors.muted, fontSize: 10 },
+  lineDirection: { color: colors.muted, fontSize: 12 },
   detail: { gap: 6 },
   detailTitle: { color: colors.ink, fontSize: 13, fontWeight: '700' },
-  provenanceCopy: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '600' },
-  detailCopy: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  provenanceCopy: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '600' },
+  detailCopy: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   validityAlert: {
     gap: 3,
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: '#F59E0B',
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.warningSoft,
   },
-  validityAlertTitle: { color: '#92400E', fontSize: 11, fontWeight: '700' },
-  validityAlertBody: { color: '#92400E', fontSize: 10, lineHeight: 14 },
+  validityAlertTitle: { color: colors.warningText, fontSize: 12, fontWeight: '700' },
+  validityAlertBody: { color: colors.warningText, fontSize: 12, lineHeight: 18 },
   validityNotice: {
     gap: 3,
     padding: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     backgroundColor: colors.surfaceAlt,
   },
-  validityNoticeTitle: { color: colors.ink, fontSize: 11, fontWeight: '700' },
-  validityNoticeBody: { color: colors.muted, fontSize: 10, lineHeight: 14 },
+  validityNoticeTitle: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  validityNoticeBody: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   sourceMetadataBox: {
     gap: 3,
     padding: 8,
     borderRadius: 10,
     backgroundColor: colors.surfaceAlt,
   },
-  sourceMetadataLine: { color: colors.muted, fontSize: 10, lineHeight: 14 },
+  sourceMetadataLine: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   directions: { gap: 6 },
   directionButton: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
   },
   directionButtonSelected: {
     borderColor: colors.googleBlue,
     backgroundColor: colors.googleBlueSoft,
   },
-  directionText: { color: colors.ink, fontSize: 11 },
+  directionText: { color: colors.ink, fontSize: 12 },
   stops: { maxHeight: 170, borderRadius: 12, backgroundColor: colors.surfaceAlt },
   stop: {
-    minHeight: 36,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
@@ -461,12 +428,12 @@ const styles = StyleSheet.create({
   },
   stopSelected: { backgroundColor: colors.googleBlueSoft },
   stopNumber: {
-    width: 20,
+    minWidth: 20,
     color: colors.googleBlueDark,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '700',
   },
-  stopName: { flex: 1, color: colors.ink, fontSize: 11 },
+  stopName: { flex: 1, color: colors.ink, fontSize: 12 },
   stopDetail: {
     gap: 6,
     padding: 10,
@@ -474,23 +441,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
   },
   departures: { gap: 4, paddingVertical: 4 },
-  departureHeading: { color: colors.ink, fontSize: 11, fontWeight: '700' },
-  departure: { color: colors.ink, fontSize: 11, lineHeight: 16 },
+  departureHeading: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  departure: { color: colors.ink, fontSize: 12, lineHeight: 18 },
   routeButton: {
-    minHeight: 36,
+    minHeight: 44,
     justifyContent: 'center',
     alignSelf: 'flex-start',
     paddingHorizontal: 12,
     borderRadius: 999,
     backgroundColor: colors.googleBlueSoft,
   },
-  routeButtonText: { color: colors.googleBlueDark, fontSize: 11, fontWeight: '700' },
-  notice: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  routeButtonText: { color: colors.googleBlueDark, fontSize: 12, fontWeight: '700' },
+  notice: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   link: {
     color: colors.googleBlueDark,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
-  attribution: { color: colors.muted, fontSize: 9, lineHeight: 13 },
+  attribution: { color: colors.muted, fontSize: 12, lineHeight: 18 },
 });

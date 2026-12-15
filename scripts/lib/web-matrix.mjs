@@ -72,7 +72,7 @@ export function buildWebMatrixReport({ appVersion, results }) {
   const report = {
     schemaVersion: 1,
     appVersion,
-    routesUnderTest: ['/', '/incidents', '/notices', '/account'],
+    routesUnderTest: ['/', '/incidents', '/notices', '/account', '/help'],
     viewports: DEFAULT_WEB_VIEWPORTS.map((vp) => `${vp.width}x${vp.height}`),
     browsers: results.map((entry) => ({
       name: entry.browser,

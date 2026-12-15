@@ -1,3 +1,4 @@
+import { SurfaceCard } from '../../shared/ui';
 import {
   StateBanner,
   classifyFailure,
@@ -90,7 +91,7 @@ export function SavedRoutesHistoryPanel({
 
   return (
     <>
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         {failure ? <StateBanner state={failure} /> : null}
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('savedRoutesTitle')}
@@ -206,9 +207,9 @@ export function SavedRoutesHistoryPanel({
             ))}
           </View>
         )}
-      </View>
+      </SurfaceCard>
 
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <View style={styles.sectionHeader}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {t('recentHistoryTitle')}
@@ -278,7 +279,7 @@ export function SavedRoutesHistoryPanel({
             })}
           </View>
         )}
-      </View>
+      </SurfaceCard>
     </>
   );
 }
@@ -286,11 +287,8 @@ export function SavedRoutesHistoryPanel({
 const styles = StyleSheet.create({
   card: {
     gap: 10,
-    padding: 16,
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.divider,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -298,9 +296,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800', flex: 1 },
+  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '700', flex: 1 },
   copy: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
+  explanation: { color: colors.muted, fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   itemRow: {
     gap: 6,
@@ -312,41 +310,41 @@ const styles = StyleSheet.create({
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   editBox: { gap: 8 },
   input: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 10,
     backgroundColor: colors.canvas,
     color: colors.ink,
   },
   secondaryButton: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: '#F2E3E7',
+    backgroundColor: colors.primarySoft,
   },
   secondaryButtonText: {
-    color: colors.universityRedDark,
-    fontSize: 11,
+    color: colors.primary,
+    fontSize: 12,
     fontWeight: '700',
   },
   neutralButton: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
   },
-  neutralButtonText: { color: colors.ink, fontSize: 11, fontWeight: '700' },
+  neutralButtonText: { color: colors.ink, fontSize: 12, fontWeight: '700' },
   dangerButton: {
-    minHeight: 34,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 8,
-    backgroundColor: '#FCE8EC',
+    backgroundColor: colors.dangerSoft,
   },
-  dangerButtonText: { color: colors.error, fontSize: 11, fontWeight: '800' },
+  dangerButtonText: { color: colors.dangerText, fontSize: 12, fontWeight: '700' },
 });

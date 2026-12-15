@@ -1,3 +1,4 @@
+import { FilterChip, SurfaceCard } from '../../shared/ui';
 import {
   StateBanner,
   confirmDiscard,
@@ -51,19 +52,13 @@ function ChoiceChip({
   testID?: string;
 }) {
   return (
-    <Pressable
-      accessibilityLabel={label}
+    <FilterChip
+      label={label}
+      selected={selected}
       accessibilityRole={multiple ? 'checkbox' : 'radio'}
-      accessibilityState={{ checked: selected }}
-      aria-checked={selected}
       onPress={onPress}
-      style={[styles.chip, selected && styles.chipSelected]}
       testID={testID}
-    >
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>
-        {label}
-      </Text>
-    </Pressable>
+    />
   );
 }
 
@@ -220,7 +215,7 @@ export function PreferencesPanel({
 
   return (
     <>
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <View style={styles.sectionHeader}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {t('presentationTitle')}
@@ -289,9 +284,9 @@ export function PreferencesPanel({
             />
           ))}
         </View>
-      </View>
+      </SurfaceCard>
 
-      <View style={styles.card}>
+      <SurfaceCard style={styles.card}>
         <View style={styles.sectionHeader}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {t('permissionsTitle')}
@@ -370,11 +365,11 @@ export function PreferencesPanel({
             </Pressable>
           ) : null}
         </View>
-      </View>
+      </SurfaceCard>
 
       {signedIn ? (
         <>
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <View style={styles.sectionHeader}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>
                 {t('mobilityPrefsTitle')}
@@ -417,9 +412,9 @@ export function PreferencesPanel({
                 />
               ))}
             </View>
-          </View>
+          </SurfaceCard>
 
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <View style={styles.sectionHeader}>
               <Text accessibilityRole="header" style={styles.sectionTitle}>
                 {t('notificationPrefsTitle')}
@@ -516,9 +511,9 @@ export function PreferencesPanel({
             >
               <Text style={styles.secondaryButtonText}>{t('saveQuietHours')}</Text>
             </Pressable>
-          </View>
+          </SurfaceCard>
 
-          <View style={styles.card}>
+          <SurfaceCard style={styles.card}>
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t('personalDataTitle')}
             </Text>
@@ -544,7 +539,7 @@ export function PreferencesPanel({
                 ))}
               </View>
             ) : null}
-          </View>
+          </SurfaceCard>
         </>
       ) : null}
 
@@ -561,34 +556,27 @@ export function PreferencesPanel({
 const styles = StyleSheet.create({
   card: {
     gap: 10,
-    padding: 16,
-    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.divider,
   },
   sectionHeader: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
   },
-  sectionTitle: { color: colors.ink, fontSize: 17, fontWeight: '800', flex: 1 },
-  copy: { color: colors.muted, fontSize: 13, lineHeight: 19 },
-  label: { color: colors.ink, fontSize: 12, fontWeight: '800' },
-  explanation: { color: colors.muted, fontSize: 11, lineHeight: 16 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
-  chip: {
-    minHeight: 36,
-    justifyContent: 'center',
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 18,
+  sectionTitle: {
+    minWidth: 140,
+    color: colors.ink,
+    fontSize: 17,
+    fontWeight: '700',
+    flex: 1,
   },
-  chipSelected: { borderColor: colors.universityRed, backgroundColor: '#F2E3E7' },
-  chipText: { color: colors.muted, fontSize: 12 },
-  chipTextSelected: { color: colors.universityRedDark, fontWeight: '700' },
+  copy: { color: colors.muted, fontSize: 13, lineHeight: 19 },
+  label: { color: colors.ink, fontSize: 12, fontWeight: '700' },
+  explanation: { color: colors.muted, fontSize: 12, lineHeight: 18 },
+  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   permissionBox: {
     gap: 6,
     padding: 12,
@@ -600,29 +588,29 @@ const styles = StyleSheet.create({
   statusText: { color: colors.ink, fontSize: 13, fontWeight: '700' },
   actionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 2 },
   secondaryButton: {
-    minHeight: 36,
+    minHeight: 44,
     alignSelf: 'flex-start',
     justifyContent: 'center',
     paddingHorizontal: 12,
     borderRadius: 10,
-    backgroundColor: '#F2E3E7',
+    backgroundColor: colors.primarySoft,
   },
   secondaryButtonText: {
-    color: colors.universityRedDark,
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
   },
   resetButton: {
-    minHeight: 32,
+    minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: 10,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
   },
-  resetButtonText: { color: colors.ink, fontSize: 11, fontWeight: '700' },
+  resetButtonText: { color: colors.ink, fontSize: 12, fontWeight: '700' },
   toggleRow: {
-    minHeight: 40,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -633,27 +621,27 @@ const styles = StyleSheet.create({
   },
   toggleLabel: { flex: 1, color: colors.ink, fontSize: 13 },
   badge: {
-    width: 28,
-    height: 28,
+    minWidth: 28,
+    minHeight: 28,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
   },
   badgeActive: {
-    borderColor: colors.universityRed,
-    backgroundColor: '#F2E3E7',
+    borderColor: colors.primary,
+    backgroundColor: colors.primarySoft,
   },
-  badgeText: { color: colors.muted, fontWeight: '800' },
-  badgeTextActive: { color: colors.universityRedDark },
+  badgeText: { color: colors.muted, fontWeight: '700' },
+  badgeTextActive: { color: colors.primary },
   quietRow: { flexDirection: 'row', gap: 10 },
   quietField: { flex: 1, gap: 4 },
   input: {
-    minHeight: 40,
+    minHeight: 44,
     paddingHorizontal: 10,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.controlBorder,
     borderRadius: 10,
     backgroundColor: colors.canvas,
     color: colors.ink,
@@ -662,8 +650,8 @@ const styles = StyleSheet.create({
   syncError: {
     padding: 10,
     borderRadius: 10,
-    color: colors.error,
-    backgroundColor: '#FCE8EC',
+    color: colors.dangerText,
+    backgroundColor: colors.dangerSoft,
     fontSize: 12,
   },
 });
