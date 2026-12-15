@@ -352,7 +352,19 @@ async function verifyNotices(page) {
   await page.waitForURL((url) => url.pathname === '/');
   const noticeMarkerTitle = `Aviso: ${publicNotice.title}, zona ${publicNotice.affectedZone}`;
   const noticeMarker = page.getByTitle(noticeMarkerTitle).filter({ visible: true });
-  await noticeMarker.waitFor();
+  // Wait for Leaflet to finish centering the selected notice before clicking it.
+  await page.waitForFunction(() => {
+    const marker = globalThis.document
+      .querySelector('.notice-marker-selected')
+      ?.closest('.leaflet-marker-icon');
+    const map = marker?.closest('.leaflet-container')?.getBoundingClientRect();
+    if (!map) return false;
+    const rect = marker.getBoundingClientRect();
+    return (
+      Math.abs(rect.left + rect.width / 2 - map.left - map.width / 2) < 2 &&
+      Math.abs(rect.top + rect.height / 2 - map.top - map.height / 2) < 2
+    );
+  });
   await noticeMarker.click();
   await page.waitForURL((url) => url.pathname === '/notices');
   await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
