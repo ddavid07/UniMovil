@@ -101,6 +101,26 @@ function MapReady({ onReady }: { onReady: () => void }) {
     map.invalidateSize();
     map.fitBounds(CAMPUS_BOUNDS, { padding: [24, 24] });
     onReady();
+    const container = map.getContainer();
+    // Leaflet focuses the map on mousedown. Keep nested scroll views still until click.
+    const focusMap = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.leaflet-marker-icon')
+      ) {
+        container.focus({ preventScroll: true });
+      }
+    };
+    container.addEventListener('mousedown', focusMap, true);
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => map.invalidateSize());
+    observer?.observe(container);
+    return () => {
+      container.removeEventListener('mousedown', focusMap, true);
+      observer?.disconnect();
+    };
   }, [map, onReady]);
   return null;
 }
@@ -196,6 +216,21 @@ export function LeafletCampusMap({
 
   return (
     <View style={styles.container}>
+      {mapState === 'error' && (
+        <View style={styles.errorPanel}>
+          <Text accessibilityRole="alert" style={styles.errorTitle}>
+            No se pudo cargar el mapa base.
+          </Text>
+          <Text style={styles.errorText}>{t('localMode')}</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={retryMap}
+            style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+          >
+            <Text style={styles.retryText}>Reintentar mapa</Text>
+          </Pressable>
+        </View>
+      )}
       <MapContainer
         aria-label="Mapa interactivo del Campus de Moncloa. La lista de lugares ofrece una alternativa textual."
         bounds={CAMPUS_BOUNDS}
@@ -425,21 +460,6 @@ export function LeafletCampusMap({
           <Text style={styles.loadingText}>Cargando el mapa…</Text>
         </View>
       )}
-      {mapState === 'error' && (
-        <View style={styles.errorOverlay}>
-          <Text accessibilityRole="alert" style={styles.errorTitle}>
-            No se pudo cargar el mapa base.
-          </Text>
-          <Text style={styles.errorText}>{t('localMode')}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={retryMap}
-            style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
-          >
-            <Text style={styles.retryText}>Reintentar mapa</Text>
-          </Pressable>
-        </View>
-      )}
       {showEmptyState && mapState !== 'error' && (
         <View style={styles.emptyPlaces}>
           <Text style={styles.emptyPlacesText}>
@@ -459,7 +479,7 @@ export function LeafletCampusMap({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, minHeight: 260, overflow: 'hidden' },
+  container: { flexGrow: 1, flexShrink: 1, minHeight: 260, overflow: 'hidden' },
   loadingOverlay: {
     position: 'absolute',
     top: 12,
@@ -473,15 +493,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   loadingText: { color: colors.muted, fontSize: 13 },
-  errorOverlay: {
-    position: 'absolute',
-    top: 12,
-    left: 12,
-    right: 12,
-    maxWidth: 288,
-    gap: 8,
-    padding: 14,
-    borderRadius: 14,
+  errorPanel: {
+    gap: 4,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
     backgroundColor: colors.surface,
   },
   errorTitle: { color: colors.error, fontWeight: '700' },
