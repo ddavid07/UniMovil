@@ -187,12 +187,13 @@ export function RoutePlanner({
   }, [expandRequest]);
 
   useEffect(() => {
+    if (activeEndpoint === 'origin' && !origin && !originUsesCurrentLocation) return;
     setOriginQuery(
       originUsesCurrentLocation
         ? 'Mi ubicación actual'
         : (origin?.name ?? sharedOriginEndpoint?.label ?? ''),
     );
-  }, [origin?.name, originUsesCurrentLocation, sharedOriginEndpoint?.label]);
+  }, [activeEndpoint, origin, originUsesCurrentLocation, sharedOriginEndpoint?.label]);
 
   useEffect(() => {
     if (activeEndpoint === 'destination' && !destination) return;

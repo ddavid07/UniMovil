@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { fireEvent, render } from '@testing-library/react-native';
 import type { PublicNotice } from '@unimovil/contracts';
 import {
@@ -408,5 +409,65 @@ describe('RoutePlanner', () => {
     );
 
     expect(view.getByText('Sin combinación verificada en el horario')).toBeTruthy();
+  });
+
+  it('preserves typed origin text when editing after an origin was already selected', async () => {
+    const farmacia = {
+      id: 'place-farmacia',
+      name: 'Facultad de Farmacia',
+      category: 'building' as const,
+      coordinates: { latitude: 40.445, longitude: -3.726 },
+      aliases: [],
+      source: {
+        url: 'https://www.openstreetmap.org/',
+        license: 'ODbL 1.0',
+        checkedAt: '2026-11-23',
+      },
+    };
+    const medicina = {
+      id: 'place-medicina',
+      name: 'Facultad de Medicina',
+      category: 'building' as const,
+      coordinates: { latitude: 40.444, longitude: -3.725 },
+      aliases: [],
+      source: {
+        url: 'https://www.openstreetmap.org/',
+        license: 'ODbL 1.0',
+        checkedAt: '2026-11-23',
+      },
+    };
+
+    function StatefulRoutePlanner() {
+      const [originId, setOriginId] = useState<string | null>(farmacia.id);
+      const [destinationId, setDestinationId] = useState<string | null>(null);
+      return (
+        <RoutePlanner
+          currentLocation={null}
+          destinationId={destinationId}
+          expandRequest={1}
+          mapSelectionTarget={null}
+          onDestinationChange={setDestinationId}
+          onOriginChange={setOriginId}
+          onPickOnMap={jest.fn()}
+          onRouteChange={jest.fn()}
+          onSelectStep={jest.fn()}
+          onSelectTransitLine={jest.fn()}
+          onUseCurrentLocation={jest.fn()}
+          originId={originId}
+          originUsesCurrentLocation={false}
+          places={[farmacia, medicina]}
+          selectedStepIndex={null}
+        />
+      );
+    }
+
+    const view = await render(<StatefulRoutePlanner />);
+    const originInput = view.getByLabelText('Origen de la ruta');
+    expect(originInput.props.value).toBe('Facultad de Farmacia');
+
+    await fireEvent.changeText(originInput, 'Med');
+
+    expect(view.getByLabelText('Origen de la ruta').props.value).toBe('Med');
+    expect(view.getByRole('button', { name: 'Facultad de Medicina' })).toBeTruthy();
   });
 });
