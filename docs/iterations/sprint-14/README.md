@@ -1,6 +1,6 @@
 # Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA
 
-- **Estado:** La base visual 14.1 se integró mediante las PR #126 y #127. El mapa y el buscador (14.2) se integraron en [#129](https://github.com/ddavid07/UniMovil/pull/129) y las pantallas secundarias (14.3) en [#130](https://github.com/ddavid07/UniMovil/pull/130). La administración y las pruebas de 14.4 se integraron en [#131](https://github.com/ddavid07/UniMovil/pull/131) (`04b1954`). Quedan pendientes la revisión de accesibilidad en dispositivos y la validación del Product Owner. HU-100 conserva el estado de propuesta. Consulta las [pruebas y límites de la validación](verification.md).
+- **Estado:** Los cortes 14.1–14.4 están integrados mediante las PR #126, #127 y #129–#131; la corrección de teclado y la evidencia web adicional están en [#133](https://github.com/ddavid07/UniMovil/pull/133). El Product Owner aprobó y refinó HU-100 para este Sprint el 16/12/2026. T8 sigue parcial: faltan los recorridos manuales con TalkBack y VoiceOver en dispositivos. La aceptación final del incremento y el Sprint Review siguen pendientes. Consulta las [pruebas y límites de la validación](verification.md).
 
 ## Sprint Goal y valor
 
@@ -10,21 +10,32 @@ Unificar el sistema visual de UniMovil hacia una interfaz cartográfica más lim
 
 ## Sprint Backlog
 
-### Historias candidatas
+### Historias del Sprint Backlog
 
-| ID     | Historia                                                                                                               | Resultado esperado                                                                                                                                                                                                                    |
-| ------ | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HU-095 | [Utilizar una interfaz accesible](../../requirements/user-stories/08-security-privacy-and-quality.md)                  | Corregir contrastes pendientes (marcadores web, inicial seleccionada en resultados, bordes de control `>= 3:1`), diferenciación no cromática, suelo `>= 12 px`, reflow a `320 px` y ampliación al `200 %`.                            |
-| HU-010 | [Consultar el mapa del campus](../../requirements/user-stories/02-campus-map-search-and-places.md)                     | Refinamiento visual: perímetro del campus más ligero (`fillOpacity` `0,03–0,04`), paridad visual de rutas y marcadores Web/Nativo, ficha de lugar seleccionada con acceso rápido «Cómo llegar» y atribución OSM visible (`ADR-0007`). |
-| HU-099 | [Consultar UniMovil desde un navegador web](../../requirements/user-stories/09-public-web-client.md)                   | Refinamiento visual: cabecera adaptable a `320 px`, buscador y chips limpios, lista de resultados sin truncado agresivo y coherencia móvil-escritorio.                                                                                |
-| HU-100 | [Utilizar una interfaz visualmente coherente y clara](../../requirements/user-stories/10-visual-consistency-and-ux.md) | Propuesta pendiente de validación del PO: adopción de tokens, primitivos base ligeros, unificación de pantallas secundarias (`NoticesScreen`, `AccountScreen`, `IncidentsScreen`) y pulido de `apps/admin`.                           |
+| ID     | Historia                                                                                                               | Resultado esperado                                                                                                                                                                                                                                               |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HU-095 | [Utilizar una interfaz accesible](../../requirements/user-stories/08-security-privacy-and-quality.md)                  | Corregir contrastes pendientes (marcadores web, inicial seleccionada en resultados, bordes de control `>= 3:1`), diferenciación no cromática, suelo `>= 12 px`, reflow a `320 px` y ampliación al `200 %`.                                                       |
+| HU-010 | [Consultar el mapa del campus](../../requirements/user-stories/02-campus-map-search-and-places.md)                     | Refinamiento visual: perímetro del campus más ligero (`fillOpacity` `0,03–0,04`), paridad visual de rutas y marcadores Web/Nativo, ficha de lugar seleccionada con acceso rápido «Cómo llegar» y atribución OSM visible (`ADR-0007`).                            |
+| HU-099 | [Consultar UniMovil desde un navegador web](../../requirements/user-stories/09-public-web-client.md)                   | Refinamiento visual: cabecera adaptable a `320 px`, buscador y chips limpios, lista de resultados sin truncado agresivo y coherencia móvil-escritorio.                                                                                                           |
+| HU-100 | [Utilizar una interfaz visualmente coherente y clara](../../requirements/user-stories/10-visual-consistency-and-ux.md) | Historia aprobada y refinada por el PO (prioridad media, orden 54 del backlog); los cinco criterios abarcan tokens, mapa, estados, pantallas secundarias y administración. La implementación está integrada; su aceptación se registra al revisar el incremento. |
+
+## Refinamiento y decisión del Product Owner — 16/12/2026
+
+El Product Owner aprueba HU-100 para el Sprint 14, le asigna prioridad media y la sitúa en el orden 54 del Product Backlog, inmediatamente después de las historias de prioridad alta. El refinamiento conserva los cinco criterios de aceptación y confirma estos límites:
+
+- Los tokens y primitivos cubren el cliente móvil, el web público y la administración; los criterios de accesibilidad de HU-095 siguen siendo independientes.
+- El mapa mantiene el relleno del campus entre `0,03–0,04`, el contorno granate perceptible, símbolos diferenciables, la acción «Cómo llegar» y la atribución OSM; no cambia el proveedor ni habilita teselas offline.
+- Los estados visuales distinguen carga, error, vacío, caducidad y desconexión, con reintento solo cuando sea seguro.
+- Las pantallas secundarias se adaptan hasta `320 px` y `200 %` sin perder texto ni acciones; administración conserva controles de rol y navegación por teclado.
+
+Los cortes 14.1–14.4 ya se encuentran integrados en `main`. Esta decisión completa T1 como clarificación y orden del backlog; no es una Sprint Review ni acepta criterios para los que aún falte evidencia. El equipo de desarrollo conserva la decisión sobre capacidad y descomposición técnica del Sprint Backlog.
 
 ## Alcance, decisiones y dependencias
 
-### Condiciones de entrada
+### Base y alcance aprobados
 
-- Cierre del Sprint 13 o corte base estable integrado en `main`.
-- Decisión del Product Owner sobre la incorporación de `HU-100` y los refinamientos visuales de `HU-010` y `HU-099`.
+- Base integrada: Sprint 13, con cierre aceptado por el PO en la PR #134.
+- Alcance del PO: HU-100 aprobada y priorizada; criterios de HU-010 y HU-099 refinados y matriz `320 px`/`200 %` confirmada en T1.
 - Entorno de CI y Chromium disponibles para ejecutar `test:ci` y `test:web`.
 
 ### Incluye
@@ -60,16 +71,16 @@ Unificar el sistema visual de UniMovil hacia una interfaz cartográfica más lim
 
 ### Responsabilidades y tareas
 
-| ID  | Actividad y entregable                                                                                                                                   | Depende de       | Área funcional        | Estado                                    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------- | ----------------------------------------- |
-| T1  | Validación del alcance con el PO (`HU-095`, `HU-100`, refinamientos de `HU-010`/`HU-099`) y definición de matriz de comprobación `320 px` y `200 %`.     | Cierre Sprint 13 | PO + equipo           | Pendiente                                 |
-| T2  | Ampliar `theme.ts` con tokens AA, crear primitivos en `apps/mobile/src/shared/ui/`, ajustar `:focus-visible` en `web.css` y renovar `StateBanner`.       | T1               | Sistema visual        | Integrada (#126 y #127)                   |
-| T3  | Suavizar perímetro del campus, unificar ruta peatonal y pines Web/Nativo, y diferenciar forma y símbolo de incidencias y avisos en mapa.                 | T2, ADR-0007     | Cartografía           | Integrada en #129                         |
-| T4  | Pulir cabecera a `320 px`, buscador, filtros, ficha de lugar con acceso «Cómo llegar», lista `PlaceResults` (contraste AA) y `MapAttribution`.           | T2, T3           | Mapa y búsqueda       | Integrada en #129                         |
-| T5  | Aplicar primitivos y suelo tipográfico `>= 12 px` en `RoutePlanner`, `TransitPanel`, `NearbyPlaces` y `MobilityResourcesPanel`.                          | T2               | Rutas y transporte    | Integrada en #130                         |
-| T6  | Unificar `NoticesScreen`, `AccountScreen`, `PreferencesPanel`, `SavedRoutesHistoryPanel`, `NotificationInboxPanel` («Sin leer») e `IncidentsScreen`.     | T2               | Pantallas secundarias | Integrada en #130                         |
-| T7  | Alinear variables CSS AA, bordes de control `>= 3:1` y navegación adaptable en `apps/admin/src/styles.css` y `App.tsx`.                                  | T1               | Administración        | Integrada en #131                         |
-| T8  | Ejecutar verificación transversal (`format:check`, `lint`, `typecheck`, `test:ci`, `admin:test`, `admin:build`, `export:web`, `test:web`, teclado/a11y). | T4–T7            | Calidad               | Parcial, ver [evidencia](verification.md) |
+| ID  | Actividad y entregable                                                                                                                                   | Depende de       | Área funcional        | Estado                                                                                                                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T1  | Validación del alcance con el PO (`HU-095`, `HU-100`, refinamientos de `HU-010`/`HU-099`) y definición de matriz de comprobación `320 px` y `200 %`.     | Cierre Sprint 13 | PO + equipo           | Completada el 16/12/2026: HU-100 aprobada/refinada, los criterios de HU-010/099 confirmados y matriz documentada; la aceptación final sigue sujeta a T8. |
+| T2  | Ampliar `theme.ts` con tokens AA, crear primitivos en `apps/mobile/src/shared/ui/`, ajustar `:focus-visible` en `web.css` y renovar `StateBanner`.       | T1               | Sistema visual        | Integrada (#126 y #127)                                                                                                                                  |
+| T3  | Suavizar perímetro del campus, unificar ruta peatonal y pines Web/Nativo, y diferenciar forma y símbolo de incidencias y avisos en mapa.                 | T2, ADR-0007     | Cartografía           | Integrada en #129                                                                                                                                        |
+| T4  | Pulir cabecera a `320 px`, buscador, filtros, ficha de lugar con acceso «Cómo llegar», lista `PlaceResults` (contraste AA) y `MapAttribution`.           | T2, T3           | Mapa y búsqueda       | Integrada en #129                                                                                                                                        |
+| T5  | Aplicar primitivos y suelo tipográfico `>= 12 px` en `RoutePlanner`, `TransitPanel`, `NearbyPlaces` y `MobilityResourcesPanel`.                          | T2               | Rutas y transporte    | Integrada en #130                                                                                                                                        |
+| T6  | Unificar `NoticesScreen`, `AccountScreen`, `PreferencesPanel`, `SavedRoutesHistoryPanel`, `NotificationInboxPanel` («Sin leer») e `IncidentsScreen`.     | T2               | Pantallas secundarias | Integrada en #130                                                                                                                                        |
+| T7  | Alinear variables CSS AA, bordes de control `>= 3:1` y navegación adaptable en `apps/admin/src/styles.css` y `App.tsx`.                                  | T1               | Administración        | Integrada en #131                                                                                                                                        |
+| T8  | Ejecutar verificación transversal (`format:check`, `lint`, `typecheck`, `test:ci`, `admin:test`, `admin:build`, `export:web`, `test:web`, teclado/a11y). | T4–T7            | Calidad               | Parcial, ver [evidencia](verification.md)                                                                                                                |
 
 ### Desglose de PRs ordenados
 
@@ -104,7 +115,7 @@ Unificar el sistema visual de UniMovil hacia una interfaz cartográfica más lim
 
 ## Incremento y cierre
 
-Los cuatro cortes están integrados en `main`. La tarea T8 sigue abierta hasta completar las comprobaciones pendientes que recoge la [evidencia](verification.md). La validación del alcance y la aceptación del incremento corresponden al Product Owner.
+Los cuatro cortes y la corrección #133 están integrados en `main`. T1 queda completada con la aprobación y refinamiento de HU-100; T8 sigue parcial hasta completar las comprobaciones pendientes de la [evidencia](verification.md). No se registra aceptación final del Sprint ni una Sprint Review celebrada.
 
 ### Sprint Review
 
