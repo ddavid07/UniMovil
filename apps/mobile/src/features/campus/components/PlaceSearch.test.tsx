@@ -103,4 +103,36 @@ describe('place search component', () => {
     expect(input.props.spellCheck).toBe(false);
     expect(input.props.autoCorrect).toBe(false);
   });
+
+  it('keeps the clear button available after selecting a suggestion so users can reset search', async () => {
+    const onClear = jest.fn();
+    function SelectablePlaceSearch() {
+      const [query, setQuery] = useState('');
+      return (
+        <PlaceSearch
+          onClear={() => {
+            setQuery('');
+            onClear();
+          }}
+          onQueryChange={setQuery}
+          onSelect={(place) => setQuery(place.name)}
+          places={places}
+          query={query}
+        />
+      );
+    }
+
+    const { getByTestId, queryByTestId } = await render(<SelectablePlaceSearch />);
+
+    await fireEvent.changeText(getByTestId('place-search-input'), 'farm');
+    await fireEvent.press(getByTestId('suggestion-osm-way-15431483'));
+
+    expect(queryByTestId('search-suggestions')).toBeNull();
+    expect(getByTestId('place-search-input').props.value).toBe('Facultad de Farmacia');
+    expect(getByTestId('clear-search-button')).toBeTruthy();
+
+    await fireEvent.press(getByTestId('clear-search-button'));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(getByTestId('place-search-input').props.value).toBe('');
+  });
 });
