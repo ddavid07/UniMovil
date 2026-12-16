@@ -19,7 +19,12 @@ jest.mock('leaflet', () => ({
 }));
 
 const mockCloseTooltip = jest.fn();
-const mockMap = { fitBounds: jest.fn(), flyTo: jest.fn(), invalidateSize: jest.fn() };
+const mockMap = {
+  getContainer: () => ({ addEventListener: jest.fn(), removeEventListener: jest.fn() }),
+  fitBounds: jest.fn(),
+  flyTo: jest.fn(),
+  invalidateSize: jest.fn(),
+};
 
 jest.mock('react-leaflet', () => {
   const React = jest.requireActual<typeof import('react')>('react');

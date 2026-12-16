@@ -101,10 +101,26 @@ function MapReady({ onReady }: { onReady: () => void }) {
     map.invalidateSize();
     map.fitBounds(CAMPUS_BOUNDS, { padding: [24, 24] });
     onReady();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => map.invalidateSize());
-    observer.observe(map.getContainer());
-    return () => observer.disconnect();
+    const container = map.getContainer();
+    // Leaflet focuses the map on mousedown. Keep nested scroll views still until click.
+    const focusMap = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.leaflet-marker-icon')
+      ) {
+        container.focus({ preventScroll: true });
+      }
+    };
+    container.addEventListener('mousedown', focusMap, true);
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => map.invalidateSize());
+    observer?.observe(container);
+    return () => {
+      container.removeEventListener('mousedown', focusMap, true);
+      observer?.disconnect();
+    };
   }, [map, onReady]);
   return null;
 }

@@ -54,13 +54,15 @@ npm run test:web -- --browsers chromium,firefox,webkit
 
 ## Revisión tras integrar 14.4 · 16/12/2026
 
-Los cortes 14.2, 14.3 y 14.4 se integraron mediante [#129](https://github.com/ddavid07/UniMovil/pull/129), [#130](https://github.com/ddavid07/UniMovil/pull/130) y [#131](https://github.com/ddavid07/UniMovil/pull/131). En `main` (`04b1954`) pasaron la [CI y la matriz web](https://github.com/ddavid07/UniMovil/actions/runs/49677484304) y [CodeQL](https://github.com/ddavid07/UniMovil/actions/runs/49677484996). En la [ejecución nativa](https://github.com/ddavid07/UniMovil/actions/runs/49677484359) se verificó la compilación Android. A las 01:09 (Madrid), Xcode seguía compilando para el simulador iOS.
+Los cortes 14.2, 14.3 y 14.4 se integraron mediante [#129](https://github.com/ddavid07/UniMovil/pull/129), [#130](https://github.com/ddavid07/UniMovil/pull/130) y [#131](https://github.com/ddavid07/UniMovil/pull/131). En `main` (`04b1954`) pasaron la [CI y la matriz web](https://github.com/ddavid07/UniMovil/actions/runs/49677484304) y [CodeQL](https://github.com/ddavid07/UniMovil/actions/runs/49677484996). Se comprobó la compilación Android y la de iOS para simulador. La [ejecución nativa](https://github.com/ddavid07/UniMovil/actions/runs/49677484359) registra por separado la instalación y el arranque en el simulador de iPhone.
 
 ### Correcciones y pruebas de la rama de seguimiento
 
 La revisión de HU-095 detectó que los filtros tapaban el error del mapa, que Espacio no accionaba algunos controles y que Entrar no activaba «Volver al campus». En Avisos tampoco se exponía la pestaña seleccionada. Se separaron filtros, aviso y mapa, se añadió soporte de teclado a controles web con roles accesibles y se hizo explícito el estado de selección. Se conservaron los contratos, los roles y los `testID`.
 
 En `a6340bd` pasaron las 208 pruebas de `test:ci` (40 suites), `test:web` y las nueve combinaciones de `test:web:matrix` indicadas en la tabla. También pasaron 26 pruebas de administración y 13 de scripts. En una ejecución anterior, Chromium a 320 px agotó el tiempo de espera al volver del mapa a Avisos. La prueba ahora comprueba que el marcador seleccionado está visible y centrado dentro de un mapa con dimensiones positivas antes de pulsarlo. Se mantuvieron el clic, la comprobación de destino y los tiempos de espera originales.
+
+La [primera ejecución de la PR #133](https://github.com/ddavid07/UniMovil/actions/runs/49680777790/job/153029186206) volvió a fallar en Chromium a 320 × 640. En una prueba dirigida de Avisos se reprodujo el fallo en 4 de 18 intentos. Al pulsar el marcador, Leaflet enfocaba el mapa y desplazaba la vista antes de soltar el botón. El clic terminaba fuera del marcador. Se corrigió el foco con `preventScroll` y se retiró el desplazamiento artificial de la prueba. Se mantuvieron el clic real, la comprobación de la URL y el detalle del aviso. Pasaron 18 de 18 repeticiones del recorrido corregido, las 208 pruebas de Jest, `test:web` en los tres tamaños y las nueve combinaciones de `test:web:matrix`.
 
 ### Recorrido con teclado y zoom real
 

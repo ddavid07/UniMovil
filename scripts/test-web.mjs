@@ -397,9 +397,6 @@ async function verifyNotices(page) {
       Math.abs(rect.top + rect.height / 2 - map.top - map.height / 2) < 2
     );
   }, noticeMarkerTitle);
-  await noticeMarker.evaluate((marker) =>
-    marker.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }),
-  );
   await noticeMarker.click();
   await page.waitForURL((url) => url.pathname === '/notices');
   await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
