@@ -236,7 +236,7 @@ No se recogen estadísticas de uso ni se exportan informes. Cualquier capacidad 
 ## 20. Experiencia de uso y soporte
 
 **Historias relacionadas:** HU-094–098.
-**Estado:** estados normalizados de error/vacío/vigencia (`HU-094`), mejoras de accesibilidad y matriz web (`HU-095`), ayuda FAQ (`HU-096.1/.2/.5`) y notas de versión empaquetadas (`HU-098`) implementados en el Sprint 13; canal de soporte operativo (`HU-096.3/.4`) y recorridos manuales nativos pendientes.
+**Estado:** el incremento del Sprint 13 fue aceptado el 16/12/2026. `HU-094` quedó aceptada; teclado y zoom web de `HU-095` se verificaron en #133, pero TalkBack/VoiceOver en dispositivos siguen pendientes. La FAQ y la versión cubren `HU-096.1/.2/.5`; `HU-096.3/.4` continúan abiertas por falta de un canal institucional aprobado. La migración poblada de `HU-098.4` tiene evidencia automatizada; la instalación física app-sobre-app sigue pendiente antes de distribuir.
 
 - La interfaz diferencia falta de conexión, error de servidor, permisos, validación, ausencia de resultados y vigencia del dato sin exponer trazas técnicas, conservando borradores activos y evitando envíos duplicados.
 - La lista de resultados y los paneles operables ofrecen alternativa textual al mapa y las rutas.

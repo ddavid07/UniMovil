@@ -653,7 +653,13 @@ async function verifyViewport(browser, viewport) {
       'Selecting a transit stop should not leave a permanent tooltip open over nearby markers.',
     );
 
+    const isaacPeralMarker = page.getByTitle(/Isaac Peral.*parada de autobús/i).first();
+    await isaacPeralMarker.click();
     await page.getByRole('heading', { name: /^Línea 44:/ }).waitFor();
+    await assertNoPersistentTooltips(
+      page,
+      'Selecting a transit stop on the map should not leave a persistent tooltip open.',
+    );
     await page
       .getByText('Horario GTFS desactualizado · periodo de servicio vencido.', {
         exact: true,
@@ -798,8 +804,16 @@ async function verifyViewport(browser, viewport) {
     await faqToggle.click();
     assert.equal(await faqToggle.getAttribute('aria-expanded'), 'true');
     await page.getByText(/El mapa base no funciona offline/).waitFor();
-    const helpBodyText = await page.locator('body').innerText();
-    assert.equal(helpBodyText.includes('github.com'), false);
+    const githubHosts = await page
+      .locator('a[href]')
+      .evaluateAll((links) =>
+        links
+          .map((link) => new URL(link.href).hostname.toLowerCase())
+          .filter(
+            (hostname) => hostname === 'github.com' || hostname.endsWith('.github.com'),
+          ),
+      );
+    assert.deepEqual(githubHosts, []);
     await checkPageWidth(page, viewport);
     await page.getByRole('link', { name: /Volver al campus/ }).press('Enter');
     await page.waitForURL((url) => url.pathname === '/');
