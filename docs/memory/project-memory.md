@@ -6,7 +6,7 @@
 - **Titulación:** Doble Grado en Ingeniería Informática y Matemáticas.
 - **Centro:** Facultad de Informática, Universidad Complutense de Madrid (UCM).
 - **Curso académico:** 2026/2027.
-- **Fecha de corte documental:** 13 de diciembre de 2026.
+- **Fecha de corte documental:** 16 de diciembre de 2026.
 - **Equipo y responsabilidades:** Equipo UniMovil. Las responsabilidades de Product Owner, Scrum Master y Developers se describen en la [metodología](../methodology/README.md).
 - **Repositorio de código y documentación versionada:** [github.com/ddavid07/UniMovil](https://github.com/ddavid07/UniMovil).
 - **Wiki del proyecto:** [Wiki de UniMovil](https://github.com/ddavid07/UniMovil/wiki).
@@ -145,7 +145,7 @@ La relación de una persona con la UCM es un dato opcional de perfil y no conced
 
 ### 4.2. Organización y prioridades
 
-El catálogo vigente contiene **69 historias de usuario y 354 criterios de aceptación**, organizados en nueve áreas: cuentas; mapa, búsqueda y lugares; rutas y transporte; accesibilidad y recursos; incidencias y avisos; personalización y notificaciones; administración y datos; seguridad, privacidad y calidad; y cliente público web.
+El catálogo vigente contiene **70 historias de usuario y 359 criterios de aceptación**, organizados en diez áreas: cuentas; mapa, búsqueda y lugares; rutas y transporte; accesibilidad y recursos; incidencias y avisos; personalización y notificaciones; administración y datos; seguridad, privacidad y calidad; cliente público web; y coherencia visual y experiencia de usuario.
 
 Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Los Sprints 8–9 están cerrados e integrados (`#65`–`#78`). El Sprint 10 (`#85`–`#92`) fue aceptado con excepción de validación nativa Android. El Sprint 11 (`#97`–`#100`) fue aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. El Sprint 12 (`#109`) quedó aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. Sprint 13 fue aceptado el 16/12/2026 con criterios de HU-095, HU-096 y HU-098 pendientes y registrados en el Product Backlog. HU-097 permanece abierta para ampliar la cobertura de auditoría.
 
@@ -241,8 +241,9 @@ Las decisiones de arquitectura y configuración aceptadas se encuentran en los [
 | [11 — importación y salud de fuentes](../iterations/sprint-11/README.md)          | Cerrado y aceptado el 12/12/2026: `ADR-0021`, migración `0007`, API/importación GTFS, administración y clientes públicos (`#97`–`#99`); CI de PR #100 pasó RBAC, ZIP hostil, Supabase local, exportaciones y smoke web. Validación nativa Android/iOS exceptuada y riesgo aceptado.                                                                                                          |
 | [12 — preferencias y notificaciones](../iterations/sprint-12/README.md)           | Cerrado y aceptado el 12/12/2026 mediante PR #109: ADR-0022/0023, migraciones `0008`/`0009`, preferencias, rutas, historial, enlaces, localización y buzón privado. CI de Supabase local, exportaciones y smoke web pasaron. Validación nativa Android/iOS exceptuada y riesgo aceptado.                                                                                                     |
 | [13 — resiliencia y preparación de versión](../iterations/sprint-13/README.md)    | Sprint aceptado por el PO el 16/12/2026: `HU-094` completa; accesibilidad web comprobada hasta #133; permanecen pendientes TalkBack/VoiceOver nativos, canal institucional (`HU-096.3/.4`) e instalación física app-sobre-app (`HU-098.4`).                                                                                                                                                  |
+| [14 — pulido visual y accesibilidad](../iterations/sprint-14/README.md)           | Cuatro cortes integrados (#126, #127, #129–#131) y seguimiento web #133. HU-100 aprobada/refinada por el PO; T8 parcial por recorridos nativos TalkBack/VoiceOver pendientes y aceptación final no registrada.                                                                                                                                                                               |
 
-Los Sprints 1–13 están cerrados e integrados, con sus límites y excepciones registrados. Sprint 13 fue aceptado con validación manual nativa, canal institucional de soporte e instalación física de actualización pendientes; esos criterios no se dan por satisfechos. El Sprint 14 tiene cuatro cortes integrados y continúa a la espera de la validación del PO y de comprobaciones manuales nativas. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
+Los Sprints 1–13 están cerrados e integrados, con sus límites y excepciones registrados. Sprint 13 se aceptó con validación manual nativa, canal institucional de soporte e instalación física de actualización pendientes; esos criterios no se dan por satisfechos. En Sprint 14, los cuatro cortes y el seguimiento #133 están integrados; HU-100 fue aprobada y refinada por el PO el 16/12/2026. T8 y la aceptación final siguen pendientes de los recorridos manuales nativos con TalkBack y VoiceOver. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
 
 ---
 
@@ -271,4 +272,4 @@ Las comprobaciones con autenticación, cuentas, favoritos e incidencias usan Sup
 
 Los primeros siete incrementos establecen una base pública de mapa, búsqueda y movilidad y amplían después la experiencia con cuentas e incidencias. La documentación mantiene separados los hechos comprobados, las fuentes externas, las decisiones aceptadas y los planes futuros. El estado detallado de cada historia se conserva en el Product Backlog y no se deduce solo de que exista código.
 
-El trabajo de los Sprints 8–13 está cerrado. Sprint 13 se aceptó con criterios pendientes registrados como trabajo abierto. El Sprint 14 integra los cortes 14.1–14.4 (#126, #127, #129–#131) y la corrección de teclado/web #133; el PO debe decidir y registrar el alcance de HU-100 y su aceptación final después de las comprobaciones aplicables. La memoria se actualizará junto con las historias, decisiones, verificaciones y cambios de alcance que produzcan esos incrementos.
+El trabajo de los Sprints 8–13 está cerrado. Sprint 13 se aceptó con criterios pendientes registrados como trabajo abierto. El Sprint 14 integra los cortes 14.1–14.4 (#126, #127, #129–#131) y la corrección de teclado/web #133. El PO aprobó y refinó HU-100 para el Sprint 14 y actualizó su prioridad y orden; la aceptación final del incremento sigue pendiente de las comprobaciones aplicables y no se registra una Sprint Review que no haya ocurrido.

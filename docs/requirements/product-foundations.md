@@ -58,7 +58,7 @@ El producto se ofrece en Android, iOS y web. La exportación web actual y la val
 
 Los incrementos de los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Comprenden mapa y búsqueda, ubicación puntual y filtros, cliente web, rutas peatonales y transporte estático, recursos de movilidad, cuentas, favoritos e incidencias.
 
-El desarrollo de cuentas e incidencias utiliza Supabase local y datos sintéticos. No existe una instancia Supabase remota configurada, SMTP gestionado ni un proceso institucional de moderación. La consulta pública de incidencias se verifica con datos sintéticos; no representa reportes reales. Las limitaciones restantes y los planes Sprints 8–13 se mantienen en el [Product Backlog](../backlog/product-backlog.md) y el [índice de Iterations](../iterations/README.md).
+El desarrollo de cuentas e incidencias utiliza Supabase local y datos sintéticos. No existe una instancia Supabase remota configurada, SMTP gestionado ni un proceso institucional de moderación. La consulta pública de incidencias se verifica con datos sintéticos; no representa reportes reales. Las limitaciones restantes y los planes Sprints 8–14 se mantienen en el [Product Backlog](../backlog/product-backlog.md) y el [índice de Iterations](../iterations/README.md).
 
 ## 7. Documentos relacionados
 
