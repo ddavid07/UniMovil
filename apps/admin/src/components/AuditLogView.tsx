@@ -16,6 +16,7 @@ import {
   AUDIT_OUTCOME_LABELS,
   AUDIT_REASON_LABELS,
   ROLE_LABELS,
+  buildAuditDateRange,
   formatLocalDateTime,
   formatUtcTimestamp,
 } from '../domain/incident-admin';
@@ -32,9 +33,20 @@ export function AuditLogView() {
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [loading, setLoading] = useState(true);
+  const [validationError, setValidationError] = useState('');
   const [error, setError] = useState<ReturnType<typeof adminFailure> | null>(null);
 
   const loadAudit = useCallback(async () => {
+    const range = buildAuditDateRange(fromDate, toDate);
+    if (!range.ok) {
+      setLoading(false);
+      setEvents([]);
+      setTotal(0);
+      setError(null);
+      setValidationError(range.error);
+      return;
+    }
+    setValidationError('');
     setLoading(true);
     setError(null);
     try {
@@ -44,10 +56,8 @@ export function AuditLogView() {
         entityType: entityType || undefined,
         entityId: entityId.trim() || undefined,
         outcome: outcome || undefined,
-        from: fromDate
-          ? new Date(`${fromDate}T00:00:00.000Z`).toISOString()
-          : undefined,
-        to: toDate ? new Date(`${toDate}T23:59:59.999Z`).toISOString() : undefined,
+        from: range.from,
+        to: range.to,
         page,
         limit: 25,
       });
@@ -190,6 +200,12 @@ export function AuditLogView() {
           />
         </div>
       </div>
+
+      {validationError ? (
+        <div role="alert" className="alert-error">
+          {validationError}
+        </div>
+      ) : null}
 
       {error ? (
         <div role="alert" className="alert-error">

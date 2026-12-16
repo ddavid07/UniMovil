@@ -6,6 +6,7 @@ import {
   resolveApiBaseUrl,
 } from '../src/api/admin-client';
 import {
+  buildAuditDateRange,
   canAccessAuditLog,
   canOperateManagementQueue,
   getAllowedTargetStatuses,
@@ -67,6 +68,26 @@ describe('admin domain helpers', () => {
       null,
     );
     assert.equal(validatePublicationDraft('private', '', ''), null);
+  });
+
+  it('validates audit log date ranges and rejects inverted or malformed dates', () => {
+    assert.deepEqual(buildAuditDateRange('', ''), { ok: true });
+    assert.deepEqual(buildAuditDateRange('2026-12-01', '2026-12-16'), {
+      ok: true,
+      from: '2026-12-01T00:00:00.000Z',
+      to: '2026-12-16T23:59:59.999Z',
+    });
+
+    const inverted = buildAuditDateRange('2026-12-20', '2026-12-10');
+    assert.equal(inverted.ok, false);
+    if (!inverted.ok) assert.match(inverted.error, /posterior/i);
+
+    const invalidCalendar = buildAuditDateRange('2026-02-30', '');
+    assert.equal(invalidCalendar.ok, false);
+    if (!invalidCalendar.ok) assert.match(invalidCalendar.error, /válida/i);
+
+    const malformed = buildAuditDateRange('not-a-date', '');
+    assert.equal(malformed.ok, false);
   });
 });
 
