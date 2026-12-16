@@ -26,6 +26,7 @@ export function SavedRoutesHistoryPanel({
   onNotice,
 }: SavedRoutesHistoryPanelProps) {
   const [failure, setFailure] = useState<Failure | null>(null);
+  const [historyFailure, setHistoryFailure] = useState<Failure | null>(null);
   const {
     syncError,
     syncing,
@@ -91,7 +92,7 @@ export function SavedRoutesHistoryPanel({
 
   return (
     <>
-      <SurfaceCard style={styles.card}>
+      <SurfaceCard style={styles.card} testID="saved-routes-card">
         {failure ? <StateBanner state={failure} /> : null}
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('savedRoutesTitle')}
@@ -209,7 +210,8 @@ export function SavedRoutesHistoryPanel({
         )}
       </SurfaceCard>
 
-      <SurfaceCard style={styles.card}>
+      <SurfaceCard style={styles.card} testID="recent-history-card">
+        {historyFailure ? <StateBanner state={historyFailure} /> : null}
         <View style={styles.sectionHeader}>
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {t('recentHistoryTitle')}
@@ -218,11 +220,12 @@ export function SavedRoutesHistoryPanel({
             <Pressable
               accessibilityLabel={t('clearHistoryAction')}
               accessibilityRole="button"
-              onPress={() =>
+              onPress={() => {
+                setHistoryFailure(null);
                 void clearHistory()
                   .then(() => onNotice(t('historyClearedNotice')))
-                  .catch((cause: unknown) => setFailure(classifyFailure(cause)))
-              }
+                  .catch((cause: unknown) => setHistoryFailure(classifyFailure(cause)));
+              }}
               style={styles.dangerButton}
             >
               <Text style={styles.dangerButtonText}>{t('clearHistoryAction')}</Text>
@@ -264,11 +267,12 @@ export function SavedRoutesHistoryPanel({
                     <Pressable
                       accessibilityLabel={`${t('deleteAction')} · ${description}`}
                       accessibilityRole="button"
-                      onPress={() =>
+                      onPress={() => {
+                        setHistoryFailure(null);
                         void deleteHistoryEntry(entry.id).catch((cause: unknown) =>
-                          setFailure(classifyFailure(cause)),
-                        )
-                      }
+                          setHistoryFailure(classifyFailure(cause)),
+                        );
+                      }}
                       style={styles.neutralButton}
                     >
                       <Text style={styles.neutralButtonText}>{t('deleteAction')}</Text>

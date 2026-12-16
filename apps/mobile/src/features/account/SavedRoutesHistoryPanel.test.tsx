@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import {
   parsePublicShareParams,
@@ -165,5 +165,33 @@ describe('SavedRoutesHistoryPanel', () => {
     await fireEvent.press(button(/Vaciar historial/));
     expect(mockRequest).toHaveBeenCalledWith('/me/history', { method: 'DELETE' });
     expect(screen.getByText('No hay actividad reciente guardada.')).toBeTruthy();
+  });
+
+  it('shows history deletion failures inside the recent-history card instead of the saved-routes card', async () => {
+    mockRequest.mockImplementation(async (path: string, init?: RequestInit) => {
+      if (path === '/me/history' && init?.method === 'DELETE') {
+        throw new TypeError('Failed to fetch');
+      }
+      if (path === '/me/history') {
+        return {
+          json: async () => ({
+            entries: [{ id: 'entry-1', entryType: 'search', queryText: 'Medicina' }],
+          }),
+        };
+      }
+      return { json: async () => ({ routes: [], entries: [] }) };
+    });
+
+    await render(<PreferencesProvider>{panel}</PreferencesProvider>);
+
+    const savedCard = screen.getByTestId('saved-routes-card');
+    const historyCard = screen.getByTestId('recent-history-card');
+
+    await fireEvent.press(
+      within(historyCard).getByRole('button', { name: /Vaciar historial/ }),
+    );
+
+    expect(await within(historyCard).findByTestId('state-network')).toBeTruthy();
+    expect(within(savedCard).queryByTestId('state-network')).toBeNull();
   });
 });
