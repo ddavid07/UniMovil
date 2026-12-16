@@ -78,6 +78,14 @@ export function NearbyPlaces({
             style={styles.input}
             value={useCurrentLocation ? 'Mi ubicación actual' : query}
           />
+          {showSuggestions &&
+            !useCurrentLocation &&
+            query.trim().length >= 2 &&
+            suggestions.length === 0 && (
+              <Text accessibilityLiveRegion="polite" style={styles.notice}>
+                No encontramos ese lugar en el campus.
+              </Text>
+            )}
           {suggestions.length > 0 && !useCurrentLocation && (
             <View style={styles.suggestions}>
               {suggestions.map((place) => (
@@ -162,7 +170,7 @@ export function NearbyPlaces({
                       {preferences.distanceUnit === 'metric' &&
                       preferences.language === 'es'
                         ? formatEstimatedDistance(distanceMeters)
-                        : `${formatDistanceWithPreferences(distanceMeters, preferences.distanceUnit, preferences.language)} aprox.`}
+                        : `${formatDistanceWithPreferences(distanceMeters, preferences.distanceUnit, preferences.language)} ${preferences.language === 'en' ? 'approx.' : 'aprox.'}`}
                     </Text>
                   </View>
                   <Pressable
