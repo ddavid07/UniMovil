@@ -88,6 +88,9 @@ npm run test:web:matrix -- --report tmp/web-matrix.json
 npm run api:test
 npm run admin:test
 npm run admin:build
+npm run test:admin-web
+npm run test:scripts
+npm run build:verify -- --require-dist
 npm run test:local-supabase
 ```
 
@@ -114,13 +117,13 @@ npm run test:web
 
 `test:web` requiere instalar Chromium una vez y ejecuta los flujos web de búsqueda, rutas y transporte en tamaños de escritorio y móvil. Las exportaciones validan el bundle JavaScript de cada plataforma; no sustituyen una compilación nativa ni una prueba en dispositivo.
 
-Consulta la [evidencia del Sprint 13](docs/iterations/sprint-13/build-evidence.md) para reproducir los builds y revisar los resultados por plataforma.
+Consulta la [evidencia del Sprint 13](docs/iterations/sprint-13/build-evidence.md), la [verificación del Sprint 14](docs/iterations/sprint-14/verification.md) y la [guía de tokens de diseño AA](docs/development/ui-design-tokens.md) para reproducir los builds y revisar los resultados por plataforma.
 
 ## Estructura
 
 ```text
 apps/mobile/          Aplicación Expo para Android, iOS y web
-apps/admin/           Aplicación administrativa React/Vite (incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles y auditoría)
+apps/admin/           Aplicación administrativa React/Vite (incidencias, avisos, catálogo, accesibilidad, transporte GTFS, salud de datos, cuentas/roles y auditoría)
 apps/api/             API REST NestJS
 packages/contracts/   Contratos y esquemas compartidos
 supabase/             Configuración del entorno local de Supabase
