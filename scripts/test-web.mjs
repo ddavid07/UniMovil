@@ -289,6 +289,24 @@ async function checkDoubledText(page, viewport) {
 }
 
 async function checkKeyboardAndTextAlternative(page, viewport) {
+  const category = page.getByRole('checkbox', { name: /^Salas de lectura,/ });
+  const mapError = page.getByText('No se pudo cargar el mapa base.', { exact: true });
+  await mapError.waitFor();
+  const filterBox = await category.boundingBox();
+  const errorBox = await mapError.boundingBox();
+  const mapBox = await page.locator('.leaflet-container').boundingBox();
+  assert.ok(
+    filterBox &&
+      errorBox &&
+      mapBox &&
+      filterBox.y + filterBox.height <= errorBox.y &&
+      errorBox.y + errorBox.height <= mapBox.y,
+    'The map error must remain readable between the category filters and the map.',
+  );
+  await category.press('Space');
+  await page.getByRole('checkbox', { name: 'Salas de lectura, inactiva' }).waitFor();
+  await category.press('Space');
+  await page.getByRole('checkbox', { name: 'Salas de lectura, activa' }).waitFor();
   const toggle = page.getByTestId('toggle-map-list');
   const location = page.getByTestId('show-current-location');
   await location.focus();
@@ -328,9 +346,12 @@ async function verifyIncidents(page) {
   await page
     .getByRole('link', { name: 'Inicia sesión para confirmar esta incidencia' })
     .waitFor();
-  await page.getByRole('radio', { name: 'En revisión' }).click();
+  await page.getByRole('radio', { name: 'En revisión' }).press('Space');
   await page.getByText('No hay incidencias publicadas en esta categoría.').waitFor();
-  await page.getByRole('radio', { name: 'Cualquier estado' }).click();
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('radio', { name: 'Recibida', checked: true }).waitFor();
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('radio', { name: 'Cualquier estado', checked: true }).waitFor();
   await page.getByText(publicIncident.description, { exact: true }).waitFor();
 }
 
@@ -341,7 +362,14 @@ async function verifyNotices(page) {
     .getByRole('heading', { name: 'Avisos y restricciones del campus' })
     .waitFor();
   await page.getByText(publicNotice.title, { exact: true }).waitFor();
-  await page.getByRole('tab', { name: 'Cierre o restricción', exact: true }).waitFor();
+  await page
+    .getByRole('tab', { name: 'Cierre o restricción', exact: true })
+    .press('Space');
+  await page
+    .getByRole('tab', { name: 'Cierre o restricción', selected: true })
+    .waitFor();
+  await page.keyboard.press('ArrowLeft');
+  await page.getByRole('tab', { name: 'Todas', selected: true }).waitFor();
   await page.getByRole('button', { name: new RegExp(publicNotice.title) }).click();
   await page
     .getByText(`Zona afectada: ${publicNotice.affectedZone}`, { exact: true })
@@ -353,18 +381,25 @@ async function verifyNotices(page) {
   const noticeMarkerTitle = `Aviso: ${publicNotice.title}, zona ${publicNotice.affectedZone}`;
   const noticeMarker = page.getByTitle(noticeMarkerTitle).filter({ visible: true });
   // Wait for Leaflet to finish centering the selected notice before clicking it.
-  await page.waitForFunction(() => {
-    const marker = globalThis.document
-      .querySelector('.notice-marker-selected')
-      ?.closest('.leaflet-marker-icon');
+  await page.waitForFunction((title) => {
+    const markers = globalThis.document.querySelectorAll('.leaflet-marker-icon');
+    const marker = Array.from(markers).find(
+      (element) =>
+        element.getAttribute('title') === title &&
+        element.querySelector('.notice-marker-selected') &&
+        element.getBoundingClientRect().width > 0,
+    );
     const map = marker?.closest('.leaflet-container')?.getBoundingClientRect();
-    if (!map) return false;
+    if (!map?.width || !map.height) return false;
     const rect = marker.getBoundingClientRect();
     return (
       Math.abs(rect.left + rect.width / 2 - map.left - map.width / 2) < 2 &&
       Math.abs(rect.top + rect.height / 2 - map.top - map.height / 2) < 2
     );
-  });
+  }, noticeMarkerTitle);
+  await noticeMarker.evaluate((marker) =>
+    marker.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }),
+  );
   await noticeMarker.click();
   await page.waitForURL((url) => url.pathname === '/notices');
   await page.getByRole('heading', { name: publicNotice.title, exact: true }).waitFor();
@@ -769,6 +804,9 @@ async function verifyViewport(browser, viewport) {
     const helpBodyText = await page.locator('body').innerText();
     assert.equal(helpBodyText.includes('github.com'), false);
     await checkPageWidth(page, viewport);
+    await page.getByRole('link', { name: /Volver al campus/ }).press('Enter');
+    await page.waitForURL((url) => url.pathname === '/');
+    await page.getByRole('textbox', { name: 'Buscar lugares del campus' }).waitFor();
 
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
     stdout.write(

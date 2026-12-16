@@ -1155,11 +1155,11 @@ export function CampusScreen({
           <View style={styles.mapStage}>
             {viewMode === 'map' ? (
               <>
-                {mapNode}
-                <View pointerEvents="box-none" style={styles.floatingTopWide}>
+                <View style={styles.mapToolbar}>
                   {categoryFiltersBar}
                   {announcementBanner}
                 </View>
+                {mapNode}
                 <View pointerEvents="box-none" style={styles.floatingBottomRight}>
                   {mapActionButtons}
                 </View>
@@ -1275,13 +1275,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     minWidth: 0,
   },
-  floatingTopWide: {
-    position: 'absolute',
-    top: 14,
-    left: 16,
-    right: 16,
+  mapToolbar: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
     gap: 8,
-    zIndex: 15,
+    backgroundColor: colors.surface,
   },
   floatingBottomRight: {
     position: 'absolute',

@@ -142,6 +142,7 @@ export function NoticesScreen({
       <View style={styles.filterRow} accessibilityRole="tablist">
         <Pressable
           accessibilityRole="tab"
+          aria-selected={selectedCategory === 'all'}
           accessibilityState={{ selected: selectedCategory === 'all' }}
           onPress={() => {
             setSelectedCategory('all');
@@ -168,6 +169,7 @@ export function NoticesScreen({
             <Pressable
               key={category}
               accessibilityRole="tab"
+              aria-selected={isSelected}
               accessibilityState={{ selected: isSelected }}
               onPress={() => {
                 setSelectedCategory(category);
