@@ -67,7 +67,12 @@ export function AccountScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [notice, setNotice] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
+  const [profileNotice, setProfileNotice] = useState('');
   const [failure, setFailure] = useState<Failure | null>(null);
+  const [authFailure, setAuthFailure] = useState<Failure | null>(null);
+  const [profileFailure, setProfileFailure] = useState<Failure | null>(null);
+  const [deleteFailure, setDeleteFailure] = useState<Failure | null>(null);
   const [loadFailure, setLoadFailure] = useState<Failure | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [pendingProfile, setPendingProfile] = useState<Profile | null>(null);
@@ -167,24 +172,33 @@ export function AccountScreen() {
       .slice(0, 30);
   }, [resourceType, resources, search]);
 
+  function switchMode(nextMode: FormMode): void {
+    setMode(nextMode);
+    setAuthFailure(null);
+    setAuthNotice('');
+  }
+
   async function submitCredentials(): Promise<void> {
+    if (busy) return;
     setBusy(true);
     setError('');
     setFailure(null);
+    setAuthFailure(null);
     setNotice('');
+    setAuthNotice('');
     try {
       if (mode === 'sign-up') {
-        setNotice(await signUp(email.trim(), password));
+        setAuthNotice(await signUp(email.trim(), password));
       } else if (mode === 'recovery') {
         await requestRecovery(email.trim());
-        setNotice(t('authRecoverySent'));
+        setAuthNotice(t('authRecoverySent'));
       } else {
         await signIn(email.trim(), password);
       }
       setEmail('');
       setPassword('');
     } catch (cause) {
-      setFailure(classifyFailure(cause));
+      setAuthFailure(classifyFailure(cause));
     } finally {
       setBusy(false);
     }
@@ -221,6 +235,8 @@ export function AccountScreen() {
   async function saveProfile(relationship: string | null): Promise<void> {
     setError('');
     setFailure(null);
+    setProfileFailure(null);
+    setProfileNotice('');
     try {
       const response = await request('/me', {
         method: 'PATCH',
@@ -228,25 +244,27 @@ export function AccountScreen() {
       });
       setProfile((await response.json()) as Profile);
       setPendingProfile(null);
-      setNotice(t('profileUpdated'));
+      setProfileNotice(t('profileUpdated'));
     } catch (cause) {
       setPendingProfile({ relationship });
-      setFailure(classifyFailure(cause));
+      setProfileFailure(classifyFailure(cause));
     }
   }
 
   async function deleteAccount(): Promise<void> {
+    if (busy) return;
     setBusy(true);
     setError('');
     setFailure(null);
+    setDeleteFailure(null);
     try {
       await request('/me', { method: 'DELETE' });
       await signOut().catch(() => undefined);
       await refresh();
       setConfirmDelete(false);
-      setNotice(t('accountDeletedNotice'));
+      setAuthNotice(t('accountDeletedNotice'));
     } catch (cause) {
-      setFailure(classifyFailure(cause));
+      setDeleteFailure(classifyFailure(cause));
     } finally {
       setBusy(false);
     }
@@ -316,7 +334,7 @@ export function AccountScreen() {
           <Text style={styles.copy}>{t('authChecking')}</Text>
         </SurfaceCard>
       ) : !user ? (
-        <SurfaceCard style={styles.card}>
+        <SurfaceCard style={styles.card} testID="auth-form-card">
           <Text accessibilityRole="header" style={styles.sectionTitle}>
             {mode === 'sign-in'
               ? t('authSignInTitle')
@@ -331,6 +349,9 @@ export function AccountScreen() {
             autoComplete="email"
             keyboardType="email-address"
             onChangeText={setEmail}
+            onSubmitEditing={() => {
+              if (mode === 'recovery') void submitCredentials();
+            }}
             placeholder={t('authEmailLabel')}
             style={styles.input}
             value={email}
@@ -340,12 +361,30 @@ export function AccountScreen() {
               accessibilityLabel={t('authPasswordLabel')}
               autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
               onChangeText={setPassword}
+              onSubmitEditing={() => void submitCredentials()}
               placeholder={t('authPasswordPlaceholder')}
               secureTextEntry
               style={styles.input}
               value={password}
             />
           )}
+          {authFailure ? (
+            <View testID="auth-form-feedback">
+              <StateBanner
+                state={authFailure}
+                onRetry={() => void submitCredentials()}
+              />
+            </View>
+          ) : null}
+          {authNotice ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={styles.notice}
+              testID="auth-form-notice"
+            >
+              {authNotice}
+            </Text>
+          ) : null}
           <Pressable
             accessibilityRole="button"
             disabled={busy}
@@ -369,7 +408,7 @@ export function AccountScreen() {
               <Pressable
                 accessibilityRole="button"
                 disabled={busy}
-                onPress={() => setMode('sign-in')}
+                onPress={() => switchMode('sign-in')}
               >
                 <Text style={styles.inlineLink}>{t('authSignInAction')}</Text>
               </Pressable>
@@ -378,7 +417,7 @@ export function AccountScreen() {
               <Pressable
                 accessibilityRole="button"
                 disabled={busy}
-                onPress={() => setMode('sign-up')}
+                onPress={() => switchMode('sign-up')}
               >
                 <Text style={styles.inlineLink}>{t('authCreateAction')}</Text>
               </Pressable>
@@ -387,7 +426,7 @@ export function AccountScreen() {
               <Pressable
                 accessibilityRole="button"
                 disabled={busy}
-                onPress={() => setMode('recovery')}
+                onPress={() => switchMode('recovery')}
               >
                 <Text style={styles.inlineLink}>{t('authForgotPassword')}</Text>
               </Pressable>
@@ -396,7 +435,7 @@ export function AccountScreen() {
         </SurfaceCard>
       ) : (
         <>
-          <SurfaceCard style={styles.card}>
+          <SurfaceCard style={styles.card} testID="profile-session-card">
             <View style={styles.sectionHeading}>
               <View style={{ flex: 1 }}>
                 <Text accessibilityRole="header" style={styles.sectionTitle}>
@@ -408,7 +447,7 @@ export function AccountScreen() {
                 accessibilityRole="button"
                 onPress={() =>
                   void signOut().catch((cause: unknown) =>
-                    setFailure(classifyFailure(cause)),
+                    setProfileFailure(classifyFailure(cause)),
                   )
                 }
                 style={styles.secondaryButton}
@@ -449,6 +488,20 @@ export function AccountScreen() {
               ))}
             </View>
             <Text style={styles.explanation}>{t('accountRelationExplanation')}</Text>
+            {profileFailure ? (
+              <View testID="profile-feedback-error">
+                <StateBanner state={profileFailure} />
+              </View>
+            ) : null}
+            {profileNotice ? (
+              <Text
+                accessibilityLiveRegion="polite"
+                style={styles.notice}
+                testID="profile-feedback-notice"
+              >
+                {profileNotice}
+              </Text>
+            ) : null}
           </SurfaceCard>
 
           <SurfaceCard style={styles.card}>
@@ -556,11 +609,19 @@ export function AccountScreen() {
 
           <SavedRoutesHistoryPanel onError={setError} onNotice={setNotice} />
 
-          <SurfaceCard style={styles.card}>
+          <SurfaceCard style={styles.card} testID="delete-account-card">
             <Text accessibilityRole="header" style={styles.sectionTitle}>
               {t('deleteAccountHeading')}
             </Text>
             <Text style={styles.copy}>{t('deleteAccountDescription')}</Text>
+            {deleteFailure ? (
+              <View testID="delete-account-feedback">
+                <StateBanner
+                  state={deleteFailure}
+                  onRetry={() => void deleteAccount()}
+                />
+              </View>
+            ) : null}
             {!confirmDelete ? (
               <Pressable
                 accessibilityRole="button"
@@ -587,7 +648,10 @@ export function AccountScreen() {
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
-                    onPress={() => setConfirmDelete(false)}
+                    onPress={() => {
+                      setConfirmDelete(false);
+                      setDeleteFailure(null);
+                    }}
                     style={styles.secondaryButton}
                   >
                     <Text style={styles.secondaryButtonText}>{t('cancelAction')}</Text>

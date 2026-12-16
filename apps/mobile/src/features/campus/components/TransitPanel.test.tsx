@@ -211,4 +211,66 @@ describe('TransitPanel', () => {
       ),
     ).toBeTruthy();
   });
+
+  it('matches accented bus line names and headsigns when searching without accents', async () => {
+    const accentedDataset = parseTransitDataset({
+      source: CAMPUS_TRANSIT.source,
+      services: [],
+      serviceExceptions: [],
+      stops: [
+        {
+          id: 'manual-stop-pp',
+          sourceKind: 'manual',
+          name: 'Parada Príncipe Pío',
+          reference: 'PP-1',
+          coordinates: { latitude: 40.4455, longitude: -3.7262 },
+          url: '',
+          manualQualityStatus: 'confirmed',
+        },
+      ],
+      lines: [
+        {
+          id: 'manual-line-pp',
+          sourceKind: 'manual',
+          reference: 'U1',
+          name: 'Lanzadera Estación Príncipe Pío',
+          url: '',
+          color: '#163C6B',
+          textColor: '#FFFFFF',
+          manualQualityStatus: 'confirmed',
+          stopIds: ['manual-stop-pp'],
+          patterns: [
+            {
+              id: 'u1-dir0',
+              directionId: '0',
+              headsign: 'Estación de Moncloa',
+              stopIds: ['manual-stop-pp'],
+              shapeDistances: [null],
+              shapes: [],
+              trips: [],
+            },
+          ],
+        },
+      ],
+    });
+
+    const view = await render(
+      <TransitPanel
+        dataset={accentedDataset}
+        onRouteToStop={jest.fn()}
+        onSelectLine={jest.fn()}
+        onSelectStop={jest.fn()}
+        selectedLineId={null}
+        selectedStopId={null}
+      />,
+    );
+
+    await fireEvent.press(view.getByText('Autobuses y paradas'));
+    await fireEvent.changeText(
+      view.getByLabelText('Buscar línea de autobús'),
+      'principe pio',
+    );
+
+    expect(view.getByRole('button', { name: /U1:/ })).toBeTruthy();
+  });
 });

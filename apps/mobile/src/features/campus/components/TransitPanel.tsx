@@ -13,6 +13,7 @@ import {
 import { colors } from '../../../shared/theme';
 import { formatClockTime } from '../../../shared/i18n';
 import { usePreferences } from '../../../shared/preferences/PreferencesContext';
+import { normalizeSearchText } from '../domain/places';
 import {
   effectiveTransitValidityState,
   formatTransitServicePeriod,
@@ -53,11 +54,11 @@ export function TransitPanel({
   const [selectedPatternId, setSelectedPatternId] = useState<string | null>(null);
   const [clock, setClock] = useState(() => suppliedNow ?? new Date());
   const lines = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase('es');
+    const normalized = normalizeSearchText(query);
     return dataset.lines.filter((line) =>
-      `${line.reference} ${line.name} ${line.patterns.map((pattern) => pattern.headsign).join(' ')}`
-        .toLocaleLowerCase('es')
-        .includes(normalized),
+      normalizeSearchText(
+        `${line.reference} ${line.name} ${line.patterns.map((pattern) => pattern.headsign).join(' ')}`,
+      ).includes(normalized),
     );
   }, [dataset.lines, query]);
   const selectedLine = dataset.lines.find((line) => line.id === selectedLineId);

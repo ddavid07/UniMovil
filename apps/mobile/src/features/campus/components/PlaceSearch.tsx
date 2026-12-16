@@ -35,6 +35,7 @@ export function PlaceSearch({
         : [],
     [normalizedQuery, query, searchIndex],
   );
+  const hasQuery = query.length > 0;
   const isOpen = showSuggestions && query.trim().length > 0;
 
   return (
@@ -67,7 +68,7 @@ export function PlaceSearch({
           testID="place-search-input"
           value={query}
         />
-        {isOpen && (
+        {hasQuery && (
           <Pressable
             accessibilityLabel="Borrar búsqueda"
             accessibilityRole="button"

@@ -214,3 +214,52 @@ export function canAccessAuditLog(role: AccountRole): boolean {
 export function canOperateManagementQueue(role: AccountRole): boolean {
   return role === 'manager' || role === 'admin';
 }
+
+export type AuditDateRangeResult =
+  { ok: true; from?: string; to?: string } | { ok: false; error: string };
+
+function parseIsoCalendarDate(value: string): string | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${match[1]}-${match[2]}-${match[3]}`;
+}
+
+export function buildAuditDateRange(
+  fromDate: string,
+  toDate: string,
+): AuditDateRangeResult {
+  const cleanFrom = fromDate.trim();
+  const cleanTo = toDate.trim();
+  const parsedFrom = cleanFrom ? parseIsoCalendarDate(cleanFrom) : null;
+  const parsedTo = cleanTo ? parseIsoCalendarDate(cleanTo) : null;
+
+  if (cleanFrom && !parsedFrom) {
+    return { ok: false, error: 'La fecha inicial no es válida.' };
+  }
+  if (cleanTo && !parsedTo) {
+    return { ok: false, error: 'La fecha final no es válida.' };
+  }
+  if (parsedFrom && parsedTo && parsedFrom > parsedTo) {
+    return {
+      ok: false,
+      error: 'La fecha inicial no puede ser posterior a la fecha final.',
+    };
+  }
+
+  return {
+    ok: true,
+    ...(parsedFrom ? { from: `${parsedFrom}T00:00:00.000Z` } : {}),
+    ...(parsedTo ? { to: `${parsedTo}T23:59:59.999Z` } : {}),
+  };
+}
