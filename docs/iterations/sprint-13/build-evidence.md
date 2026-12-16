@@ -1,6 +1,6 @@
 # Sprint 13 · Evidencia de builds y navegadores
 
-Comprobación local del 13/12/2026 en Windows sobre la base `af65cf8` con los cambios de esta rama. UniMovil 0.1.0, Node 26.13.1 y npm 11.20.0. Se usaron las dependencias instaladas. La instalación limpia en CI queda pendiente.
+Comprobación local del 13/12/2026 en Windows sobre la base `af65cf8` con los cambios de esa rama. UniMovil 0.1.0, Node 26.13.1 y npm 11.20.0. Se usaron las dependencias instaladas; aquella ejecución local no fue una instalación limpia. Los builds limpios y checks de CI se verificaron posteriormente en la PR #117.
 
 ## Resultados locales
 
@@ -55,6 +55,10 @@ Los workflows conservan los informes durante 14 días. La compilación de Androi
 
 En los [checks de la PR](https://github.com/ddavid07/UniMovil/pull/117/checks) también pasaron el análisis de TypeScript y la revisión de dependencias. CodeQL concluyó con estado neutro.
 
-## Validación pendiente
+## Verificación posterior y límites aceptados
 
-Quedan por registrar los recorridos interactivos en Android e iOS, la navegación manual por teclado y las pruebas con TalkBack y VoiceOver. Estos resultados automáticos cubren la parte de compilación de T8. La aceptación del Sprint sigue pendiente.
+La [PR #133](https://github.com/ddavid07/UniMovil/pull/133) amplía la verificación web con teclado, ampliación real al `200 %` y recorridos en Chromium, Firefox y WebKit a `1280 × 800`, `390 × 844` y `320 × 640`. Sus checks de calidad, análisis TypeScript, revisión de dependencias, matriz web y builds nativos Android/iOS pasaron. Esta evidencia posterior complementa los builds limpios y la matriz registrados en #117; no acredita Safari real ni un recorrido de lector de pantalla en dispositivo.
+
+El 16/12/2026, con Node `26.13.1` y npm `11.20.0`, `npm run export:web` generó las nueve rutas estáticas. En Chromium, el smoke web pasó a `1280 × 800`, `390 × 844` y `320 × 640`, incluida la nueva pulsación directa del marcador de Isaac Peral. La ejecución local no pudo lanzar Firefox ni WebKit porque sus binarios de Playwright no están instalados; la matriz completa de la PR de cierre es el control remoto requerido antes de fusionar.
+
+El Product Owner aceptó el cierre del Sprint 13 el 16/12/2026 con estas comprobaciones pendientes: TalkBack/VoiceOver en dispositivos y actualización física app-sobre-app antes de distribuir. La PR de cierre añade una pulsación automatizada directa sobre el marcador de Isaac Peral, cuya evidencia queda en los checks de esa PR. Los criterios nativos relacionados permanecen abiertos en el [backlog](../../backlog/product-backlog.md); no se presentan como verificados.
