@@ -6,4 +6,4 @@ Cuando una presentación explique el resultado de una iteración, enlázala desd
 
 ## Guion de demostración técnica
 
-- [Resumen de pruebas y guía de demo RTF](../validation/testing-and-rtf-demo.md): comandos de verificación reales, modos de arranque local y recorrido reproducible para demostraciones de los incrementos Sprints 1–12.
+- [Resumen de pruebas y guía de demo RTF](../validation/testing-and-rtf-demo.md): comandos de verificación reales, modos de arranque local y recorrido reproducible para demostraciones de los incrementos Sprints 1–14.
