@@ -24,7 +24,7 @@ Los incrementos de los Sprints 1–7 se integraron mediante [PR #50](https://git
 
 ## Estado actual
 
-Los Sprints 1–13 están cerrados. El Sprint 13 se aceptó el 16/12/2026 sobre el incremento integrado hasta `b70d2e5`; su cierre mantiene abiertos los criterios sin evidencia suficiente de `HU-095`, `HU-096` y `HU-098`, detallados en el [plan y cierre](sprint-13/README.md). No consta acta de Sprint Review o retrospectiva para el Sprint 13.
+Los Sprints 1–13 están cerrados. El Sprint 13 se aceptó el 16/12/2026 y su cierre quedó integrado mediante la PR #134 tras pasar CI, sobre el incremento base hasta `b70d2e5`; su cierre mantiene abiertos los criterios sin evidencia suficiente de `HU-095`, `HU-096` y `HU-098`, detallados en el [plan y cierre](sprint-13/README.md). No consta acta de Sprint Review o retrospectiva para el Sprint 13.
 
 ## Sprint 13 — estado actual
 
@@ -32,6 +32,6 @@ El registro del Sprint 13 contiene el refinamiento, los incrementos integrados y
 
 ## Sprint activo
 
-- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md): cuatro cortes integrados; la revisión de accesibilidad nativa y la decisión del Product Owner siguen pendientes.
+- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md): cortes 14.1–14.4 y seguimiento #133 integrados; HU-100 aprobada/refinada por el PO; T8 y aceptación final pendientes.
 
 Las actas de reuniones se mantienen en [`../meetings/`](../meetings/) y registran únicamente reuniones celebradas; los planes de Sprint no las sustituyen.

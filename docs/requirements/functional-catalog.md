@@ -238,6 +238,8 @@ No se recogen estadísticas de uso ni se exportan informes. Cualquier capacidad 
 **Historias relacionadas:** HU-094–098.
 **Estado:** el incremento del Sprint 13 fue aceptado el 16/12/2026. `HU-094` quedó aceptada; teclado y zoom web de `HU-095` se verificaron en #133, pero TalkBack/VoiceOver en dispositivos siguen pendientes. La FAQ y la versión cubren `HU-096.1/.2/.5`; `HU-096.3/.4` continúan abiertas por falta de un canal institucional aprobado. La migración poblada de `HU-098.4` tiene evidencia automatizada; la instalación física app-sobre-app sigue pendiente antes de distribuir.
 
+**Actualización del Sprint 14:** los tokens visuales, los componentes compartidos, el refinamiento de mapa y pantallas secundarias y el panel administrativo están integrados en las PR #126, #127 y #129–#131; el seguimiento web/teclado está en #133. El Product Owner aprobó y refinó HU-100 el 16/12/2026. La aceptación final del Sprint sigue pendiente de T8 y de la validación manual con lectores de pantalla nativos.
+
 - La interfaz diferencia falta de conexión, error de servidor, permisos, validación, ausencia de resultados y vigencia del dato sin exponer trazas técnicas, conservando borradores activos y evitando envíos duplicados.
 - La lista de resultados y los paneles operables ofrecen alternativa textual al mapa y las rutas.
 - El cliente web se comprueba automáticamente con Chromium, Firefox y WebKit en ventanas de `1280 × 800`, `390 × 844` y `320 × 640` (`ADR-0024`), sin sustituir Safari real ni los recorridos manuales con TalkBack y VoiceOver.
