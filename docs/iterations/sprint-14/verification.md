@@ -52,8 +52,32 @@ npm run test:web -- --browsers chromium,firefox,webkit
 - Administración. Con sesiones simuladas de administrador y gestor, Tab y Entrar permiten saltar al contenido. Tab, Entrar, Mayús+Tab y Espacio cambian la sección activa. Solo el administrador ve cuentas y auditoría. Una cuenta ordinaria recibe acceso restringido.
 - Se comprueba el ancho de página en las tres ventanas y se duplica el tamaño del texto en vistas seleccionadas del cliente y en la cola administrativa. Esta simulación no cubre todos los ajustes de zoom del navegador ni todas las combinaciones de contenido.
 
+## Revisión tras integrar 14.4 · 16/12/2026
+
+Los cortes 14.2, 14.3 y 14.4 se integraron mediante [#129](https://github.com/ddavid07/UniMovil/pull/129), [#130](https://github.com/ddavid07/UniMovil/pull/130) y [#131](https://github.com/ddavid07/UniMovil/pull/131). En `main` (`04b1954`) pasaron la [CI y la matriz web](https://github.com/ddavid07/UniMovil/actions/runs/49677484304) y [CodeQL](https://github.com/ddavid07/UniMovil/actions/runs/49677484996). En la [ejecución nativa](https://github.com/ddavid07/UniMovil/actions/runs/49677484359) se verificó la compilación Android. A las 01:09 (Madrid), Xcode seguía compilando para el simulador iOS.
+
+### Correcciones y pruebas de la rama de seguimiento
+
+La revisión de HU-095 detectó que los filtros tapaban el error del mapa, que Espacio no accionaba algunos controles y que Entrar no activaba «Volver al campus». En Avisos tampoco se exponía la pestaña seleccionada. Se separaron filtros, aviso y mapa, se añadió soporte de teclado a controles web con roles accesibles y se hizo explícito el estado de selección. Se conservaron los contratos, los roles y los `testID`.
+
+En `a6340bd` pasaron las 208 pruebas de `test:ci` (40 suites), `test:web` y las nueve combinaciones de `test:web:matrix` indicadas en la tabla. También pasaron 26 pruebas de administración y 13 de scripts. En una ejecución anterior, Chromium a 320 px agotó el tiempo de espera al volver del mapa a Avisos. La prueba ahora comprueba que el marcador seleccionado está visible y centrado dentro de un mapa con dimensiones positivas antes de pulsarlo. Se mantuvieron el clic, la comprobación de destino y los tiempos de espera originales.
+
+### Recorrido con teclado y zoom real
+
+En Chromium 159.0.8154.6 se usó un perfil de prueba, datos simulados y teselas bloqueadas. Se aplicó el zoom del navegador al 200 % sobre 1280 × 800 y se verificó un área útil de 640 × 400 píxeles CSS. Se enviaron pulsaciones desde Playwright sin ratón y se revisaron las capturas. Este recorrido complementa las pruebas automáticas de texto ampliado.
+
+1. Desde el campus, recorrer Ayuda, Cuenta, Incidencias y Avisos con Tab. Activar «Volver al campus» con Entrar desde cada pantalla y comprobar que reaparece el buscador.
+2. Buscar una biblioteca, abrir «Cómo llegar», elegir Farmacia como origen y Medicina como destino. Alternar mapa y lista, abrir la ficha y comprobar el acceso a la ruta.
+3. En Avisos, seleccionar «Cierre o restricción» con Espacio y volver a «Todas» con la flecha izquierda. En Incidencias, seleccionar «En revisión» y volver a «Recibida». Comprobar el foco en el selector de idioma de Cuenta.
+4. Llegar a «Reintentar mapa» con Tab. Verificar que se puede leer el error sin que lo tapen los filtros. Repetir a 320 × 640 con zoom al 100 %.
+5. En administración, con sesión simulada de gestor, saltar al contenido, abrir Avisos y volver a la cola mediante Tab, Mayús+Tab, Entrar y Espacio.
+
+Se comprobó el foco visible en [la pestaña de Avisos](../../assets/sprint-14/notice-focus-200.png) y en [el botón de reintento del mapa](../../assets/sprint-14/map-retry-200.png). En esas vistas el ancho del documento coincidió con el de la ventana.
+
 ## Límites y seguimiento
 
-Para cerrar T8 queda recorrer manualmente los flujos completos con teclado, comprobar zoom real al 200 %, revisar el mapa en builds Android e iOS y probar TalkBack y VoiceOver. No se certifica conformidad WCAG completa ni se da por aceptado el sprint.
+T8 queda parcial. Falta completar la revisión manual de los flujos y comprobar la interfaz nativa con TalkBack en Android y VoiceOver en iOS. En el equipo Windows de la prueba no había dispositivos conectados ni simuladores nativos disponibles. Una compilación correcta por sí sola no acredita accesibilidad.
+
+Para cada plataforma, registrar versión del sistema, dispositivo, commit y lector. Sin conceder ubicación, alternar mapa y lista, buscar un lugar, abrir la ficha y consultar una ruta. Revisar la legibilidad del mapa y de la atribución. Recorrer los filtros de Incidencias y Avisos, comprobar el anuncio de nombre, rol y selección, y volver al campus. Anotar cada bloqueo, paso y resultado observado. La aceptación corresponde al Product Owner y sigue pendiente.
 
 Se aplica el [temario](../../assets/course-materials/) separando la evidencia técnica de la [Definición de Terminado](../../methodology/definition-of-done.md) (tema 3.1, p. 51), añadiendo regresiones ante defectos (tema 6, p. 11) y registrando medidas, limitaciones y configuración por incremento (temas 7.5, p. 7 y 7.7).
