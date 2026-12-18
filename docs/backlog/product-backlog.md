@@ -111,6 +111,11 @@ La publicación del código no amplía los criterios satisfechos: HU-024 permane
 
 ---
 
+## Seguimiento del Sprint 14
+
+- **HU-095.4 (orden 53).** Mantener abierto el uso de lector de pantalla en móvil. Completar el [recorrido de T8](../iterations/sprint-14/verification.md#recorrido-nativo-pendiente) con TalkBack en Android y VoiceOver en iOS. Registrar por plataforma los pasos fallidos, corregirlos y repetirlos antes de dar el criterio por satisfecho.
+- **HU-100 (orden 54).** Implementación integrada hasta #140. Contrastar la legibilidad del mapa, el foco, los avisos y el texto ampliado en los mismos dispositivos. Registrar la [decisión del Product Owner](../iterations/sprint-14/README.md#decisión-de-aceptación-pendiente) sobre el incremento y las limitaciones que permanezcan abiertas.
+
 ## 5. Registro de cambios relevantes en el backlog
 
 | Fecha      | Cambio                                                                                                                                                                                                                                                                                                                                                                          | Motivo                                                                                                                                                                                                                                                                                     | Referencia                                                                                                                                                                                                         |
