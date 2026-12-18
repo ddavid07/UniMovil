@@ -27,7 +27,7 @@ Este directorio reúne la documentación versionada junto al código. Su conteni
 - [Sprint 11](iterations/sprint-11/README.md): gestión de transporte, importación GTFS y salud de fuentes.
 - [Sprint 12](iterations/sprint-12/README.md): preferencias persistentes, rutas guardadas, enlaces compartidos, localización y notificaciones.
 - [Sprint 13](iterations/sprint-13/README.md): resiliencia, accesibilidad, ayuda/versión `0.1.0`, matriz web y CI nativa (`ADR-0024`); cerrado con excepciones aceptadas.
-- [Sprint 14](iterations/sprint-14/README.md): pulido visual, tokens de diseño AA, navegación por teclado y mejoras UX (Sprint activo; ver [evidencia de verificación](iterations/sprint-14/verification.md)).
+- [Sprint 14](iterations/sprint-14/README.md): pulido visual, tokens de diseño AA, navegación por teclado y mejoras UX (cerrado por aceptación del PO con una excepción limitada; ver [evidencia de verificación](iterations/sprint-14/verification.md)).
 - [ADRs](adr/README.md): decisiones aceptadas de arquitectura, plataformas, datos, mapas, toolchain, estándares, GitHub, CI, web, rutas, transporte, Supabase, privacidad, accesibilidad y builds reproducibles.
 - [Reuniones](meetings/): actas de reuniones celebradas.
 - [Memoria del proyecto](memory/README.md): contexto, proceso, riesgos, requisitos, arquitectura, Sprints y validación.

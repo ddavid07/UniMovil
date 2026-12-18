@@ -14,7 +14,7 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 
 - La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–12 permanecen en las tablas de prioridad con su estado cerrado y evidencia para mantener la trazabilidad.
 - Los números expresan la ordenación del backlog. La prioridad orienta la importancia funcional, pero no reemplaza el orden que mantiene el Product Owner.
-- Los Sprints 8–13 están cerrados con aceptación de producto y límites específicos registrados. El Sprint 14 sigue en curso: HU-100 está aprobada/refinada y T8 continúa parcial. Los criterios abiertos de Sprint 13 permanecen en el backlog; véase su [cierre](../iterations/sprint-13/README.md).
+- Los Sprints 8–14 están cerrados con aceptación de producto y límites específicos registrados. Sprint 14 se aceptó con T8 parcial; `HU-095.4` y la comprobación nativa de `HU-100.2` siguen en el backlog. Los criterios abiertos de Sprint 13 también permanecen registrados; véase su [cierre](../iterations/sprint-13/README.md).
 - La columna Puntos usa un guion cuando el repositorio no registra un valor vigente para esa historia. No se heredan valores de un backlog anterior.
 
 ## Estados y evidencia
