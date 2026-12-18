@@ -120,6 +120,6 @@ Registrar por separado fecha, versión del sistema, modelo de dispositivo, commi
 | Android físico | TalkBack  | Sin ejecutar |
 | iPhone físico  | VoiceOver | Sin ejecutar |
 
-El zoom web y el arranque en simulador no validan estos recorridos. La [decisión de aceptación](README.md#decisión-de-aceptación-pendiente) sigue pendiente.
+El zoom web y el arranque en simulador no validan estos recorridos. El Product Owner aceptó el cierre del Sprint 14 el 18/12/2026 con excepción limitada: `HU-095.4` y la comprobación nativa de `HU-100.2` permanecen abiertas. La decisión, el riesgo aceptado y el seguimiento están en [Aceptación del Product Owner](README.md#aceptación-del-product-owner-18122026). Los resultados de TalkBack y VoiceOver continúan como «Sin ejecutar» hasta completar la prueba en dispositivos físicos.
 
 Se aplica el [temario](../../assets/course-materials/) separando la evidencia técnica de la [Definición de Terminado](../../methodology/definition-of-done.md) (tema 3.1, p. 51), añadiendo regresiones ante defectos (tema 6, p. 11) y registrando medidas, limitaciones y configuración por incremento (temas 7.5, p. 7 y 7.7).

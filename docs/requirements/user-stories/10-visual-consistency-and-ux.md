@@ -3,7 +3,7 @@
 ## HU-100 — Utilizar una interfaz visualmente coherente y clara
 
 - **Prioridad:** Media (orden 54 del Product Backlog)
-- **Estado:** Aprobada y refinada por el Product Owner el 16/12/2026 para el Sprint 14. La implementación de los cortes 14.1–14.4 está integrada en `main` mediante las PR #126, #127 y #129–#131; la aceptación final del incremento queda pendiente de la validación recogida en el plan del Sprint.
+- **Estado:** Aprobada y refinada por el Product Owner el 16/12/2026 para el Sprint 14. La implementación está integrada mediante las PR #126, #127, #129–#131, #136 y #140. El incremento se aceptó el 18/12/2026 con excepción limitada: la comprobación nativa de mapa de `HU-100.2` sigue abierta por falta de dispositivos físicos; véase el [cierre del Sprint](../../iterations/sprint-14/README.md).
 - **Historia:** Como persona usuaria de UniMovil (pública, registrada o gestora), quiero interactuar con una interfaz visualmente coherente, limpia y legible en el cliente móvil, el cliente web y el panel administrativo, para orientarme y completar mis tareas con menor carga visual manteniendo la identidad universitaria.
 - **Criterios de aceptación:**
   - **HU-100.1** Cliente móvil/web y panel administrativo comparten paleta AA, escala tipográfica (`>= 12 px`), espaciado, radios y elevaciones definidos en la [guía de tokens de diseño y criterios visuales AA](../../development/ui-design-tokens.md), reservando el granate institucional para identidad y acentos y el rojo de peligro para errores o acciones destructivas reales.
