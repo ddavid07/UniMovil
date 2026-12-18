@@ -819,7 +819,7 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#E6AAB6',
+    borderColor: colors.dangerText,
   },
   error: {
     padding: 12,

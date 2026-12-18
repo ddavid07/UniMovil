@@ -1487,10 +1487,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: colors.warningSoft,
   },
   outdatedText: {
-    color: '#92400E',
+    color: colors.warningText,
     fontSize: 12,
     fontWeight: '700',
   },

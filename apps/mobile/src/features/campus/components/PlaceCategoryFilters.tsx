@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 11,
-    backgroundColor: '#E8EAED',
+    backgroundColor: colors.hairline,
   },
   symbolActive: {
     backgroundColor: colors.googleBlue,
