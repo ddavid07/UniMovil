@@ -25,11 +25,11 @@ Las PR identifican los cambios integrados y su autor de GitHub, no un porcentaje
 
 ## Ejemplos de instrucciones y refinamiento de prompts
 
-Los siguientes fragmentos proceden de instrucciones del Product Owner registradas en conversaciones. Se han normalizado tildes y erratas para facilitar la lectura; son ejemplos representativos, no transcripciones completas ni un inventario de prompts de los cinco integrantes.
+Los siguientes fragmentos proceden de instrucciones del Product Owner y los integrantes del equipo registradas en conversaciones. Se han normalizado tildes y erratas para facilitar la lectura; son ejemplos representativos, no transcripciones completas ni un inventario de prompts de los cinco integrantes.
 
 1. «manteniendo siempre la documentación al día, completamente actualizada sin falta» se convirtió en una condición transversal para el trabajo de cada Sprint: actualizar historias, backlog, planes, matriz de pruebas y memoria junto al cambio que afectara a cada artefacto.
-2. «implementa a la perfección los 3 sprints siguientes […] manteniendo toda la documentación al día» delimitó un objetivo amplio. Se concretó en planes por Sprint, ADR aceptados, alcance verificable, instalación del entorno Supabase/Docker y comprobaciones por paquete.
-3. «haz todos los cambios necesarios de codigo, pases las pruebas (no hagas pruebas nativas de android ni nada que requiera mucho computo)» refinó la ejecución de cierres posteriores al separar pruebas automatizadas permitidas de validaciones manuales nativas pendientes.
+2. «Antes de hacer los cambios al backlog dime qué vas a hacer exactamente y cómo quedaría el backlog con la estructura nueva» llevó a presentar primero la propuesta de organización y contenido para que el Product Owner pudiera valorarla antes de editar el documento.
+3. «La documentación tiene que ir acorde al código, entonces se va actualizando cuando sea necesario» se convirtió en una pauta para actualizar los documentos afectados junto con los cambios de implementación y mantenerlos coherentes con el estado del proyecto.
 4. La instrucción final añadió reconstrucción de historia, entrega académica, Release GitHub, uso de IA y contribuciones individuales, y pidió que no se afirmaran ceremonias, estimaciones ni responsabilidades sin evidencia.
 
 El patrón seguido fue aportar contexto y resultado esperado, pedir primero refinamiento cuando una decisión de producto seguía abierta, confirmar la decisión, y después acotar implementación, documentación, pruebas y publicación. Las restricciones sobre validación nativa, secretos, GitHub y método de fusión se fueron precisando explícitamente en las conversaciones.
