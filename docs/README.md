@@ -10,7 +10,7 @@ Este directorio reúne la documentación versionada junto al código. Su conteni
 - [Desarrollo local](development/README.md): instalación, API, Supabase local, migraciones, builds nativos y exportación web.
 - [Tokens de diseño y criterios visuales AA](development/ui-design-tokens.md): paleta WCAG 2.2 AA, tipografía (`>= 12 px`), espaciado, primitivos UI y referencia visual del Sprint 14.
 - [Notas de versión y entrega (`0.1.0`)](development/release-notes.md): cambios integrados, conservación de datos en actualización, revisión de licencias/dependencias y límites vigentes.
-- [Entrega final](delivery/README.md): [memoria académica](delivery/final-report.md), reconstrucción del backlog, uso de IA generativa e informes RTF.
+- [Entrega final](delivery/README.md): [memoria académica](delivery/final-report.md), [aportaciones individuales](delivery/pull-requests.md), reconstrucción del backlog, [ejemplos didácticos de IA](delivery/ai-usage.md), [cobertura del cliente](delivery/attachments/mobile-coverage.csv) e informes RTF.
 - [Fuentes de datos y atribuciones](development/data-sources.md): catálogo, cartografía, red de rutas, horarios de EMT y marca institucional.
 - [Iteraciones](iterations/README.md): índice, planes y resultados de los Sprints 1–14; incluye una [plantilla común](iterations/sprint-template.md).
 - [Validación y trazabilidad](validation/README.md): matriz `HU ↔ criterios ↔ pruebas` y verificación de los incrementos.
