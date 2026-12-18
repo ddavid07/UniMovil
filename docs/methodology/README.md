@@ -33,7 +33,7 @@ El refinamiento del Product Backlog es una actividad continua, no un evento Scru
 
 La [Definición de Terminado](definition-of-done.md) establece los criterios comunes de calidad para historias e incrementos. Cada Sprint enlaza este documento y añade verificaciones específicas de su alcance; los criterios de aceptación de las historias siguen siendo obligatorios.
 
-Para las capacidades públicas, los criterios se comprueban en las plataformas afectadas. Desde el alcance de [ADR-0010](../adr/0010-public-web-client.md), los nuevos incrementos funcionales incluyen su experiencia web; la matriz de navegadores y ventanas compatibles se define en el Sprint 3 y se usa para verificar el diseño adaptable. La web administrativa permanece separada.
+Para las capacidades públicas, los criterios se comprueban en las plataformas afectadas. Desde el alcance de [ADR-0010](../adr/0010-public-web-client.md), los nuevos incrementos funcionales incluyen su experiencia web; la matriz de navegadores y ventanas compatibles se definió en el Sprint 3 y se amplió en el Sprint 13 mediante [ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md) (Chromium, Firefox y WebKit en `1280 × 800`, `390 × 844` y reflow `320 × 640`). La web administrativa permanece separada.
 
 Los criterios de aceptación pertenecen a cada historia y especifican su comportamiento esperado. La Definition of Done es el acuerdo común de calidad para el incremento; se acuerda antes del primer Sprint y se aplica junto con los criterios de aceptación. Una tarea no se considera terminada solo por estar implementada o presentada.
 

@@ -3,7 +3,8 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-04
 - **Decisores:** Equipo UniMovil
-- **Relacionado con:** ADR-0002, ADR-0003, ADR-0009, ADR-0010, ADR-0012, ADR-0014 y ADR-0015
+- **Sustituye parcialmente:** ADR-0009 (para cuentas autenticadas que persisten rutas/historial o comparten enlaces `v=1` con origen `currentLocation` dentro del campus)
+- **Relacionado con:** ADR-0001, ADR-0002, ADR-0003, ADR-0005, ADR-0009, ADR-0010, ADR-0012, ADR-0014, ADR-0015 y ADR-0017
 
 ## Contexto
 

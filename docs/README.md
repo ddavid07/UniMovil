@@ -33,6 +33,6 @@ Este directorio reúne la documentación versionada junto al código. Su conteni
 - [Reuniones](meetings/): actas de reuniones celebradas.
 - [Memoria del proyecto](memory/README.md): contexto, proceso, riesgos, requisitos, arquitectura, Sprints y validación.
 - [Presentaciones](presentations/README.md): fuentes y materiales de presentación.
-- [Assets del curso](assets/README.md): materiales docentes y enlaces de referencia.
+- [Recursos](assets/README.md): materiales docentes, marca institucional y capturas de evidencia.
 
 La Wiki ofrece orientación y enlaces rápidos; los documentos detallados y sus cambios se mantienen en este repositorio.

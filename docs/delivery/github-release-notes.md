@@ -16,7 +16,7 @@ La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/4
 ## Límites conocidos
 
 - `HU-095.4` y la comprobación nativa del mapa de `HU-100.2` siguen abiertas: no se han ejecutado recorridos manuales de TalkBack y VoiceOver en dispositivos físicos.
-- Siguen abiertas otras condiciones documentadas de datos de accesibilidad (`HU-024`), canal de soporte institucional (`HU-096.3/.4`) e instalación física sobre versión anterior (`HU-098.4`).
+- Siguen abiertas otras condiciones documentadas de datos de accesibilidad (`HU-024`), canal de soporte institucional (`HU-096.3/.4`), cobertura transversal de auditoría para dominios futuros (`HU-097`) e instalación física sobre versión anterior (`HU-098.4`).
 - No hay Supabase gestionado, SMTP institucional, proceso operativo de moderación ni proveedor de teselas seleccionado para producción. No se incluyen credenciales ni se autoriza el uso con datos reales.
 - Esta es una entrega académica de código fuente, no un binario de tienda ni un despliegue de producción.
 

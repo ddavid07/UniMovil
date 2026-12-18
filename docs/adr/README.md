@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADR)
 
-Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–0018 registran Supabase, identidad, evidencias privadas, certeza de accesibilidad y publicación controlada, ADR-0019 recoge el ciclo de vida, vigencia y límites cartográficos de avisos oficiales, y ADR-0020 establece el gobierno editorial del catálogo, accesibilidad, salud de datos y roles administrativos. Los documentos se redactan en español y los nombres de archivo siguen la convención inglesa `NNNN-short-title.md`.
+Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–0018 registran Supabase, identidad, evidencias privadas, certeza de accesibilidad y publicación controlada; ADR-0019 recoge el ciclo de vida, vigencia y límites cartográficos de avisos oficiales; ADR-0020 establece el gobierno editorial del catálogo, accesibilidad, salud de datos y roles administrativos; ADR-0021 define la gestión de transporte e importación atómica GTFS; ADR-0022 y ADR-0023 cubren el aislamiento de datos personales, localización y buzón de notificaciones; y ADR-0024 fija los builds reproducibles, la matriz multi-navegador y la CI nativa Android/iOS. Los documentos se redactan en español y los nombres de archivo siguen la convención inglesa `NNNN-short-title.md`.
 
 ## Decisiones y propuestas
 
@@ -17,7 +17,7 @@ Esta carpeta contiene decisiones aceptadas para el desarrollo local. ADR-0014–
 11. [Cliente web público y renderizadores cartográficos](0011-public-web-client-and-map-renderer.md): Expo Web estático con Leaflet en navegador y MapLibre en móvil.
 12. [Cálculo local de rutas peatonales](0012-campus-pedestrian-routing.md): grafo OSM del campus, cálculo local y límites de cobertura.
 13. [Horarios GTFS EMT y rutas de autobús](0013-emt-gtfs-and-transit-routing.md): horarios programados trazables y alternativa directa multimodal.
-14. [Supabase como plataforma gestionada de datos](0014-supabase-managed-platform.md): proveedor elegido para PostgreSQL/PostGIS, Auth y Storage en Frankfurt; los Sprints 5–7 usan Supabase local.
+14. [Supabase como plataforma gestionada de datos](0014-supabase-managed-platform.md): proveedor elegido para PostgreSQL/PostGIS, Auth y Storage en Frankfurt; los Sprints 6–14 usan Supabase local.
 15. [Identidad Supabase y sesiones](0015-supabase-auth-and-sessions.md): Auth, autorización de API, almacenamiento seguro móvil y sesión web BFF.
 16. [Evidencias privadas de incidencias](0016-private-incident-evidence-storage.md): bucket privado, validación, límites, normalización y acceso autenticado.
 17. [Certeza de datos de accesibilidad](0017-accessibility-data-confidence.md): procedencia, estados de certeza y límites de las rutas accesibles.

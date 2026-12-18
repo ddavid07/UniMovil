@@ -91,7 +91,7 @@ Las pruebas API verifican aislamiento, idempotencia, origen de eventos y elimina
 
 DoD: historias y criterios satisfechos en el alcance aprobado, cambios integrados, pruebas automatizadas y CI requeridas en verde, datos privados aislados, accesibilidad revisada y documentación sincronizada. El Product Owner aceptó el incremento el 12/12/2026. La PR #109 pasó `Quality, platform bundles and web smoke test`, `Analyze TypeScript` y `Review dependency changes`, y se integró mediante merge commit `5237557`.
 
-## Incremento y estado de cierre
+## Incremento y cierre
 
 - **Incremento:** preferencias de presentación/movilidad/notificaciones sincronizadas, rutas e historial privados, enlaces públicos versionados, permisos independientes, catálogo español/inglés, eventos de aviso idempotentes y buzón privado con presentación local opcional.
 - **Validación nativa pendiente:** no se ejecutaron builds nativos, instalaciones ni pruebas manuales en dispositivos/emuladores Android o iOS. La excepción queda aceptada para este Sprint; antes de una publicación nativa deberá verificarse la instalación y los flujos de permisos/notificación en cada plataforma. Las exportaciones JavaScript y el smoke web no prueban el runtime nativo.

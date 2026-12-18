@@ -3,6 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-02
 - **Decisores:** Equipo UniMovil
+- **Sustituye parcialmente:** ADR-0013 (sustituye el flujo exclusivamente estático por persistencia PostgreSQL/PostGIS e importación GTFS, manteniendo `campus-transit.json` como respaldo `Modo A`)
 - **Relacionado con:** ADR-0002, ADR-0003, ADR-0008, ADR-0013, ADR-0015 y ADR-0020
 
 ## Contexto

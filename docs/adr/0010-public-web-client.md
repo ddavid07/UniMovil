@@ -4,6 +4,7 @@
 - **Fecha:** 2026-11-24
 - **Decisores:** Equipo UniMovil
 - **Sustituye parcialmente:** ADR-0001, solo en la exclusión de una web pública para estudiantes
+- **Nota de vigencia:** ampliada con presentación local/foreground de notificaciones web en [ADR-0023](0023-in-app-notifications-and-local-presentation.md) y con la matriz multi-navegador Chromium/Firefox/WebKit (`1280 × 800`, `390 × 844` y `320 × 640`) en [ADR-0024](0024-reproducible-builds-browser-matrix-and-native-ci.md).
 
 ## Contexto
 

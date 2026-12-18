@@ -3,6 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-23
 - **Decisores:** Equipo UniMovil
+- **Nota de vigencia:** ampliada en pruebas y validación multiplataforma (matriz web Chromium/Firefox/WebKit y CI nativa Android/simulador iOS) por [ADR-0024](0024-reproducible-builds-browser-matrix-and-native-ci.md).
 
 ## Contexto
 

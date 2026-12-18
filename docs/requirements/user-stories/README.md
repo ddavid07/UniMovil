@@ -6,7 +6,7 @@ Este catálogo describe las necesidades funcionales de UniMovil desde la perspec
 
 Los nombres de carpetas y archivos siguen la convención en inglés; el contenido de la documentación está en español. Se han aclarado algunas historias y dependencias para que no se confundan responsabilidades distintas.
 
-Las 70 historias aprobadas están agrupadas en diez áreas funcionales. Esta agrupación no define el orden global del Product Backlog. Las capacidades públicas planificadas para los Sprints 3–14 deben ofrecerse también en navegador, conforme a [ADR-0010](../../adr/0010-public-web-client.md); HU-099 cubre la incorporación inicial del cliente web y no declara implementadas las funciones aún pendientes. Los Sprints 5–7 incorporan recursos de movilidad, cuentas e incidencias en los clientes disponibles; el backlog registra su estado local y los límites de validación.
+Las 70 historias aprobadas están agrupadas en diez áreas funcionales. Esta agrupación no define el orden global del Product Backlog. Las capacidades públicas planificadas para los Sprints 3–14 deben ofrecerse también en navegador, conforme a [ADR-0010](../../adr/0010-public-web-client.md); HU-099 cubre la incorporación inicial del cliente web y no declara implementadas las funciones aún pendientes. Los Sprints 5–14 incorporan recursos de movilidad, cuentas, incidencias, avisos, gestión administrativa, transporte GTFS, personalización, resiliencia, accesibilidad y coherencia visual; el backlog registra su estado real y los límites de validación.
 
 ## Roles
 
@@ -86,7 +86,7 @@ Cuando corresponda a la historia, una entrega se considera terminada cuando:
 
 ## Trazabilidad
 
-Los identificadores HU permiten relacionar requisitos, decisiones, implementación y pruebas. El [Product Backlog](../../backlog/product-backlog.md) contiene el inventario inicial para su refinamiento y planificación.
+Los identificadores HU permiten relacionar requisitos, decisiones, implementación y pruebas. El [Product Backlog](../../backlog/product-backlog.md) mantiene el orden, prioridad, estado y evidencia vigente de cada historia.
 
 ## Referencias metodológicas
 

@@ -134,8 +134,6 @@
 - **S · Pequeña.** Vista de estado por conjunto en admin + etiqueta de vigencia en consulta pública cabe limpiamente entre Sprints 10 y 11.
 - **T · Comprobable.** Simular un conjunto cuya fecha supera el periodo de validez y comprobar el filtro en admin y el aviso al usuario.
 
-Para el corte de Sprint 11, HU-075 incluye también la fuente GTFS: se muestra el periodo de servicio cuando el feed lo declara, la fecha de actualización del proveedor, la importación y la última comprobación. La falta de un periodo evaluable se comunica como desconocido/no declarado; no se convierte en una fecha artificial de vencimiento ni en una afirmación de vigencia.
-
 ## HU-076 — Gestionar usuarios y roles
 
 - **Prioridad:** Alta
@@ -246,4 +244,4 @@ Para el corte de Sprint 11, HU-075 incluye también la fuente GTFS: se muestra e
 - **S · Pequeña.** Forma parte directa de la gestión de fallos y reintentos del importador de Sprint 11.
 - **T · Comprobable.** Provocar error de validación o conexión durante una importación comprobando conservación de datos previos, aviso y reintento posterior.
 
-Para las pruebas de aceptación de Sprint 11, comprobar al menos: ZIP ilegible; snapshot estructuralmente válido; claves estables repetidas; un feed válido que omite una entidad anterior; fecha de fin vencida; y feed sin periodo de servicio declarable. La política de cuáles advertencias no bloquean la publicación se documentará junto con las reglas de validación técnica antes de implementarlas.
+Para las pruebas de aceptación de Sprint 11, comprobar al menos: ZIP ilegible; snapshot estructuralmente válido; claves estables repetidas; un feed válido que omite una entidad anterior; fecha de fin vencida; y feed sin periodo de servicio declarable. Las reglas de validación técnica y la política de advertencias no bloqueantes quedaron definidas e implementadas en [ADR-0021](../../adr/0021-transit-management-and-gtfs-import.md) y en el [cierre del Sprint 11](../../iterations/sprint-11/README.md).

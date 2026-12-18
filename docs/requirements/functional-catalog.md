@@ -4,7 +4,7 @@
 
 UniMovil ofrece una experiencia pública para orientarse por el Campus de Moncloa y consultar lugares, rutas y transporte. El catálogo registra las capacidades del producto junto con su estado actual: implementado y publicado, parcialmente disponible, propuesto o no disponible por falta de fuente o verificación.
 
-Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los Sprints 8–10 también están integrados y sus resultados y límites constan en sus planes. Las funcionalidades futuras no se consideran implementadas por aparecer en una historia o plan de Sprint.
+Los Sprints 1–7 están incorporados a `main` mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50); los Sprints 8–14 también están integrados y cerrados con aceptación del Product Owner y sus límites documentados en cada plan. Las funcionalidades futuras o criterios abiertos no se consideran cerrados por aparecer en una historia o plan de Sprint.
 
 ## 2. Tipos de usuario
 
@@ -13,14 +13,14 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 - Consultar el mapa, buscar lugares y ver resultados en una lista alternativa.
 - Consultar rutas y horarios disponibles sin registrarse.
 - Solicitar ubicación puntual opcionalmente.
-- **Estado:** las capacidades públicas incluidas en los Sprints 1–5 están implementadas y publicadas; sus límites se detallan en las historias y planes enlazados.
+- **Estado:** las capacidades públicas de los Sprints 1–5, 7 y 9–14 (mapa, búsqueda, rutas, transporte, accesibilidad, incidencias públicas, avisos oficiales, enlaces compartidos, estados de error, `/help` y pulido visual AA) están implementadas y publicadas en móvil y web (`HU-099`); sus límites se detallan en las historias y planes enlazados.
 
 ### 2.2. Usuario registrado
 
 - Crear, recuperar y eliminar una cuenta.
 - Consultar el perfil propio y guardar favoritos privados.
 - Comunicar incidencias y consultar su historial.
-- **Estado:** las capacidades implementadas de cuenta, favoritos e incidencias se probaron localmente con Supabase y datos sintéticos y se publicaron. No hay servicio de producción configurado.
+- **Estado:** las capacidades implementadas de cuenta, favoritos, incidencias (Sprints 6–7), preferencias de movilidad e idioma/presentación, rutas guardadas, historial con `opt-out` y buzón de notificaciones (Sprint 12) se probaron localmente con Supabase y datos sintéticos y se publicaron. No hay servicio de producción configurado.
 
 ### 2.3. Gestor de movilidad
 
@@ -46,7 +46,7 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 
 ## 4. Mapa del Campus de Moncloa
 
-**Historias relacionadas:** HU-010–012, HU-016.
+**Historias relacionadas:** HU-010–012, HU-016, HU-099.
 **Estado:** mapa base, delimitación aproximada, marcadores, atribución, controles, filtros y avisos/restricciones con afección a rutas implementados.
 
 - Mostrar un mapa interactivo con movimiento, zoom y recuadre del campus.
@@ -68,7 +68,7 @@ Los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.co
 - Seleccionar un resultado para centrar y resaltar su marcador.
 - Ofrecer una lista textual que no depende exclusivamente del mapa.
 - Mostrar la información disponible sin inferir horarios, entradas, accesibilidad o servicios que la fuente no confirma.
-- Los enlaces compartidos y otras funciones de lugares no incluidos en los incrementos publicados siguen sujetos al backlog.
+- Los enlaces compartidos de lugares (`HU-017`, formato versionado `v=1` sin PII) están implementados desde el Sprint 12; otras funciones de lugares no incluidas en los incrementos publicados siguen sujetas al backlog.
 
 ## 6. Puntos de interés y servicios
 
@@ -85,7 +85,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 
 ## 7. Planificación de rutas
 
-**Historias relacionadas:** HU-020–025, HU-029, HU-040, HU-024.
+**Historias relacionadas:** HU-020–025, HU-029, HU-040.
 **Estado:** rutas peatonales locales y alternativa directa de autobús implementadas; varias modalidades no están disponibles o siguen pendientes.
 
 - Elegir origen y destino mediante búsqueda o selección en mapa.
@@ -129,7 +129,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 - Consultar recursos para bicicletas o movilidad personal incluidos en el catálogo.
 - Mostrar estados desconocidos cuando no haya confirmación de operación o disponibilidad.
 - No calcular rutas en bicicleta: no existe una red y unos criterios de circulación verificados para ofrecerlas.
-- La administración de accesibilidad y su control de certeza y vigencia (`ADR-0017`, `ADR-0020`) están implementados en el Sprint 10; la integración de fuentes externas se trata en Sprint 11.
+- La administración de accesibilidad y su control de certeza y vigencia (`ADR-0017`, `ADR-0020`) están implementados en el Sprint 10; la integración de fuentes externas GTFS (`ADR-0021`) se implementó y aceptó en el Sprint 11 (12/12/2026).
 
 ## 11. Accesibilidad y movilidad adaptada
 
@@ -193,7 +193,7 @@ El catálogo contiene 20 puntos de referencia derivados de OpenStreetMap, compro
 ## 16. Área de administración y gestión de contenidos
 
 **Historias relacionadas:** HU-054–059, HU-070–080.
-**Estado:** aplicación administrativa (`apps/admin`) implementada para gestión de incidencias, avisos, catálogo, accesibilidad, salud de datos y cuentas/roles (Sprints 8–10).
+**Estado:** aplicación administrativa (`apps/admin`) implementada para gestión de incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles, auditoría y gestión/importación de transporte GTFS (Sprints 8–11, con pulido visual AA y navegación por teclado en el Sprint 14, `HU-100.5`).
 
 - La revisión y transición autorizada de incidencias y su auditoría están implementadas en `apps/admin` y `apps/api` en el Sprint 8.
 - El ciclo de vida y la publicación de avisos del campus se implementaron en Sprint 9.
@@ -235,7 +235,7 @@ No se recogen estadísticas de uso ni se exportan informes. Cualquier capacidad 
 
 ## 20. Experiencia de uso y soporte
 
-**Historias relacionadas:** HU-094–098.
+**Historias relacionadas:** HU-094–098, HU-099, HU-100.
 **Estado:** el incremento del Sprint 13 fue aceptado el 16/12/2026. `HU-094` quedó aceptada; teclado y zoom web de `HU-095` se verificaron en #133, pero TalkBack/VoiceOver en dispositivos siguen pendientes. La FAQ y la versión cubren `HU-096.1/.2/.5`; `HU-096.3/.4` continúan abiertas por falta de un canal institucional aprobado. La migración poblada de `HU-098.4` tiene evidencia automatizada; la instalación física app-sobre-app sigue pendiente antes de distribuir.
 
 **Actualización del Sprint 14:** los tokens visuales, los componentes compartidos, el refinamiento de mapa y pantallas secundarias y el panel administrativo están integrados en las PR #126, #127, #129–#131, #136 y #140; el seguimiento web/teclado está en #133. El Product Owner aceptó el incremento el 18/12/2026 con una excepción limitada: T8 sigue parcial, `HU-095.4` y la inspección nativa de mapa de `HU-100.2` continúan abiertas. La [evidencia y decisión](../iterations/sprint-14/README.md) no declaran esos criterios satisfechos.

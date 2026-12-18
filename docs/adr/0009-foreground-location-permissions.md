@@ -3,6 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-24
 - **Decisores:** Equipo UniMovil
+- **Nota de vigencia:** sustituida parcialmente por [ADR-0022](0022-personal-data-isolation-sync-and-deletion.md) para cuentas autenticadas que calculan, guardan o comparten rutas tomando `currentLocation` dentro del campus (`/me/history` con `opt-out`, `/me/saved-routes` y enlaces `v=1`), y ampliada en verificación nativa CI por [ADR-0024](0024-reproducible-builds-browser-matrix-and-native-ci.md). La consulta puntual sin seguimiento en segundo plano permanece vigente.
 
 ## Contexto
 

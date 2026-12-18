@@ -11,5 +11,7 @@ La [memoria académica de UniMovil](project-memory.md) resume el contexto, los o
 - [Planes y resultados de Sprint](../iterations/README.md)
 - [Decisiones de arquitectura](../adr/README.md)
 - [Desarrollo local y fuentes de datos](../development/README.md)
+- [Validación y trazabilidad](../validation/README.md)
+- [Memoria académica de entrega final (`0.1.0`)](../delivery/final-report.md)
 
 La memoria facilita una visión conjunta; las fichas de historias, los ADR y los planes de Sprint siguen siendo las fuentes detalladas para sus respectivos temas.

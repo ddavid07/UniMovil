@@ -5,6 +5,7 @@ Esta carpeta reúne la memoria académica de UniMovil y los informes de revisió
 ## Documentos
 
 - [Memoria de entrega final](final-report.md): evolución del producto, Scrum y sus artefactos, backlog, planificación, riesgos, RTF, estrategia y evidencia de pruebas, uso de IA generativa, contribuciones individuales y límites de la versión `0.1.0`.
+- [Uso de IA generativa](ai-usage.md): herramientas identificables, ejemplos de instrucciones y refinamiento de prompts, supervisión humana y límites de atribución (`RG-10`).
 - [Texto del GitHub Release](github-release-notes.md): resumen del snapshot, verificación, límites y adjuntos publicados.
 - [Evolución histórica del Product Backlog](../backlog/history.md): línea base recuperable, historias añadidas o retiradas, prioridades y límites de la reconstrucción de estimaciones.
 - [Informe RTF realizado al Grupo 2](attachments/rtf-grupo2.pdf): informe de ocho páginas sobre documentación de producto y gestión. No incluye evaluación del código ni ejecución de la aplicación revisada.
