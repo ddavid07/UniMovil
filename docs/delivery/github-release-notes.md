@@ -1,19 +1,24 @@
-# UniMovil 0.1.0 — entrega académica
+# UniMovil 0.1.0 — entrega académica revisada
 
-Snapshot final del repositorio para la entrega de Ingeniería del Software I (curso 2026–2027), con fecha de corte 18/12/2026. La versión reúne el código, la documentación y la evidencia enlazada de los Sprints 1–14.
+Segunda edición de la entrega para la entrega de Ingeniería del Software I (curso 2026–2027), con fecha de corte 18/12/2026. La versión reúne el código, la documentación y la evidencia enlazada de los Sprints 1–14.
 
 ## Contenido
 
 - Cliente móvil Android/iOS y cliente público web para mapa y orientación en el Campus de Moncloa.
 - API NestJS, aplicación administrativa React/Vite, contratos TypeScript compartidos y entorno local Supabase.
 - Catálogo de 70 historias de usuario, Product Backlog, 14 planes/cierres de Sprint, ADR, riesgos, pruebas y memoria de entrega.
-- Materiales de la asignatura, incluida la guía oficial de entrega.
+- Memoria y anexos en PDF, incluidos los 14 Sprint Backlogs, 70 historias con 359 criterios, las dos RTF recibidas y 13 fichas de riesgo. El informe de la RTF emitida al Grupo 2 se adjunta en su formato original.
+- Cuatro diálogos simulados para explicar el refinamiento de instrucciones de IA. Los ejemplos se distinguen de los resultados comprobados.
 
 ## Verificación del incremento
 
-La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/44 suites, 104 de API, 27 de administración y 14 de scripts; pasaron los checks de calidad, las exportaciones, integración local Supabase y matriz Chromium/Firefox/WebKit. CI también compiló Android y compiló/instaló/arrancó iOS en simulador. La PR #143 de cierre documental pasó los checks requeridos de calidad/plataformas/navegador y análisis estático. La [evidencia detallada](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/iterations/sprint-14/verification.md) separa estos resultados por ejecución.
+La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/44 suites, 104 de API, 27 de administración y 14 de scripts; pasaron los checks de calidad, las exportaciones, integración local Supabase y matriz Chromium/Firefox/WebKit. CI también compiló Android y compiló/instaló/arrancó iOS en simulador. La PR #143 de cierre documental pasó los checks requeridos de calidad/plataformas/navegador y análisis estático. La [evidencia detallada](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/iterations/sprint-14/verification.md) separa estos resultados por ejecución.
+
+El 18/12 se repitieron las 230 pruebas de Jest sobre el código de la PR #147. La medición sobre 81 archivos TypeScript de `apps/mobile/src` alcanzó el 74,65 % de líneas. El CSV adjunto permite revisar cada archivo.
 
 ## Límites conocidos
+
+- Sigue sin adjuntarse el segundo informe de revisión emitido por el equipo y falta la hoja firmada del Grupo 7. Los planes se distinguen de las actas de eventos Scrum no localizadas.
 
 - `HU-095.4` y la comprobación nativa del mapa de `HU-100.2` siguen abiertas: no se han ejecutado recorridos manuales de TalkBack y VoiceOver en dispositivos físicos.
 - Siguen abiertas otras condiciones documentadas de datos de accesibilidad (`HU-024`), canal de soporte institucional (`HU-096.3/.4`), cobertura transversal de auditoría para dominios futuros (`HU-097`) e instalación física sobre versión anterior (`HU-098.4`).
@@ -22,9 +27,9 @@ La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/4
 
 ## Documentación y adjuntos
 
-- [Memoria de entrega final](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/delivery/final-report.md)
-- [Notas de versión del artefacto](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/development/release-notes.md)
-- [Informe RTF realizado al Grupo 2](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/delivery/attachments/rtf-grupo2.pdf)
-- [Instrucciones oficiales de entrega](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/assets/course-materials/final-delivery-instructions.pdf)
+- [Memoria de entrega final](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/delivery/final-report.md)
+- [Notas de versión del artefacto](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/development/release-notes.md)
+- [Informe RTF realizado al Grupo 2](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/delivery/attachments/rtf-grupo2.pdf)
+- [Instrucciones oficiales de entrega](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/assets/course-materials/final-delivery-instructions.pdf)
 
-GitHub proporciona los archivos ZIP y TAR del código fuente asociados a este tag. Esta release no altera ni reescribe el historial previo del repositorio.
+La [primera edición](https://github.com/ddavid07/UniMovil/releases/tag/v0.1.0) permanece disponible. GitHub proporciona los archivos ZIP y TAR del código fuente asociados a este tag. Esta release no altera ni reescribe el historial previo del repositorio.

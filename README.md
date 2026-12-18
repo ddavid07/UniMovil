@@ -131,7 +131,7 @@ Consulta la [evidencia del Sprint 13](docs/iterations/sprint-13/build-evidence.m
 
 ## Entrega académica
 
-La entrega final de Ingeniería del Software I se publica como [UniMovil 0.1.0](https://github.com/ddavid07/UniMovil/releases/tag/v0.1.0). La [memoria de entrega](docs/delivery/final-report.md) resume la evolución, el proceso Scrum, los riesgos, las pruebas, el uso de IA y las contribuciones. Esta versión no está desplegada en producción ni publicada en tiendas.
+La entrega final de Ingeniería del Software I se publica como [UniMovil 0.1.0 · entrega revisada](https://github.com/ddavid07/UniMovil/releases/tag/entrega-final-2026-r2). La [memoria de entrega](docs/delivery/final-report.md) resume la evolución, el proceso Scrum, los riesgos, las pruebas, el uso de IA y las contribuciones. Esta versión no está desplegada en producción ni publicada en tiendas.
 
 ## Estructura
 
