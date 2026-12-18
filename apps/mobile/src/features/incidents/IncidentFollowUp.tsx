@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type {
   ConfirmationOutcome,
   IncidentStatus,
   IncidentStatusHistoryItem,
 } from '@unimovil/contracts';
 import type { useAuth } from '../account/AuthProvider';
-import { colors } from '../../shared/theme';
+import { colors, radius, spacing, typography } from '../../shared/theme';
+import { ActionButton, SurfaceCard } from '../../shared/ui';
 import { INCIDENT_STATUS_LABELS, localDate } from './labels';
 
 type SessionRequest = ReturnType<typeof useAuth>['request'];
@@ -54,28 +55,42 @@ export function OwnIncidentDetail({
     };
   }, [path, request, attempt, incidentId, onStatus]);
 
-  if (failed)
+  if (failed) {
     return (
-      <View style={styles.group}>
-        <Text accessibilityRole="alert">
-          No se ha podido cargar el detalle de la incidencia.
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          style={styles.button}
+      <SurfaceCard style={styles.detailCard} tone="surfaceAlt">
+        <View
+          accessible
+          accessibilityLiveRegion="assertive"
+          accessibilityRole="alert"
+          style={styles.errorBanner}
+        >
+          <Text style={styles.errorText}>
+            No se ha podido cargar el detalle de la incidencia.
+          </Text>
+        </View>
+        <ActionButton
+          compact
+          label="Reintentar el detalle"
           onPress={() => {
             setFailed(false);
             setAttempt((value) => value + 1);
           }}
-        >
-          <Text style={styles.buttonText}>Reintentar el detalle</Text>
-        </Pressable>
-      </View>
+          variant="outline"
+        />
+      </SurfaceCard>
     );
-  if (!detail)
-    return <Text accessibilityLiveRegion="polite">Cargando el detalle…</Text>;
+  }
+
+  if (!detail) {
+    return (
+      <Text accessibilityLiveRegion="polite" style={styles.copy}>
+        Cargando el detalle…
+      </Text>
+    );
+  }
+
   return (
-    <View style={styles.group}>
+    <SurfaceCard style={styles.detailCard} tone="surfaceAlt">
       <Text style={styles.heading}>
         Estado actual: {INCIDENT_STATUS_LABELS[detail.status]}
       </Text>
@@ -83,21 +98,23 @@ export function OwnIncidentDetail({
         Historial de cambios
       </Text>
       {detail.statusHistory.length === 0 && (
-        <Text>Todavía no hay cambios de estado.</Text>
+        <Text style={styles.copy}>Todavía no hay cambios de estado.</Text>
       )}
       {detail.statusHistory.map((entry) => (
-        <View key={entry.id}>
-          <Text>
+        <View key={entry.id} style={styles.historyEntry}>
+          <Text style={styles.historyTransition}>
             {localDate(entry.createdAt)} · {INCIDENT_STATUS_LABELS[entry.fromStatus]} →{' '}
             {INCIDENT_STATUS_LABELS[entry.toStatus]}
           </Text>
           {entry.informantResponse ? (
-            <Text>Respuesta para ti: {entry.informantResponse}</Text>
+            <Text style={styles.informantReply}>
+              Respuesta para ti: {entry.informantResponse}
+            </Text>
           ) : null}
         </View>
       ))}
       <ConfirmationForm path={path} status={detail.status} request={request} />
-    </View>
+    </SurfaceCard>
   );
 }
 
@@ -114,6 +131,7 @@ export function ConfirmationForm({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [failed, setFailed] = useState(false);
+
   async function confirm(outcome: ConfirmationOutcome) {
     if (pending.current) return;
     pending.current = true;
@@ -140,56 +158,116 @@ export function ConfirmationForm({
       setBusy(false);
     }
   }
-  if (status === 'closed')
-    return <Text>Esta incidencia está cerrada y ya no admite confirmaciones.</Text>;
+
+  if (status === 'closed') {
+    return (
+      <Text style={styles.copy}>
+        Esta incidencia está cerrada y ya no admite confirmaciones.
+      </Text>
+    );
+  }
+
   return (
     <View style={styles.group}>
       <Text style={styles.heading}>¿Sigue presente el problema?</Text>
-      <Text>
+      <Text style={styles.copy}>
         Tu respuesta es privada y caduca a los 30 días de su última actualización. No
         cambia automáticamente el estado oficial.
       </Text>
       <View style={styles.row}>
-        <Pressable
-          accessibilityRole="button"
+        <ActionButton
+          compact
           disabled={busy}
-          style={styles.button}
+          label="Sigue activo"
           onPress={() => void confirm('still_active')}
-        >
-          <Text style={styles.buttonText}>Sigue activo</Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+          variant="outline"
+        />
+        <ActionButton
+          compact
           disabled={busy}
-          style={styles.button}
+          label="Está solucionado"
           onPress={() => void confirm('resolved')}
-        >
-          <Text style={styles.buttonText}>Está solucionado</Text>
-        </Pressable>
+          variant="tonal"
+        />
       </View>
-      {busy || message ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          accessibilityRole={failed ? 'alert' : undefined}
-        >
-          {busy ? 'Guardando tu confirmación…' : message}
+      {busy ? (
+        <Text accessibilityLiveRegion="polite" style={styles.copy}>
+          Guardando tu confirmación…
         </Text>
+      ) : message ? (
+        <View
+          accessible
+          accessibilityLiveRegion={failed ? 'assertive' : 'polite'}
+          accessibilityRole={failed ? 'alert' : undefined}
+          style={failed ? styles.errorBanner : styles.successBanner}
+        >
+          <Text style={failed ? styles.errorText : styles.successText}>{message}</Text>
+        </View>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { gap: 8 },
-  heading: { color: colors.ink, fontWeight: '700' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  button: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 10,
+  detailCard: {
+    gap: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.universityRedDark,
+    borderColor: colors.divider,
   },
-  buttonText: { color: colors.universityRedDark, fontWeight: '700' },
+  group: {
+    gap: spacing.sm,
+  },
+  heading: {
+    ...typography.secondary,
+    color: colors.ink,
+    fontWeight: '700',
+  },
+  copy: {
+    ...typography.caption,
+    color: colors.muted,
+  },
+  historyEntry: {
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+  },
+  historyTransition: {
+    ...typography.caption,
+    color: colors.ink,
+    fontWeight: '600',
+  },
+  informantReply: {
+    ...typography.caption,
+    color: colors.muted,
+  },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+  },
+  errorBanner: {
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.dangerSoft,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.dangerText,
+  },
+  errorText: {
+    ...typography.caption,
+    color: colors.dangerText,
+    fontWeight: '600',
+  },
+  successBanner: {
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    backgroundColor: colors.successSoft,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.successText,
+  },
+  successText: {
+    ...typography.caption,
+    color: colors.successText,
+    fontWeight: '600',
+  },
 });

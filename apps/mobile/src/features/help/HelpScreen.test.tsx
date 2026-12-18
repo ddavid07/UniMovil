@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Linking, Platform, Pressable } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import appConfig from '../../../app.json';
@@ -193,5 +194,48 @@ describe('HelpScreen and upgrade data preservation (HU-096, HU-098)', () => {
       expect(migrated.distanceUnit).toBe('metric');
       expect(migrated.timeFormat).toBe('24h');
     }
+  });
+
+  it('enforces >= 12px typographic floor, ScreenShell back navigation and semantic support error alert (HU-095, HU-100)', async () => {
+    jest.spyOn(Linking, 'openURL').mockRejectedValueOnce(new Error('unavailable'));
+    const approvedMetadata: ArtifactReleaseMetadata = {
+      appName: 'UniMovil',
+      version: appConfig.expo.version,
+      scheme: 'unimovil',
+      releaseStage: 'development_candidate',
+      supportChannel: {
+        label: 'CAU Movilidad',
+        responsibleTeam: 'Servicio de Movilidad UCM',
+        contactUri: 'https://soporte.ucm.example/unimovil',
+        allowsTechnicalReport: true,
+      },
+    };
+
+    const screen = await render(
+      <PreferencesProvider>
+        <HelpScreen metadata={approvedMetadata} />
+      </PreferencesProvider>,
+    );
+
+    const serializedTree = JSON.stringify(screen.toJSON());
+    const fontSizes = Array.from(
+      serializedTree.matchAll(/"fontSize":(\d+(?:\.\d+)?)/g),
+      (match) => Number(match[1]),
+    );
+    expect(fontSizes.length).toBeGreaterThan(0);
+    expect(Math.min(...fontSizes)).toBeGreaterThanOrEqual(12);
+
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('open-support-channel'));
+    });
+    expect(screen.getByRole('alert')).toBeTruthy();
+    expect(
+      screen.getByText('No se pudo abrir el canal de soporte en este dispositivo.'),
+    ).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.press(screen.getByRole('link', { name: '‹ Volver al campus' }));
+    });
+    expect(router.replace).toHaveBeenCalledWith('/');
   });
 });
