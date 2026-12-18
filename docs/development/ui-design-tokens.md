@@ -46,7 +46,7 @@ Se utiliza la tipografía nativa del sistema sin añadir fuentes externas.
   - `action`: `15 / 22`, peso `600`.
   - `heading`: `18 / 26`, peso `600`.
   - `title`: `24 / 32`, peso `700`.
-- **Reglas de reflow y zoom (`200 %` / `320 px`):** evitar el abuso de `fontWeight: '800'` y evitar `height` fijos en textos, chips o contadores (`minHeight` + `paddingVertical` en su lugar) para permitir la ampliación de texto al `200 %` sin recortes ni solapamientos.
+- **Reglas de reflow y zoom (`200 %` / `320 px`):** evitar el abuso de `fontWeight: '800'` y evitar `height` fijos en textos, chips o contadores (`minHeight` + `paddingVertical` en su lugar) para permitir la ampliación de texto al `200 %` sin recortes ni solapamientos. El cumplimiento del suelo `>= 12 px` y de los ratios AA de tokens se audita automáticamente mediante `apps/mobile/src/shared/ui/design-tokens-audit.test.ts` y `scripts/test/design-tokens.spec.mjs`.
 - **Espaciado (`spacing`):** `xs: 4`, `sm: 8`, `md: 12`, `lg: 16`, `xl: 20`, `xxl: 24`, `section: 32`.
 - **Radios (`radius`):** `sm: 8`, `md: 12`, `lg: 16`, `xl: 24`, `pill: 999`.
 - **Elevación en 3 niveles:**
