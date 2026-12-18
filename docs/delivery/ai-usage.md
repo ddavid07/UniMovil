@@ -2,11 +2,11 @@
 
 ## Herramientas, tareas y límites de la evidencia
 
-El 18/12/2026 el Product Owner comunicó que los cinco integrantes usaron IA generativa en desarrollo y gestión documental. El equipo utilizó ChatGPT y Codex para analizar requisitos, planificar entregas, proponer cambios, diseñar pruebas y depurar fallos de integración. El historial identifica también al agente de GitHub Copilot (`copilot-swe-agent[bot]`). Se comunicó un uso parcial de Antigravity durante el Sprint 13. El historial disponible impide atribuirle un cambio concreto.
+El 18/12/2026 el Product Owner comunicó que los cinco integrantes usaron IA generativa en desarrollo y gestión documental. El equipo utilizó ChatGPT y Codex para analizar requisitos, planificar entregas, proponer cambios, diseñar pruebas y depurar fallos de integración. El historial identifica también al agente de GitHub Copilot (`copilot-swe-agent[bot]`). Asimismo, se empleó Google Antigravity en los Sprints 13 y 14 (`@pablopr06`) para contrastar criterios pendientes del repositorio, implementar el centro de ayuda `/help` y las notas de versión `0.1.0` ([PR #128](https://github.com/ddavid07/UniMovil/pull/128)), migrar pantallas secundarias a tokens y primitivos AA, añadir auditorías tipográficas `>= 12 px` y pruebas web de escalado al `200 %`, y corregir desajustes de parches de Expo SDK 58 en integración continua ([PR #140](https://github.com/ddavid07/UniMovil/pull/140)).
 
 La asistencia en código abarcó interfaces, contratos, migraciones, scripts y pruebas. En la gestión se aplicó al refinamiento de historias, la planificación de incrementos y la revisión cruzada de ADR, riesgos, backlog y documentación. Las PR permiten reconstruir el resultado integrado. La procedencia exacta de cada fragmento, los modelos y sus versiones por persona quedaron sin registrar.
 
-**Cómo leer los casos.** Los cuatro diálogos son ejemplos didácticos nuevos, redactados con asistencia de IA para esta memoria. Tanto las instrucciones como las respuestas son simuladas. Se omiten las conversaciones originales. Cada caso separa la técnica de refinamiento que ilustra de la evidencia real del proyecto. Los enlaces permiten comprobar el trabajo, sin atribuirlo a una herramienta determinada.
+**Cómo leer los casos.** Los casos 1 a 4 son ejemplos didácticos redactados con asistencia de IA para esta memoria (tanto sus instrucciones como sus respuestas son simuladas y separan la técnica de refinamiento de la evidencia real enlazada). Los casos 5 y 6 recogen sesiones reales registradas con Google Antigravity durante los Sprints 13 y 14, conservando las peticiones originales, el refinamiento aplicado, los archivos modificados y su validación en CI.
 
 ## Caso 1 · Un horario nuevo que no debe invalidar el anterior
 
@@ -95,6 +95,46 @@ La asistencia en código abarcó interfaces, contratos, migraciones, scripts y p
 **Qué aporta el segundo turno.** Distribuye la información entre planificación y verificación, con un responsable humano para aceptar el incremento y un procedimiento que otro integrante puede ejecutar.
 
 **Evidencia real.** La [PR #143](https://github.com/ddavid07/UniMovil/pull/143) recoge la aceptación con excepciones. El [plan del Sprint 14](../iterations/sprint-14/README.md) conserva la tarea parcial y los límites de la evidencia.
+
+## Caso 5 · Centro de ayuda, notas de versión y exclusión de `.gitignore` en Antigravity (sesión real, Sprint 13)
+
+**Herramienta:** Google Antigravity (`@pablopr06`).
+
+**Petición inicial**
+
+> «haz un pull y dime como va el sprint 12 y 13 deberia faltar solo lo del developer 4 del sprint 13 dime si es asi»
+
+**Respuesta y contraste del agente**
+
+> El asistente actualizó `main`, cruzó los planes de los Sprints 12 y 13 con el código integrado y confirmó que el Sprint 12 estaba cerrado y que en el Sprint 13 faltaba únicamente el bloque de `HU-096` (pantalla pública `/help`, versión visible y orientación honesta sin canal institucional ficticio) y `HU-098` (notas de versión `0.1.0` vinculadas al artefacto y prueba de conservación de datos en actualización).
+
+**Refinamiento**
+
+> «haz lo que falte del sprint 13 del bloque de developer 4 y subelo para luego hacer yo un merge»
+
+**Resolución técnica y validación**
+
+> Durante la implementación, al verificar `git status`, se detectó que la regla `release/` de `.gitignore` ocultaba el directorio `apps/mobile/src/shared/release/`. En lugar de debilitar `.gitignore`, se renombró el módulo a `apps/mobile/src/shared/version-info/`, manteniendo intactas las exclusiones de artefactos de compilación. Se añadieron `HelpScreen.tsx`, la ruta `/help`, pruebas unitarias de componente y versión (`HelpScreen.test.tsx`, `release.test.ts`), la prueba de conservación de datos en migración (`apps/api/test/upgrade-migration.spec.ts`), el recorrido web de `/help` y `docs/development/release-notes.md`. Se validó localmente con Jest, `api:test`, `test:web` y los checks de CI antes de fusionar la [PR #128](https://github.com/ddavid07/UniMovil/pull/128).
+
+## Caso 6 · Pantallas secundarias AA, escalado al 200 % y depuración de CI en Antigravity (sesión real, Sprint 14)
+
+**Herramienta:** Google Antigravity (`@pablopr06`).
+
+**Petición inicial y acotación de alcance**
+
+> «mirame a ver que falta de los sprints hasta el 14» → «divide lo que me falta del trabajo en varios commits» → «una cosa el sprint review no esta metido no?»
+
+**Respuesta y refinamiento**
+
+> El asistente auditó `docs/iterations/sprint-14/README.md` frente al código de `main` e identificó las brechas técnicas pendientes en `T6` y `T8`: cuatro pantallas/componentes secundarios (`HelpScreen.tsx`, `ResetPasswordScreen.tsx`, `AuthCallbackScreen.tsx`, `IncidentFollowUp.tsx`) aún no usaban `ScreenShell`, `SurfaceCard`, `ActionButton` ni tokens AA; quedaban colores hexadecimales literales fuera de `theme.ts`; faltaba automatizar la auditoría del suelo tipográfico `>= 12 px` (`HU-100.1`) y el smoke test al `200 %` en `/help` y `/reset-password`. Ante la pregunta expresa sobre la Sprint Review, se confirmó que los commits no incluían actas de ceremonias no celebradas para respetar la trazabilidad real del repositorio.
+
+**Segundo refinamiento tras fallo de integración continua**
+
+> Al abrir la PR, GitHub Actions falló en `CI / Quality, platform bundles and web smoke test` y en los builds nativos. El integrante adjuntó la captura del check en rojo: «me ha salido esto que debo hacer». El asistente inspeccionó los logs de la ejecución remota, diagnosticó que `npm run check:expo` (`expo install --check`) rechazaba cuatro parches recién publicados de Expo SDK 58 (`expo ~58.1.4`, `expo-notifications ~58.1.12`, `expo-router ~58.1.1`, `react-native-worklets 0.13.3`) y aplicó `npm exec --workspace=@unimovil/mobile -- expo install --fix` actualizando `apps/mobile/package.json` y `package-lock.json`.
+
+**Validación y evidencia real**
+
+> Tras separar la auditoría estática del sistema de archivos en `scripts/test/design-tokens.spec.mjs` (para respetar `types: []` en `apps/mobile/tsconfig.json`) y añadir `accessible` en los contenedores `accessibilityRole="alert"`, pasaron las 230 pruebas Jest (44 suites), las 14 pruebas de scripts, la matriz web Chromium/Firefox/WebKit con ampliación al `200 %` y los builds limpios Android/iOS en GitHub Actions, integrándose en `main` mediante la [PR #140](https://github.com/ddavid07/UniMovil/pull/140) (`dce6df8`).
 
 ## Supervisión y aprendizaje
 

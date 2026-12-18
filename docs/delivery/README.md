@@ -6,11 +6,12 @@ Esta carpeta reúne la memoria académica de UniMovil y los informes de revisió
 
 - [Memoria de entrega final](final-report.md): evolución del producto, Scrum y sus artefactos, backlog, planificación, riesgos, RTF, estrategia y evidencia de pruebas, uso de IA generativa, contribuciones individuales y límites de la versión `0.1.0`.
 - [Uso de IA generativa](ai-usage.md): herramientas identificables, ejemplos de instrucciones y refinamiento de prompts, supervisión humana y límites de atribución (`RG-10`).
-- [Aportaciones del equipo](pull-requests.md) con 76 PR fusionadas directamente en `main` y tres actualizaciones automáticas.
+- [Aportaciones del equipo](pull-requests.md) con 77 PR fusionadas directamente en `main` y tres actualizaciones automáticas.
 - [Cobertura por archivo](attachments/mobile-coverage.csv) de las pruebas Jest del cliente. El apartado 9.4 de la memoria explica el alcance y la reproducción.
 - Actas recibidas de los grupos [6](../meetings/2026-11-30-rtf-unimovil-grupo-6.md) y [7](../meetings/2026-11-30-rtf-unimovil-grupo-7.md).
 - [Texto del GitHub Release](github-release-notes.md): resumen del snapshot, verificación, límites y adjuntos publicados.
 - [Evolución histórica del Product Backlog](../backlog/history.md): línea base recuperable, historias añadidas o retiradas, prioridades y límites de la reconstrucción de estimaciones.
+- [Acta RTF realizada al Grupo 1](../meetings/2026-11-27-rtf-grupo-1-app-salud.md): revisión documental de la Wiki y gestión de `App Salud / SaludOS` celebrada el 27/11/2026.
 - [Informe RTF realizado al Grupo 2](attachments/rtf-grupo2.pdf): informe de ocho páginas sobre documentación de producto y gestión. No incluye evaluación del código ni ejecución de la aplicación revisada.
 - [Instrucciones de entrega](../assets/course-materials/final-delivery-instructions.pdf): documento del profesor copiado a los materiales del curso; SHA-256 `bcd01890c5e0a466fda5b683883455db88356d63e9ea4a88d08099b1a0e6d65e`.
 
