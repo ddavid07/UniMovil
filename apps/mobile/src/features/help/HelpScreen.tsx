@@ -1,15 +1,9 @@
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import {
-  Linking,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { usePreferences } from '../../shared/preferences/PreferencesContext';
+import { colors, radius, spacing, typography } from '../../shared/theme';
+import { ActionButton, ScreenShell, SurfaceCard } from '../../shared/ui';
 import {
   buildTechnicalDiagnosticSummary,
   getArtifactReleaseMetadata,
@@ -17,7 +11,6 @@ import {
   getFaqEntries,
   type ArtifactReleaseMetadata,
 } from '../../shared/version-info';
-import { colors } from '../../shared/theme';
 
 export interface HelpScreenProps {
   metadata?: ArtifactReleaseMetadata;
@@ -73,21 +66,27 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page}>
+    <ScreenShell onBackToCampus={() => router.replace('/')}>
       <View style={styles.topBar}>
-        <Pressable accessibilityRole="link" onPress={() => router.replace('/')}>
-          <Text style={styles.navLink}>{t('navBackToCampus')}</Text>
-        </Pressable>
         <View style={styles.topBarLinks}>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/account')}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/account')}
+            style={styles.navLinkTouch}
+          >
             <Text style={styles.navLink}>{t('navAccount')}</Text>
           </Pressable>
-          <Pressable accessibilityRole="link" onPress={() => router.push('/incidents')}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push('/incidents')}
+            style={styles.navLinkTouch}
+          >
             <Text style={styles.navLink}>{t('navIncidents')}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="link"
             onPress={() => router.push('/notices' as Href)}
+            style={styles.navLinkTouch}
           >
             <Text style={styles.navLink}>{t('navNotices')}</Text>
           </Pressable>
@@ -102,7 +101,7 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
         <Text style={styles.copy}>{t('helpIntro')}</Text>
       </View>
 
-      <View style={styles.card} testID="artifact-version-card">
+      <SurfaceCard style={styles.card} testID="artifact-version-card">
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('helpArtifactTitle')}
         </Text>
@@ -117,9 +116,9 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
         <Text style={styles.stageNotice} testID="release-stage-notice">
           {stageLabel}
         </Text>
-      </View>
+      </SurfaceCard>
 
-      <View style={styles.card} testID="faq-section">
+      <SurfaceCard style={styles.card} testID="faq-section">
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('helpFaqTitle')}
         </Text>
@@ -139,12 +138,17 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
                   accessibilityState={{ expanded }}
                   aria-expanded={expanded}
                   onPress={() => toggleFaq(entry.id)}
-                  style={styles.faqQuestionButton}
+                  style={({ pressed }) => [
+                    styles.faqQuestionButton,
+                    pressed && styles.faqQuestionPressed,
+                  ]}
                 >
                   <Text style={styles.faqQuestionText}>{entry.question}</Text>
                   <Text
+                    accessible={false}
                     accessibilityElementsHidden
                     importantForAccessibility="no"
+                    aria-hidden
                     style={styles.faqToggleIndicator}
                   >
                     {expanded ? '−' : '+'}
@@ -167,9 +171,9 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
             );
           })}
         </View>
-      </View>
+      </SurfaceCard>
 
-      <View style={styles.card} testID="support-section">
+      <SurfaceCard style={styles.card} testID="support-section">
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('helpSupportTitle')}
         </Text>
@@ -183,18 +187,14 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
             <Text selectable style={styles.diagnosticCode} testID="diagnostic-summary">
               {diagnosticSummary}
             </Text>
-            <Pressable
-              accessibilityRole="link"
+            <ActionButton
+              label={t('helpSupportOpenChannel')}
               onPress={() =>
                 void openSupportChannel(activeMetadata.supportChannel!.contactUri)
               }
-              style={styles.primaryButton}
               testID="open-support-channel"
-            >
-              <Text style={styles.primaryButtonText}>
-                {t('helpSupportOpenChannel')}
-              </Text>
-            </Pressable>
+              variant="primary"
+            />
           </View>
         ) : (
           <Text style={styles.copy} testID="support-unconfigured-notice">
@@ -205,13 +205,18 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
           <Text style={styles.warningText}>{t('helpSupportCredentialsWarning')}</Text>
         </View>
         {supportOpenError ? (
-          <Text accessibilityRole="alert" style={styles.errorText}>
-            {supportOpenError}
-          </Text>
+          <View
+            accessible
+            accessibilityLiveRegion="assertive"
+            accessibilityRole="alert"
+            style={styles.errorBanner}
+          >
+            <Text style={styles.errorText}>{supportOpenError}</Text>
+          </View>
         ) : null}
-      </View>
+      </SurfaceCard>
 
-      <View style={styles.card} testID="release-notes-section">
+      <SurfaceCard style={styles.card} testID="release-notes-section">
         <Text accessibilityRole="header" style={styles.sectionTitle}>
           {t('helpReleaseNotesTitle')}
         </Text>
@@ -257,231 +262,207 @@ export function HelpScreen({ metadata }: HelpScreenProps) {
             </Text>
           </View>
         ))}
-      </View>
-    </ScrollView>
+      </SurfaceCard>
+    </ScreenShell>
   );
 }
 
 const styles = StyleSheet.create({
-  page: {
-    width: '100%',
-    maxWidth: 900,
-    alignSelf: 'center',
-    gap: 14,
-    padding: 18,
-    paddingBottom: 60,
-  },
   topBar: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     alignItems: 'center',
-    gap: 8,
-    minHeight: 42,
+    gap: spacing.sm,
   },
   topBarLinks: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 12,
+    gap: spacing.md,
+  },
+  navLinkTouch: {
+    minHeight: 44,
+    justifyContent: 'center',
   },
   navLink: {
-    color: colors.universityRedDark,
-    fontSize: 13,
-    fontWeight: '700',
+    ...typography.action,
+    color: colors.brandStrong,
+    textDecorationLine: 'underline',
   },
   header: {
-    gap: 6,
-    paddingBottom: 4,
+    gap: spacing.xs,
   },
   eyebrow: {
-    color: colors.universityRedDark,
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.1,
+    ...typography.caption,
+    color: colors.brandStrong,
+    fontWeight: '700',
+    letterSpacing: 0.8,
   },
   pageTitle: {
+    ...typography.title,
     color: colors.ink,
-    fontSize: 24,
-    fontWeight: '800',
   },
   copy: {
+    ...typography.secondary,
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: 19,
   },
   card: {
-    gap: 12,
-    padding: 16,
-    borderRadius: 16,
+    gap: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.divider,
   },
   sectionTitle: {
+    ...typography.heading,
     color: colors.ink,
-    fontSize: 17,
-    fontWeight: '800',
   },
   subheading: {
+    ...typography.secondary,
     color: colors.ink,
-    fontSize: 13,
-    fontWeight: '800',
-    marginTop: 4,
+    fontWeight: '700',
+    marginTop: spacing.xs,
   },
   versionRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
-    gap: 8,
+    gap: spacing.sm,
   },
   versionBadge: {
-    color: colors.universityRedDark,
-    backgroundColor: '#F2E3E7',
-    fontSize: 13,
-    fontWeight: '800',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
+    ...typography.secondary,
+    color: colors.brandStrong,
+    backgroundColor: colors.brandSoft,
+    fontWeight: '700',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
   },
   metaChip: {
+    ...typography.caption,
     color: colors.ink,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.border,
-    fontSize: 12,
+    borderColor: colors.controlBorder,
     fontWeight: '600',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 999,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
   },
   stageNotice: {
+    ...typography.caption,
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: 18,
     fontWeight: '600',
   },
   faqList: {
-    gap: 10,
+    gap: spacing.sm,
   },
   faqItem: {
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    backgroundColor: colors.canvas,
+    borderColor: colors.controlBorder,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceAlt,
     overflow: 'hidden',
   },
   faqQuestionButton: {
-    minHeight: 44,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
     backgroundColor: colors.surface,
   },
+  faqQuestionPressed: {
+    backgroundColor: colors.primarySoft,
+  },
   faqQuestionText: {
+    ...typography.secondary,
     flex: 1,
     minWidth: 0,
     color: colors.ink,
-    fontSize: 14,
     fontWeight: '700',
-    lineHeight: 20,
   },
   faqToggleIndicator: {
-    color: colors.universityRedDark,
-    fontSize: 16,
-    fontWeight: '800',
+    ...typography.heading,
+    color: colors.primary,
   },
   faqBody: {
-    gap: 10,
-    padding: 12,
+    gap: spacing.sm,
+    padding: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.hairline,
+    borderTopColor: colors.divider,
   },
   limitBox: {
-    padding: 10,
-    borderRadius: 10,
+    padding: spacing.md,
+    borderRadius: radius.sm,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.divider,
   },
   limitPrefix: {
     color: colors.ink,
-    fontWeight: '800',
+    fontWeight: '700',
   },
   limitText: {
+    ...typography.caption,
     color: colors.muted,
-    fontSize: 12,
-    lineHeight: 18,
   },
   supportConfigured: {
-    gap: 10,
+    gap: spacing.sm,
   },
   diagnosticCode: {
+    ...typography.caption,
     color: colors.ink,
-    backgroundColor: colors.canvas,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 10,
-    fontSize: 12,
+    borderColor: colors.controlBorder,
+    borderRadius: radius.sm,
+    padding: spacing.md,
     fontWeight: '600',
   },
-  primaryButton: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    backgroundColor: colors.universityRedDark,
-  },
-  primaryButtonText: {
-    color: colors.surface,
-    fontSize: 13,
-    fontWeight: '800',
-  },
   warningBox: {
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: colors.canvas,
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.divider,
   },
   warningText: {
+    ...typography.caption,
     color: colors.ink,
-    fontSize: 12,
-    lineHeight: 18,
+  },
+  errorBanner: {
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.dangerSoft,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.dangerText,
   },
   errorText: {
-    padding: 12,
-    borderRadius: 10,
-    color: colors.error,
-    backgroundColor: '#FCE8EC',
-    fontSize: 13,
+    ...typography.secondary,
+    color: colors.dangerText,
+    fontWeight: '600',
   },
   releaseEntry: {
-    gap: 10,
+    gap: spacing.sm,
   },
   releaseHeaderRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
+    gap: spacing.sm,
   },
   releaseVersionHeading: {
+    ...typography.action,
     color: colors.ink,
-    fontSize: 15,
-    fontWeight: '800',
   },
   bulletList: {
-    gap: 6,
+    gap: spacing.xs,
   },
   bulletItem: {
+    ...typography.secondary,
     color: colors.muted,
-    fontSize: 13,
-    lineHeight: 19,
   },
 });
