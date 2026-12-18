@@ -11,7 +11,7 @@ Snapshot final del repositorio para la entrega de Ingeniería del Software I (cu
 
 ## Verificación del incremento
 
-La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/44 suites, 104 de API, 27 de administración y 14 de scripts; pasaron los checks de calidad, las exportaciones, integración local Supabase y matriz Chromium/Firefox/WebKit. CI también compiló Android y compiló/instaló/arrancó iOS en simulador. La PR #143 de cierre documental pasó los checks requeridos de calidad/plataformas/navegador y análisis estático. La [evidencia detallada](../iterations/sprint-14/verification.md) separa estos resultados por ejecución.
+La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/44 suites, 104 de API, 27 de administración y 14 de scripts; pasaron los checks de calidad, las exportaciones, integración local Supabase y matriz Chromium/Firefox/WebKit. CI también compiló Android y compiló/instaló/arrancó iOS en simulador. La PR #143 de cierre documental pasó los checks requeridos de calidad/plataformas/navegador y análisis estático. La [evidencia detallada](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/iterations/sprint-14/verification.md) separa estos resultados por ejecución.
 
 ## Límites conocidos
 
@@ -22,9 +22,9 @@ La CI del incremento de código `dce6df8` (PR #140) registró 230 pruebas Jest/4
 
 ## Documentación y adjuntos
 
-- [Memoria de entrega final](final-report.md)
-- [Notas de versión del artefacto](../development/release-notes.md)
-- [Informe RTF realizado al Grupo 2](attachments/rtf-grupo2.pdf)
-- [Instrucciones oficiales de entrega](../assets/course-materials/final-delivery-instructions.pdf)
+- [Memoria de entrega final](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/delivery/final-report.md)
+- [Notas de versión del artefacto](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/development/release-notes.md)
+- [Informe RTF realizado al Grupo 2](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/delivery/attachments/rtf-grupo2.pdf)
+- [Instrucciones oficiales de entrega](https://github.com/ddavid07/UniMovil/blob/v0.1.0/docs/assets/course-materials/final-delivery-instructions.pdf)
 
 GitHub proporciona los archivos ZIP y TAR del código fuente asociados a este tag. Esta release no altera ni reescribe el historial previo del repositorio.
