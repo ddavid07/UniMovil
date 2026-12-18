@@ -139,10 +139,10 @@ Tras inspeccionar el incremento de código integrado en `dce6df8`, el Product Ow
 
 ### Sprint Review
 
-No consta como celebrada. La inspección del Product Owner que sustenta la aceptación anterior no se registra como una Sprint Review del equipo o con stakeholders. Si se celebra una Review, registrar los participantes, la inspección del incremento y los cambios acordados en un acta real.
+No consta acta contemporánea de reunión con stakeholders para los Sprints 1–14. La inspección documentada del incremento `dce6df8` y la aceptación del Product Owner del 18/12/2026 (con la excepción acotada de `HU-095.4` y `HU-100.2`) quedan consolidadas en la tabla de [Sprint Reviews y Retrospectiva final](../../delivery/sprint-reviews-and-retrospectives.md).
 
 ### Sprint Retrospective
 
-No consta como celebrada y no se atribuyen acciones de mejora a una retrospectiva inexistente. Para una retrospectiva real, el equipo puede revisar la regresión del marcador a 320 px y planificar con antelación la disponibilidad de dispositivos Android e iOS; cualquier acción acordada se registrará tras la sesión.
+No constan actas contemporáneas de retrospectivas para los Sprints 1–13. La **retrospectiva honesta de cierre del Sprint 14 y balance del cuatrimestre** (trabajo concentrado en picos en lugar de ritmo diario, falta de comunicación interna, omisión de ceremonias/actas `M-02`, infrautilización de Issues/Projects y estimaciones, pruebas físicas tardías y plan concreto de cambios) está recogida en [Sprint Reviews y Retrospectiva final](../../delivery/sprint-reviews-and-retrospectives.md#22-retrospectiva-final-de-cierre-sprint-14-y-balance-del-cuatrimestre--18122026) como borrador honesto de cierre del 18/12/2026.
 
 Las [actas](../../meetings/) contendrán únicamente reuniones celebradas. Se aplica el [tema 3.1](../../assets/course-materials/lecture-notes/topic-03-1-agile-and-scrum.pdf) sobre inspección y adaptación del backlog (pp. 34–36), mejora del equipo (pp. 37–39) e incremento y Definición de Terminado (pp. 48–51).

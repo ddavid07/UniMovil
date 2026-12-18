@@ -5,8 +5,9 @@ Esta carpeta reúne la memoria académica de UniMovil y los informes de revisió
 ## Documentos
 
 - [Memoria de entrega final](final-report.md): evolución del producto, Scrum y sus artefactos, backlog, planificación, riesgos, RTF, estrategia y evidencia de pruebas, uso de IA generativa, contribuciones individuales y límites de la versión `0.1.0`.
+- [Sprint Reviews y Retrospectiva final](sprint-reviews-and-retrospectives.md): balance consolidado de inspección de los Sprints 1–14 y autocrítica honesta de cierre (ritmo diario, comunicación, ceremonias, estimación, pruebas físicas e IA) con plan de mejora accionable.
 - [Uso de IA generativa](ai-usage.md): herramientas identificables, ejemplos de instrucciones y refinamiento de prompts, supervisión humana y límites de atribución (`RG-10`).
-- [Aportaciones del equipo](pull-requests.md) con 77 PR fusionadas directamente en `main` y tres actualizaciones automáticas.
+- [Aportaciones del equipo](pull-requests.md) con 78 PR fusionadas directamente en `main` y tres actualizaciones automáticas.
 - [Cobertura por archivo](attachments/mobile-coverage.csv) de las pruebas Jest del cliente. El apartado 9.4 de la memoria explica el alcance y la reproducción.
 - Actas recibidas de los grupos [6](../meetings/2026-11-30-rtf-unimovil-grupo-6.md) y [7](../meetings/2026-11-30-rtf-unimovil-grupo-7.md).
 - [Texto del GitHub Release](github-release-notes.md): resumen del snapshot, verificación, límites y adjuntos publicados.

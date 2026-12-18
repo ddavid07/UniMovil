@@ -8,6 +8,7 @@ Segunda edición de la entrega para la entrega de Ingeniería del Software I (cu
 - API NestJS, aplicación administrativa React/Vite, contratos TypeScript compartidos y entorno local Supabase.
 - Catálogo de 70 historias de usuario, Product Backlog, 14 planes/cierres de Sprint, ADR, riesgos, pruebas y memoria de entrega.
 - Memoria y anexos en PDF, incluidos los 14 Sprint Backlogs, 70 historias con 359 criterios, las dos RTF recibidas y 13 fichas de riesgo. Se incluyen también el acta de la RTF emitida al Grupo 1 y el informe de la RTF emitida al Grupo 2.
+- Balance consolidado de Sprint Reviews (S1–S14) y autocrítica honesta de cierre (Sprint Retrospective final del 18/12/2026) con plan de mejora accionable, distinguiéndolos explícitamente de actas de reuniones no celebradas.
 - Cuatro diálogos didácticos simulados y dos casos reales registrados con Antigravity (Sprints 13 y 14) para explicar el refinamiento de instrucciones de IA. Los ejemplos simulados se distinguen explícitamente de las sesiones y resultados comprobados.
 
 ## Verificación del incremento
@@ -28,6 +29,7 @@ El 18/12 se repitieron las 230 pruebas de Jest sobre el código de la PR #147. L
 ## Documentación y adjuntos
 
 - [Memoria de entrega final](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/delivery/final-report.md)
+- [Sprint Reviews y Retrospectiva final](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/delivery/sprint-reviews-and-retrospectives.md)
 - [Notas de versión del artefacto](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/development/release-notes.md)
 - [Acta RTF realizada al Grupo 1](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/meetings/2026-11-27-rtf-grupo-1-app-salud.md)
 - [Informe RTF realizado al Grupo 2](https://github.com/ddavid07/UniMovil/blob/entrega-final-2026-r2/docs/delivery/attachments/rtf-grupo2.pdf)
