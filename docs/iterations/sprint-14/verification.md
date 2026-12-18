@@ -76,6 +76,19 @@ En Chromium 159.0.8154.6 se usó un perfil de prueba, datos simulados y teselas 
 
 Se comprobó el foco visible en [la pestaña de Avisos](../../assets/sprint-14/notice-focus-200.png) y en [el botón de reintento del mapa](../../assets/sprint-14/map-retry-200.png). En esas vistas el ancho del documento coincidió con el de la ventana.
 
+### Cobertura completa de pantallas secundarias y auditoría `>= 12 px` · 18/12/2026
+
+Para cerrar las brechas visuales residuales tras cruzar el Sprint 13 (`#128`) con los cortes `14.1`–`14.4` y `#136`:
+
+- **Pantallas y subvistas secundarias unificadas (`HU-100.1`, `HU-100.3`, `HU-100.4`):** se migraron `HelpScreen.tsx` (`/help`), `ResetPasswordScreen.tsx` (`/reset-password`), `AuthCallbackScreen.tsx` (`/auth/callback`) e `IncidentFollowUp.tsx` a `ScreenShell`, `SurfaceCard`, `ActionButton`, `StateBanner` y tokens semánticos (`brandSoft`, `dangerSoft`/`dangerText`, `successSoft`/`successText`, `warningSoft`/`warningText`, `controlBorder >= 3:1`), eliminando el único texto inferior a `12 px` restante en el cliente (`10 px` en `/help`) y los colores hexadecimales residuales en `AccountScreen.tsx`, `CampusScreen.tsx` y `PlaceCategoryFilters.tsx`.
+- **Auditoría automatizada de suelo tipográfico y contraste AA:** se incorporaron `apps/mobile/src/shared/ui/design-tokens-audit.test.ts` y `scripts/test/design-tokens.spec.mjs`, que verifican automáticamente la ausencia de tamaños `< 12 px` en todos los archivos de `apps/mobile/src` y `apps/admin/src`, además de ratios WCAG 2.2 AA (`>= 4,5:1` en texto sobre fondos suaves y `>= 3:1` en `controlBorder`).
+- **Resultados verificados tras la ampliación:**
+  - `npm run lint` y `npm run typecheck` (4 workspaces): en verde.
+  - `npm run test:ci`: **44 suites / 230 pruebas** Jest en verde (incluidas las nuevas suites `ResetPasswordScreen.test.tsx`, `AuthCallbackScreen.test.tsx`, `IncidentFollowUp.test.tsx`, `design-tokens-audit.test.ts` y la ampliación de `HelpScreen.test.tsx`).
+  - `npm run test:scripts`: **4 archivos / 14 pruebas** en verde; `npm run admin:test`: **27 pruebas** en verde; `npm run api:test`: **104 pruebas** en verde.
+  - `npm run export:web`, `npm run admin:build` y `npm run build:verify -- --require-dist`: en verde (`9` rutas estáticas).
+  - `npm run test:web` y `npm run test:admin-web`: en verde en `1280 × 800`, `390 × 844` y `320 × 640`, incluyendo comprobación de texto al `200 %` (`checkDoubledText`), ausencia de desbordamiento horizontal y navegación por teclado (`Enter`) en `/help` y `/reset-password`.
+
 ## Límites y seguimiento
 
 T8 queda parcial. Falta completar la revisión manual de los flujos y comprobar la interfaz nativa con TalkBack en Android y VoiceOver en iOS. En el equipo Windows de la prueba no había dispositivos conectados ni simuladores nativos disponibles. Una compilación correcta por sí sola no acredita accesibilidad.
