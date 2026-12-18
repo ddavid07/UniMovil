@@ -13,7 +13,7 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 
 ## Organización y orden
 
-- La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–12 permanecen en las tablas de prioridad con su estado cerrado y evidencia para mantener la trazabilidad.
+- La primera sección conserva las historias trabajadas en los Sprints 1–7; las historias de los Sprints 8–14 permanecen en las tablas de prioridad con su estado actual y evidencia para mantener la trazabilidad.
 - Los números expresan la ordenación del backlog. La prioridad orienta la importancia funcional, pero no reemplaza el orden que mantiene el Product Owner.
 - Los Sprints 8–14 están cerrados con aceptación de producto y límites específicos registrados. Sprint 14 se aceptó con T8 parcial; `HU-095.4` y la comprobación nativa de `HU-100.2` siguen en el backlog. Los criterios abiertos de Sprint 13 también permanecen registrados; véase su [cierre](../iterations/sprint-13/README.md).
 - La columna Puntos usa un guion cuando el repositorio no registra un valor vigente para esa historia. No se heredan valores de un backlog anterior.
@@ -21,10 +21,9 @@ No se duplican aquí los criterios completos: cada elemento enlaza con su ficha.
 ## Estados y evidencia
 
 - **Implementada y publicada:** el trabajo está incluido en `main`; la fila remite al resultado del Sprint que documenta alcance y comprobaciones.
-- **Corte implementado, historia abierta:** hay comportamiento útil publicado, pero queda un criterio, una fuente o una validación pendiente. HU-024 y HU-097 conservan expresamente esta condición.
-- **Cerrada en Sprint 12:** incremento integrado y aceptado; el plan registra sus comprobaciones, excepción nativa y riesgo residual.
-- **Refinada por el Product Owner:** criterios y reglas de producto aclarados; el plan de Sprint registra selección, evidencia y estado real del incremento.
-- **Fuera del horizonte actual:** no está propuesta para un Sprint; su finalidad, privacidad o fuente de datos necesita resolverse antes de priorizarla.
+- **Corte implementado, historia abierta:** hay comportamiento útil publicado y aceptado parcialmente, pero queda un criterio, una fuente o una validación pendiente (`HU-024`, `HU-095.4`, `HU-096.3/.4`, `HU-097`, `HU-098.4` física y parte nativa de `HU-100.2`).
+- **Cerrada / aceptada en Sprint 8–14:** incremento integrado y aceptado por el Product Owner; el plan de cada Sprint registra sus comprobaciones, excepciones y riesgo residual.
+- **Fuera del horizonte actual:** no está propuesta para un Sprint; su finalidad, privacidad o fuente de datos necesita resolverse antes de priorizarla (`HU-028`, `HU-078`, `HU-079`).
 
 La publicación del código no convierte automáticamente en satisfechos los criterios pendientes ni implica que exista un servicio de producción. Las incidencias de prueba usan datos sintéticos, y las excepciones de validación nativa iOS se describen en los planes correspondientes.
 

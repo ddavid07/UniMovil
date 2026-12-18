@@ -23,15 +23,15 @@ Puede consultar mapa, lugares, búsqueda, rutas disponibles y transporte públic
 
 ### Usuario registrado
 
-Puede gestionar su cuenta, consultar y borrar sus datos y guardar favoritos privados. Los Sprints 6–7 amplían el alcance con el envío e historial privado de incidencias. La relación opcional con la UCM es un dato de perfil y no concede permisos de gestión.
+Puede gestionar su cuenta, consultar y borrar sus datos y guardar favoritos privados. Los Sprints 6–7 amplían el alcance con el envío e historial privado de incidencias, y el Sprint 12 incorpora preferencias de movilidad, idioma y presentación, rutas guardadas, historial reciente con `opt-out`, enlaces compartidos `v=1` sin PII y buzón privado de notificaciones. La relación opcional con la UCM es un dato de perfil y no concede permisos de gestión.
 
 ### Gestor
 
-El modelo de producto prevé revisar incidencias y mantener avisos o información de movilidad. La interfaz de gestión y la asignación de permisos todavía no están implementadas; sus primeros cortes aparecen en los planes de Sprints 8–11.
+Puede revisar y moderar incidencias, gestionar avisos oficiales, mantener el catálogo de lugares/categorías, recursos de accesibilidad, salud de datos y transporte/importación GTFS mediante la aplicación administrativa `apps/admin` (Sprints 8–11). La autorización se valida en el servidor y la operación institucional en producción sigue fuera de este entorno local.
 
 ### Administrador
 
-El modelo prevé administrar cuentas, roles, fuentes y configuración global. Es alcance futuro y debe estar protegido por autorización de servidor; no existe aún una aplicación administrativa implementada.
+Además de las capacidades de gestión, administra cuentas y roles (`user`/`manager`/`admin` con protección atómica del último administrador activo) y consulta la auditoría inmutable en `apps/admin` (Sprints 8–11), protegido siempre por autorización de servidor. La configuración operativa de producción queda fuera del entorno local.
 
 ## 4. Principios del producto
 
@@ -50,15 +50,15 @@ El modelo prevé administrar cuentas, roles, fuentes y configuración global. Es
 
 - **Android e iOS:** cliente móvil Expo/React Native con Expo Router y MapLibre React Native.
 - **Navegador:** cliente público Expo Web/React Native Web con Leaflet en el mapa.
-- **Administración:** cliente separado previsto en la arquitectura y en planes futuros; no está implementado.
+- **Administración:** aplicación separada en React y Vite (`apps/admin`), implementada e integrada en los Sprints 8–11 y pulida visualmente en el Sprint 14.
 
-El producto se ofrece en Android, iOS y web. La exportación web actual y la validación Android constan en los planes de Sprint; no se ha realizado validación nativa iOS en los Sprints 1–7 por falta de macOS/Xcode. La exportación del bundle iOS no sustituye un build nativo.
+El producto se ofrece en Android, iOS y web. La matriz web automatizada cubre Chromium, Firefox y WebKit en `1280 × 800`, `390 × 844` y reflow `320 × 640` (`ADR-0024`), y CI ejecuta compilación Android y arranque en simulador iOS (`macos-latest`). Las excepciones históricas de validación nativa (Sprints 1–12) y los recorridos manuales pendientes en dispositivos físicos (TalkBack/VoiceOver de `HU-095.4`, inspección nativa de mapa de `HU-100.2` e instalación app-sobre-app de `HU-098.4`) constan en los planes de Sprint. La exportación del bundle JavaScript no sustituye un build ni una prueba física nativa.
 
 ## 6. Estado del producto y límites de operación
 
-Los incrementos de los Sprints 1–7 están incorporados a main mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Comprenden mapa y búsqueda, ubicación puntual y filtros, cliente web, rutas peatonales y transporte estático, recursos de movilidad, cuentas, favoritos e incidencias.
+Los incrementos de los Sprints 1–14 están integrados en `main` (`PR #50` para Sprints 1–7 y cierre progresivo de Sprints 8–14 con aceptación del Product Owner y excepciones trazadas). Comprenden mapa y búsqueda, ubicación puntual y filtros, cliente web adaptable, rutas peatonales y transporte estático EMT, recursos de movilidad, cuentas, favoritos, incidencias, avisos oficiales, aplicación administrativa (`apps/admin`) con catálogo/accesibilidad/roles/GTFS/auditoría, personalización y buzón de notificaciones, resiliencia, accesibilidad AA, `/help` y pulido visual.
 
-El desarrollo de cuentas e incidencias utiliza Supabase local y datos sintéticos. No existe una instancia Supabase remota configurada, SMTP gestionado ni un proceso institucional de moderación. La consulta pública de incidencias se verifica con datos sintéticos; no representa reportes reales. Las limitaciones restantes y los planes Sprints 8–14 se mantienen en el [Product Backlog](../backlog/product-backlog.md) y el [índice de Iterations](../iterations/README.md).
+El desarrollo y las pruebas integradas utilizan Supabase local y datos sintéticos. No existe una instancia Supabase remota configurada, SMTP gestionado, canal institucional de soporte aprobado (`HU-096.3/.4`) ni un proceso institucional de moderación en producción. La consulta pública de incidencias se verifica con datos sintéticos; no representa reportes reales. Las limitaciones vigentes, criterios abiertos (`HU-024`, `HU-095.4`, `HU-096.3/.4`, `HU-097`, `HU-098.4`, `HU-100.2`) y trabajo futuro se mantienen en el [Product Backlog](../backlog/product-backlog.md) y el [índice de Iteraciones](../iterations/README.md).
 
 ## 7. Documentos relacionados
 
