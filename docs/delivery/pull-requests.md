@@ -1,6 +1,6 @@
 # Aportaciones y pull requests por integrante
 
-Consulta de GitHub del 18/12/2026, hasta la [PR #148](https://github.com/ddavid07/UniMovil/pull/148). Se incluyen solo las PR fusionadas directamente en `main`. El número identifica la propuesta y la fecha indica su integración (UTC). Las PR intermedias hacia otras ramas quedan fuera del recuento, y una única PR puede integrar varios commits atómicos (por ejemplo, `#140` reúne 16 commits). El autor de la propuesta puede haber trabajado con otros integrantes. Los títulos se conservan tal y como constan en GitHub.
+Consulta de GitHub del 18/12/2026, hasta la [PR #149](https://github.com/ddavid07/UniMovil/pull/149). Se incluyen solo las PR fusionadas directamente en `main`. El número identifica la propuesta y la fecha indica su integración (UTC). Las PR intermedias hacia otras ramas quedan fuera del recuento, y una única PR puede integrar varios commits atómicos (por ejemplo, `#140` reúne 16 commits). El autor de la propuesta puede haber trabajado con otros integrantes. Los títulos se conservan tal y como constan en GitHub.
 
 ## Daniel David · Product Owner y Developer
 
@@ -89,7 +89,7 @@ Consulta de GitHub del 18/12/2026, hasta la [PR #148](https://github.com/ddavid0
 
 ## Pablo Palacios Rico · Developer
 
-[`@pablopr06`](https://github.com/pablopr06) · 5 PR (21 commits integrados en `main`). Implementó la consulta pública de avisos (`HU-016`, `HU-058`), las pruebas de interfaz web y administrativa del catálogo en el Sprint 10 y la comunicación de vigencia y origen manual/GTFS del transporte en cliente. En el Sprint 13 desarrolló el centro de ayuda `/help`, `version-info`, pruebas de conservación de datos en actualización y notas de versión `0.1.0`; en el Sprint 14 migró las pantallas secundarias (`/help`, `/reset-password`, `/auth/callback`, `IncidentFollowUp`) a primitivos y tokens AA, eliminó hex residuales, automatizó la auditoría tipográfica `>= 12 px`, añadió pruebas web de ampliación al `200 %` y alineó parches de Expo SDK 58 en CI. Participó como revisor en la RTF al Grupo 1 y como revisado ante el Grupo 7.
+[`@pablopr06`](https://github.com/pablopr06) · 6 PR (24 commits integrados en `main`). Implementó la consulta pública de avisos (`HU-016`, `HU-058`), las pruebas de interfaz web y administrativa del catálogo en el Sprint 10 y la comunicación de vigencia y origen manual/GTFS del transporte en cliente. En el Sprint 13 desarrolló el centro de ayuda `/help`, `version-info`, pruebas de conservación de datos en actualización y notas de versión `0.1.0`; en el Sprint 14 migró las pantallas secundarias (`/help`, `/reset-password`, `/auth/callback`, `IncidentFollowUp`) a primitivos y tokens AA, eliminó hex residuales, automatizó la auditoría tipográfica `>= 12 px`, añadió pruebas web de ampliación al `200 %` y alineó parches de Expo SDK 58 en CI. Participó como revisor en la RTF al Grupo 1 y como revisado ante el Grupo 7; incorporó el acta del Grupo 1, los casos reales de Antigravity y los apartados 2.2, 2.5, 3 y 5 en la memoria final.
 
 | PR                                                    | Integración | Título                                                                                                            |
 | ----------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -98,6 +98,7 @@ Consulta de GitHub del 18/12/2026, hasta la [PR #148](https://github.com/ddavid0
 | [#99](https://github.com/ddavid07/UniMovil/pull/99)   | 2026-12-02  | feat(HU-072,HU-074,HU-075,HU-080): reflejar vigencia GTFS, origen manual/EMT y bajas de transporte en móvil y web |
 | [#128](https://github.com/ddavid07/UniMovil/pull/128) | 2026-12-14  | Feat/sprint 13 help release notes and docs                                                                        |
 | [#140](https://github.com/ddavid07/UniMovil/pull/140) | 2026-12-18  | Feat/sprint 14 secondary screens tokens and qa                                                                    |
+| [#149](https://github.com/ddavid07/UniMovil/pull/149) | 2026-12-18  | Docs/complete rtf antigravity and contributions                                                                   |
 
 ## Charlie Fox · Developer
 
