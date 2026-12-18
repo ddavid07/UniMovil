@@ -32,6 +32,6 @@ El registro del Sprint 13 contiene el refinamiento, los incrementos integrados y
 
 ## Sprint activo
 
-- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md): cortes 14.1–14.4 y seguimiento #133 integrados; HU-100 aprobada/refinada por el PO; T8 y aceptación final pendientes.
+- [Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA](sprint-14/README.md): integrado hasta #140. [T8 parcial y aceptación del incremento pendiente](sprint-14/README.md#incremento-y-cierre).
 
 Las actas de reuniones se mantienen en [`../meetings/`](../meetings/) y registran únicamente reuniones celebradas; los planes de Sprint no las sustituyen.

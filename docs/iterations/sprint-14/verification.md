@@ -1,4 +1,4 @@
-# Sprint 14 · Verificación de los cortes 14.2 a 14.4
+# Sprint 14 · Verificación de los cortes y del incremento integrado
 
 El 15 de diciembre de 2026 se comprobó en Windows el incremento conjunto sobre `41887c7`. La evidencia corresponde al trabajo de desarrollo de [T3 a T8](README.md). La aceptación de HU-100 corresponde al Product Owner.
 
@@ -89,10 +89,37 @@ Para cerrar las brechas visuales residuales tras cruzar el Sprint 13 (`#128`) co
   - `npm run export:web`, `npm run admin:build` y `npm run build:verify -- --require-dist`: en verde (`9` rutas estáticas).
   - `npm run test:web` y `npm run test:admin-web`: en verde en `1280 × 800`, `390 × 844` y `320 × 640`, incluyendo comprobación de texto al `200 %` (`checkDoubledText`), ausencia de desbordamiento horizontal y navegación por teclado (`Enter`) en `/help` y `/reset-password`.
 
-## Límites y seguimiento
+## Evidencia del incremento integrado
 
-T8 queda parcial. Falta completar la revisión manual de los flujos y comprobar la interfaz nativa con TalkBack en Android y VoiceOver en iOS. En el equipo Windows de la prueba no había dispositivos conectados ni simuladores nativos disponibles. Una compilación correcta por sí sola no acredita accesibilidad.
+El 18/12/2026 se comprobaron las ejecuciones de GitHub Actions de [`dce6df8`](https://github.com/ddavid07/UniMovil/commit/dce6df8f02d700d43b74bb3cdf94a637bb6d2e81), tras integrar la [PR #140](https://github.com/ddavid07/UniMovil/pull/140). Los resultados siguientes corresponden a ese commit de `main`.
 
-Para cada plataforma, registrar versión del sistema, dispositivo, commit y lector. Sin conceder ubicación, alternar mapa y lista, buscar un lugar, abrir la ficha y consultar una ruta. Revisar la legibilidad del mapa y de la atribución. Recorrer los filtros de Incidencias y Avisos, comprobar el anuncio de nombre, rol y selección, y volver al campus. Anotar cada bloqueo, paso y resultado observado. La aceptación corresponde al Product Owner y sigue pendiente.
+| Superficie            | Comprobación y resultado                                                                                                                                                 | Evidencia                                                                                                                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Calidad e integración | Pasaron formato, lint, tipos, pruebas de scripts, Jest, API, integración con Supabase local, administración, compatibilidad Expo y comparación de dos exportaciones web. | [CI](https://github.com/ddavid07/UniMovil/actions/runs/50277630865/job/155075477746)                                                                                                                             |
+| Navegador             | Pasaron Chromium, Firefox y WebKit a 1280 × 800, 390 × 844 y 320 × 640. En Chromium también pasaron teclado y visibilidad por rol en administración.                     | [Chromium y administración](https://github.com/ddavid07/UniMovil/actions/runs/50277630865/job/155075477746) y [Firefox y WebKit](https://github.com/ddavid07/UniMovil/actions/runs/50277630865/job/155075477271) |
+| Android               | Gradle generó el APK de depuración desde una preparación limpia.                                                                                                         | [Compilación Android](https://github.com/ddavid07/UniMovil/actions/runs/50277630787/job/155075476370)                                                                                                            |
+| iOS                   | Xcode compiló la aplicación y se completó el paso de instalación y arranque en el simulador de iPhone.                                                                   | [Compilación y simulador](https://github.com/ddavid07/UniMovil/actions/runs/50277630787/job/155075476794)                                                                                                        |
+| Análisis estático     | Finalizó correctamente el análisis de TypeScript.                                                                                                                        | [CodeQL](https://github.com/ddavid07/UniMovil/actions/runs/50277630864/job/155075476530)                                                                                                                         |
+
+En la comprobación local del 18/12/2026 pasaron 14 pruebas de scripts, 27 de administración y 104 de la API. La primera ejecución de `test:ci` superó los cinco segundos en una prueba de `ResetPasswordScreen`. Al repetir la suite completa con el mismo límite pasaron las 230 pruebas de 44 suites. La evidencia web y nativa de la tabla procede de CI.
+
+## Recorrido nativo pendiente
+
+En el equipo Windows de verificación no se detectaron dispositivos Android o iOS conectados. Quedan pendientes los dos recorridos de T8. En cada dispositivo, usar una compilación del commit identificado, activar el lector del sistema y repetir con el texto ampliado. Emplear datos de prueba y evitar incluir credenciales o información personal en las evidencias.
+
+| Paso                                                                                                            | Resultado que se debe comprobar                                                                                                               | Criterios                        |
+| --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Abrir sin conceder ubicación. Alternar mapa y lista, buscar un lugar, abrir su ficha y consultar «Cómo llegar». | Se anuncian nombres y acciones en orden. Es posible consultar la ruta como texto. Los símbolos se distinguen y se conserva la atribución OSM. | HU-010, HU-095.1/.4/.5, HU-100.2 |
+| Cambiar una categoría en Avisos y un estado en Incidencias. Volver al campus.                                   | El lector comunica la selección, los cambios y el estado vacío. El foco vuelve a un control utilizable.                                       | HU-095.3/.4, HU-100.3/.4         |
+| Recorrer Ayuda y Cuenta con texto ampliado y comprobar un error recuperable del mapa.                           | Se pueden leer los mensajes y activar las acciones sin recortes. Se anuncia el error y se alcanza «Reintentar mapa».                          | HU-095.2/.4, HU-100.1/.3/.4      |
+
+Registrar por separado fecha, versión del sistema, modelo de dispositivo, commit, lector y ajuste de texto, pasos, resultado observado y evidencia. Si falla un paso, enlazar el defecto al criterio y repetirlo tras corregirlo.
+
+| Plataforma     | Lector    | Resultado    |
+| -------------- | --------- | ------------ |
+| Android físico | TalkBack  | Sin ejecutar |
+| iPhone físico  | VoiceOver | Sin ejecutar |
+
+El zoom web y el arranque en simulador no validan estos recorridos. La [decisión de aceptación](README.md#decisión-de-aceptación-pendiente) sigue pendiente.
 
 Se aplica el [temario](../../assets/course-materials/) separando la evidencia técnica de la [Definición de Terminado](../../methodology/definition-of-done.md) (tema 3.1, p. 51), añadiendo regresiones ante defectos (tema 6, p. 11) y registrando medidas, limitaciones y configuración por incremento (temas 7.5, p. 7 y 7.7).

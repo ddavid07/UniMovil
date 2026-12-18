@@ -1,6 +1,6 @@
 # Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA
 
-- **Estado:** Los cortes 14.1–14.4 (#126, #127, #129–#131), las correcciones de teclado/zoom (#133), las mejoras de feedback inline (#136) y la alineación de todas las pantallas secundarias restantes (`/help`, `/reset-password`, `/auth/callback` e `IncidentFollowUp`) con auditoría automatizada `>= 12 px` están completados. El Product Owner aprobó y refinó HU-100 para este Sprint el 16/12/2026. T8 cubre toda la batería automatizada y manual web (`test:ci` 44 suites / 230 pruebas, `test:scripts` 14 pruebas, `test:web` y `test:admin-web`), quedando únicamente pendientes los recorridos manuales con TalkBack y VoiceOver en dispositivos físicos. La aceptación final del incremento y la Sprint Review siguen pendientes. Consulta las [pruebas y límites de la validación](verification.md).
+- **Estado:** Integrado en `main` hasta la [PR #140](https://github.com/ddavid07/UniMovil/pull/140). T1–T7 completadas. T8 sigue parcial por las pruebas en dispositivos físicos con TalkBack y VoiceOver. El Product Owner aprobó el alcance de HU-100 el 16/12/2026. La aceptación del incremento, la Sprint Review y la retrospectiva siguen pendientes. Véanse el [balance de cierre](#incremento-y-cierre) y la [evidencia por plataforma](verification.md#evidencia-del-incremento-integrado).
 
 ## Sprint Goal y valor
 
@@ -78,7 +78,7 @@ Los cortes 14.1–14.4 ya se encuentran integrados en `main`. Esta decisión com
 | T3  | Suavizar perímetro del campus, unificar ruta peatonal y pines Web/Nativo, y diferenciar forma y símbolo de incidencias y avisos en mapa.                                                                                            | T2, ADR-0007     | Cartografía           | Integrada en #129                                                                                                                                        |
 | T4  | Pulir cabecera a `320 px`, buscador, filtros, ficha de lugar con acceso «Cómo llegar», lista `PlaceResults` (contraste AA) y `MapAttribution`.                                                                                      | T2, T3           | Mapa y búsqueda       | Integrada en #129                                                                                                                                        |
 | T5  | Aplicar primitivos y suelo tipográfico `>= 12 px` en `RoutePlanner`, `TransitPanel`, `NearbyPlaces` y `MobilityResourcesPanel`.                                                                                                     | T2               | Rutas y transporte    | Integrada en #130                                                                                                                                        |
-| T6  | Unificar `NoticesScreen`, `AccountScreen`, `PreferencesPanel`, `SavedRoutesHistoryPanel`, `NotificationInboxPanel` («Sin leer»), `IncidentsScreen`, `IncidentFollowUp`, `HelpScreen`, `ResetPasswordScreen` y `AuthCallbackScreen`. | T2               | Pantallas secundarias | Completada (#130, #136 y alineación final de `/help`, `/reset-password` y `/auth/callback`)                                                              |
+| T6  | Unificar `NoticesScreen`, `AccountScreen`, `PreferencesPanel`, `SavedRoutesHistoryPanel`, `NotificationInboxPanel` («Sin leer»), `IncidentsScreen`, `IncidentFollowUp`, `HelpScreen`, `ResetPasswordScreen` y `AuthCallbackScreen`. | T2               | Pantallas secundarias | Integrada en #130, #136 y #140                                                                                                                           |
 | T7  | Alinear variables CSS AA, bordes de control `>= 3:1` y navegación adaptable en `apps/admin/src/styles.css` y `App.tsx`.                                                                                                             | T1               | Administración        | Integrada en #131                                                                                                                                        |
 | T8  | Ejecutar verificación transversal (`format:check`, `lint`, `typecheck`, `test:ci`, `admin:test`, `admin:build`, `export:web`, `test:web`, teclado/a11y).                                                                            | T4–T7            | Calidad               | Parcial, ver [evidencia](verification.md)                                                                                                                |
 
@@ -115,12 +115,32 @@ Los cortes 14.1–14.4 ya se encuentran integrados en `main`. Esta decisión com
 
 ## Incremento y cierre
 
-Los cuatro cortes y la corrección #133 están integrados en `main`. T1 queda completada con la aprobación y refinamiento de HU-100; T8 sigue parcial hasta completar las comprobaciones pendientes de la [evidencia](verification.md). No se registra aceptación final del Sprint ni una Sprint Review celebrada.
+### Resultado de la inspección técnica del 18/12/2026
+
+El incremento revisado es [`dce6df8`](https://github.com/ddavid07/UniMovil/commit/dce6df8f02d700d43b74bb3cdf94a637bb6d2e81) de `main`. Tras los cuatro cortes, [#133](https://github.com/ddavid07/UniMovil/pull/133) corrigió el foco y el teclado, [#136](https://github.com/ddavid07/UniMovil/pull/136) mejoró los mensajes de la interfaz y [#140](https://github.com/ddavid07/UniMovil/pull/140) completó las pantallas secundarias y la auditoría tipográfica. La [verificación de T8](verification.md#evidencia-del-incremento-integrado) recoge los resultados por plataforma.
+
+| Alcance                   | Resultado que se puede inspeccionar                                                                                     | Límite                                                                   |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| HU-010 y HU-100.2         | Mapa con relleno al 0,035, símbolos diferenciados, atribución OSM y acceso a «Cómo llegar» desde la ficha.              | Falta comprobar en dispositivo la legibilidad y el recorrido con lector. |
+| HU-099 y HU-095.1–.3 y .5 | Búsqueda sin registro, lista textual, teclado, foco, contraste y adaptación a 320 px y al 200 % en los flujos probados. | El resultado web no acredita la experiencia con lectores móviles.        |
+| HU-100.1, .3 y .4         | Paleta, tipografía mínima de 12 px, estados y navegación común en las pantallas públicas y de cuenta.                   | Queda revisar el orden del foco y los anuncios nativos.                  |
+| HU-100.5                  | Navegación administrativa por teclado, indicador de sección y visibilidad según el rol.                                 | Las sesiones de la prueba de interfaz son simuladas.                     |
+| HU-095.4                  | Teclado web y ampliación comprobados.                                                                                   | Criterio abierto en móvil. T8 sigue parcial.                             |
+
+### Decisión de aceptación pendiente
+
+La [PR #135](https://github.com/ddavid07/UniMovil/pull/135) recoge la aprobación del alcance de HU-100. Falta la decisión del Product Owner sobre el incremento integrado. Conforme a la [Definición de Terminado](../../methodology/definition-of-done.md#excepciones-de-verificación), el cierre con excepción del Sprint 13 no se extiende a este Sprint.
+
+- **Causa y riesgo.** En el entorno de verificación no se dispuso de dispositivos Android e iOS. Una persona que use lector de pantalla podría perder el foco o no oír un cambio de estado, incluso con las compilaciones en verde.
+- **Trabajo pendiente.** Completar el [recorrido nativo](verification.md#recorrido-nativo-pendiente) y registrar el resultado de cada plataforma. Conservar [HU-095.4 y el seguimiento de HU-100](../../backlog/product-backlog.md#seguimiento-del-sprint-14) en el Product Backlog mientras falte evidencia.
+- **Decisión que se debe registrar.** El Product Owner puede esperar a la verificación o aceptar el incremento con una excepción limitada a este Sprint. Registrar fecha, responsable, versión inspeccionada, alcance aceptado y criterios abiertos. La integración de esta documentación no implica aceptación, conformidad AA completa ni autorización de distribución.
 
 ### Sprint Review
 
-Pendiente de celebración al finalizar el Sprint 14.
+Pendiente. Para inspeccionar el objetivo, mostrar la búsqueda sin ubicación, alternar mapa y lista, abrir una ruta y volver al campus con teclado. Repetir a 320 px y al 200 % en las vistas probadas. Mostrar un error recuperable y el cambio de sección en administración. Contrastar los resultados con la tabla anterior y recoger comentarios y cambios de prioridad en el backlog.
 
 ### Sprint Retrospective
 
-Pendiente de celebración al finalizar el Sprint 14.
+Pendiente. A partir del fallo del marcador a 320 px y de la falta de dispositivos en T8, se propone valorar dos mejoras. Reservar un teléfono Android y un iPhone durante la planificación y repetir el recorrido de foco tras cada cambio cartográfico. Si se acuerda una mejora, registrar la acción, quién la llevará a cabo y cómo se comprobará.
+
+Las dos secciones anteriores sirven para preparar las sesiones. Las [actas](../../meetings/) se enlazarán cuando se celebren. Se aplica el [tema 3.1](../../assets/course-materials/lecture-notes/topic-03-1-agile-and-scrum.pdf) sobre inspección y adaptación del backlog (pp. 34–36), mejora del equipo (pp. 37–39) e incremento y Definición de Terminado (pp. 48–51).
