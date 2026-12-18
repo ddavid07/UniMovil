@@ -1,10 +1,10 @@
 # Sprint 14 · Verificación de los cortes y del incremento integrado
 
-El 15 de diciembre de 2026 se comprobó en Windows el incremento conjunto sobre `41887c7`. La evidencia corresponde al trabajo de desarrollo de [T3 a T8](README.md). La aceptación de HU-100 corresponde al Product Owner.
+El 15 de diciembre de 2026 se comprobó en Windows el incremento conjunto de los cortes `14.2`–`14.4` sobre `41887c7` (verificación histórica previa a la integración en `main` mediante `#129`–`#131`). La evidencia final del incremento integrado hasta `dce6df8` y la aceptación del Product Owner con excepción limitada del `18/12/2026` figuran en [Evidencia del incremento integrado](#evidencia-del-incremento-integrado).
 
-## Orden de revisión
+## Orden de revisión (histórico de cortes `14.2`–`14.4`)
 
-La tabla indica de qué corte partió cada rama. Las PR se dirigen a `main` en orden. Tras integrar #129 y #130, la comparación de 14.4 con `683057e` solo incluye administración, pruebas, CI y documentación.
+La tabla documenta de qué corte partió cada rama antes de su integración en `main` (`#129`, `#130` y `#131`). Tras integrar `#129` y `#130`, la comparación de `14.4` con `683057e` incluyó únicamente administración, pruebas, CI y documentación.
 
 | Corte y rama                              | Base inicial | Qué revisar                                                                                                                                       |
 | ----------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,7 +16,7 @@ Se mantuvieron los contratos públicos y los identificadores de prueba existente
 
 ## Reproducción
 
-Con Node 26.13.1 y npm 11.20.0, desde la raíz de la última rama y con los navegadores de Playwright instalados, ejecutar por separado los siguientes pasos.
+Con Node 26.13.1 y npm 11.20.0, desde la raíz del repositorio (`main` con los cortes integrados hasta `dce6df8`) y con los navegadores de Playwright instalados, ejecutar por separado los siguientes pasos.
 
 ```sh
 npm ci
