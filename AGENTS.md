@@ -14,8 +14,8 @@ Estas instrucciones se aplican a todo el repositorio. Síguelas junto con las in
 
 - UniMovil ayuda a estudiantes y visitantes a orientarse y desplazarse por el Campus de Moncloa de la UCM.
 - El producto público se ofrecerá en aplicaciones nativas Android/iOS y en un cliente accesible desde navegadores web. El primer flujo es consultar el mapa y buscar lugares públicos sin registro ni permiso de ubicación. El cliente web público y la aplicación administrativa son productos separados.
-- El stack objetivo se registra en `docs/adr/`: Expo, React Native, Expo Router, TypeScript y MapLibre para móvil; la estrategia técnica y los navegadores compatibles del cliente público web se decidirán mediante ADR en el Sprint 3; NestJS y REST/OpenAPI para la API cuando exista una necesidad de servidor; PostgreSQL/PostGIS para persistencia compartida; React/Vite para administración cuando se refinen esas historias.
-- No añadas backend, base de datos, autenticación, almacenamiento, rutas, panel administrativo ni servicios cloud antes de que una historia refinada los necesite.
+- El stack vigente está registrado en `docs/adr/`: Expo, React Native, Expo Router, TypeScript estricto y MapLibre para móvil; React Native Web y Leaflet/React Leaflet para el cliente público web (`ADR-0010`, `ADR-0011`, `ADR-0024`); NestJS y REST/OpenAPI para `apps/api`; PostgreSQL/PostGIS, Drizzle y Supabase local (`ADR-0014`–`ADR-0023`); y React/Vite en `apps/admin` para administración (`ADR-0020`, `ADR-0021`).
+- No añadas servicios cloud ni despliegue de producción ni nuevas capacidades fuera del alcance refinado antes de aprobar su historia o ADR.
 - MapLibre necesita un build nativo: Expo Go no sirve como única vía de desarrollo o aceptación. El mapa actual usa teselas raster de OpenStreetMap para visualización interactiva de bajo volumen, con `User-Agent` identificable, atribución visible y respeto a la caché; no se descargan ni precargan teselas y el mapa base no ofrece uso offline. El proveedor para un piloto o publicación debe elegirse y documentarse antes de ese uso.
 - La documentación vigente prevalece sobre implementaciones o documentos antiguos del remoto. Usa código histórico solo como referencia y verifica su pertinencia, procedencia y licencia antes de reutilizarlo.
 - Las decisiones aceptadas se mantienen mediante ADR numerados en `docs/adr/`. No cambies silenciosamente una decisión aceptada: crea un ADR nuevo o actualiza el existente según su convención, registra alternativas y consecuencias, y enlaza la decisión que se sustituye.
@@ -64,6 +64,11 @@ No inventes requisitos, decisiones aprobadas, reuniones, integrantes responsable
 - `docs/methodology/`: proceso de trabajo.
 - `docs/iterations/`: plan y resultados de cada Sprint; consulta especialmente el Sprint activo.
 - `docs/adr/`: arquitectura y decisiones técnicas vigentes.
+- `docs/development/`: desarrollo local, fuentes de datos, tokens visuales AA y notas de versión.
+- `docs/risks/`: plan transversal de gestión de riesgos (RSGR).
+- `docs/validation/`: matriz de trazabilidad y guía de pruebas/demo RTF.
+- `docs/memory/`: memoria técnica del proyecto.
+- `docs/delivery/`: memoria académica final, reconstrucción histórica del backlog y adjuntos de entrega.
 - `docs/assets/course-materials/`: temario y referencias académicas.
 - `docs/meetings/`: actas de reuniones celebradas.
 - La Wiki sirve como navegación y orientación; la documentación detallada versionada en este repositorio es la fuente principal del proyecto.

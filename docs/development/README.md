@@ -18,7 +18,7 @@ npm run mobile:start
 
 ## Supabase, cuentas e incidencias
 
-El API NestJS, Supabase Auth, PostgreSQL/PostGIS y Storage son necesarios para cuentas, favoritos e incidencias. El mapa y la búsqueda pública siguen disponibles sin iniciar sesión ni arrancar el API. El entorno local no usa datos reales.
+El API NestJS, Supabase Auth, PostgreSQL/PostGIS y Storage son necesarios para cuentas, favoritos, incidencias, avisos oficiales, catálogo/accesibilidad dinámicos, administración, transporte GTFS y personalización/notificaciones. El mapa y la búsqueda pública siguen disponibles sin iniciar sesión ni arrancar el API. El entorno local no usa datos reales.
 
 ```bash
 npm ci
@@ -33,7 +33,7 @@ En otra terminal, inicia la app con `npm run web:start` o `npm run mobile:start`
 
 `npm run local:env` consulta las URLs y claves locales del CLI y crea `.env.local` ignorado por Git con permisos `0600`. No pegues sus valores en la documentación ni en el cliente. `.env.example` enumera las variables sin valores secretos. `WEB_APP_URL` fija el origen de los enlaces de confirmación y recuperación. La app Expo carga las variables públicas del archivo local al iniciarse.
 
-Las migraciones de la aplicación se mantienen en Drizzle bajo `apps/api/drizzle/`; el CLI de Supabase no las duplica. `npm run db:setup-local` aplica las migraciones y configura el rol `unimovil_runtime` con privilegios limitados. `npm run db:seed-local` inserta una incidencia sintética, marcada explícitamente como ejemplo, para comprobar el feed. No uses este seed como dato del campus.
+Las migraciones de la aplicación se mantienen en Drizzle bajo `apps/api/drizzle/`; el CLI de Supabase no las duplica. `npm run db:setup-local` aplica las migraciones y configura el rol `unimovil_runtime` con privilegios limitados. `npm run db:seed-local` inserta una incidencia y un aviso sintéticos marcados como ejemplo, y siembra las categorías, lugares base (`campus-places.json`) y el snapshot inicial de transporte GTFS (`campus-transit.json`). No uses este seed como dato oficial del campus.
 
 La verificación integrada requiere el stack local activo, migraciones aplicadas y `.env.local` generado:
 
@@ -41,11 +41,11 @@ La verificación integrada requiere el stack local activo, migraciones aplicadas
 npm run test:local-supabase
 ```
 
-El comando crea y elimina cuentas de prueba, ejecuta el API temporalmente y comprueba registro/confirmación, sesión web, recuperación, favoritos, aislamiento, incidencias, bucket privado, roles/transiciones/moderación de gestión, ciclo de vida de avisos, catálogo de categorías y lugares, certeza de accesibilidad, salud de conjuntos, gobierno de cuentas con protección del último administrador, auditoría administrativa y borrado. El API local está en `http://127.0.0.1:3001/api`, la documentación OpenAPI en `/api/docs`, y Supabase Studio y Mailpit se exponen en los puertos que informa el CLI. No se configura un proyecto Supabase remoto.
+El comando crea y elimina cuentas de prueba, ejecuta el API temporalmente y comprueba registro/confirmación, sesión web, recuperación, favoritos, aislamiento RLS, incidencias, bucket privado, roles/transiciones/moderación de gestión, ciclo de vida de avisos, catálogo de categorías y lugares, certeza de accesibilidad, salud de conjuntos, gobierno de cuentas con protección del último administrador, auditoría administrativa, importación atómica GTFS y RBAC de transporte (Sprint 11), preferencias, rutas guardadas, historial y buzón de notificaciones con aislamiento por cuenta (Sprint 12), migración Drizzle sobre base poblada sin pérdida de datos (`HU-098.4`, Sprint 13) y borrado en cascada. El API local está en `http://127.0.0.1:3001/api`, la documentación OpenAPI en `/api/docs`, y Supabase Studio y Mailpit se exponen en los puertos que informa el CLI. No se configura un proyecto Supabase remoto.
 
 ## Panel administrativo (`apps/admin`)
 
-El panel de gestión de incidencias, avisos, catálogo de campus, accesibilidad, salud de datos, cuentas/roles y auditoría (Sprints 8–10) es una aplicación separada con React, Vite y TypeScript conforme a [ADR-0002](../adr/0002-application-architecture-and-stack.md) y [ADR-0020](../adr/0020-catalog-accessibility-health-and-account-governance.md). Utiliza la sesión web BFF (`credentials: 'include'`) mediante el proxy local `/api` hacia `http://127.0.0.1:3001` y no almacena tokens en el navegador.
+El panel de gestión de incidencias, avisos, catálogo de campus, accesibilidad, salud de datos, cuentas/roles, auditoría y gestión/importación de transporte GTFS (Sprints 8–11, con pulido visual y accesibilidad en Sprint 14) es una aplicación separada con React, Vite y TypeScript conforme a [ADR-0002](../adr/0002-application-architecture-and-stack.md), [ADR-0020](../adr/0020-catalog-accessibility-health-and-account-governance.md) y [ADR-0021](../adr/0021-transit-management-and-gtfs-import.md). Utiliza la sesión web BFF (`credentials: 'include'`) mediante el proxy local `/api` hacia `http://127.0.0.1:3001` y no almacena tokens en el navegador.
 
 ```bash
 npm run admin:dev
@@ -53,7 +53,7 @@ npm run admin:test
 npm run admin:build
 ```
 
-En local, el panel se sirve en `http://127.0.0.1:5173`. Para acceder a gestión de catálogo, incidencias, avisos o estado de datos (`manager` o `admin`), o a la consulta de auditoría y administración de cuentas/roles (`admin`), el rol activo debe existir en `unimovil.account_roles` con `account_status = 'active'`; la relación UCM del perfil nunca concede permisos. `npm run db:seed-local` inicializa además las categorías y lugares base de `campus-places.json` junto con los metadatos iniciales en `unimovil.catalog_data_sources`.
+En local, el panel se sirve en `http://127.0.0.1:5173`. Para acceder a gestión de catálogo, incidencias, avisos, transporte/GTFS o estado de datos (`manager` o `admin`), o a la consulta de auditoría y administración de cuentas/roles (`admin`), el rol activo debe existir en `unimovil.account_roles` con `account_status = 'active'`; la relación UCM del perfil nunca concede permisos. `npm run db:seed-local` inicializa además las categorías y lugares base de `campus-places.json`, el snapshot GTFS base de `campus-transit.json` y los metadatos iniciales en `unimovil.catalog_data_sources`.
 
 ### Operación y mantenimiento del catálogo (`Sprint 10`)
 
@@ -64,7 +64,7 @@ En local, el panel se sirve en `http://127.0.0.1:5173`. Para acceder a gestión 
 
 ## Cliente público web
 
-El cliente público usa Expo Web/React Native Web con Leaflet en navegador y MapLibre en móvil, conforme a [ADR-0011](../adr/0011-public-web-client-and-map-renderer.md). La web ofrece mapa, búsqueda, filtros, servicios cercanos, rutas peatonales y consulta de transporte, y mantiene lista textual y atribución. La aplicación administrativa es independiente.
+El cliente público usa Expo Web/React Native Web con Leaflet en navegador y MapLibre en móvil, conforme a [ADR-0011](../adr/0011-public-web-client-and-map-renderer.md). La web ofrece mapa, búsqueda, filtros, servicios cercanos, rutas peatonales, consulta de transporte, recursos de accesibilidad, avisos oficiales, incidencias, cuenta/personalización/notificaciones y ayuda (`/help`), manteniendo lista textual y atribución. La aplicación administrativa es independiente.
 
 ```bash
 npm run web:start
@@ -83,7 +83,7 @@ npx playwright install firefox webkit
 npm run test:web:matrix
 ```
 
-`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium (o con `--browsers chromium,firefox,webkit`) la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, el reflow `320 × 640`, la navegación con teclado, `/incidents`, `/notices` con marcador, `/account`, `/help` (preguntas frecuentes, versión instalada y notas de versión empaquetadas) y las ventanas de escritorio (1280 × 800), estrecha (390 × 844) y `320 × 640`. Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público y admite `--report <ruta>` para exportar evidencia JSON sin secretos. CI ejecuta Chromium en el check obligatorio y Firefox/WebKit en un job paralelo (`web-browser-matrix`), conforme a [ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). La matriz automatizada no sustituye pruebas manuales completas con lectores de pantalla.
+`export:web` genera el sitio estático en `apps/mobile/dist/`. `test:web` sirve esa exportación y comprueba con Chromium (o con `--browsers chromium,firefox,webkit`) la búsqueda de lugares, el orden de múltiples categorías dinámicas publicadas, los avisos de revisión pendiente en lugares y recursos de accesibilidad, una ruta peatonal con indicaciones, una línea y parada compartida de autobús, los horarios o su estado vacío, el reflow `320 × 640`, la ampliación de texto al `200 %` (`checkDoubledText`), la navegación con teclado, `/incidents`, `/notices` con marcador, `/account`, `/reset-password`, `/help` (preguntas frecuentes, versión instalada y notas de versión empaquetadas) y las ventanas de escritorio (1280 × 800), estrecha (390 × 844) y `320 × 640`. Bloquea las peticiones a teselas OSM para que la prueba no genere tráfico contra el servicio público y admite `--report <ruta>` para exportar evidencia JSON sin secretos. CI ejecuta Chromium en el check obligatorio y Firefox/WebKit en un job paralelo (`web-browser-matrix`), conforme a [ADR-0024](../adr/0024-reproducible-builds-browser-matrix-and-native-ci.md). La matriz automatizada no sustituye pruebas manuales completas con lectores de pantalla.
 
 Para validar la navegación de administración, ejecuta `npm run admin:build` y `npm run test:admin-web` con Chromium instalado. Playwright intercepta las solicitudes y simula tres roles locales. Consulta la [matriz de comprobaciones de teclado y texto ampliado](../iterations/sprint-14/verification.md).
 
@@ -106,6 +106,8 @@ npm run lint
 npm run typecheck
 npm run test:scripts
 npm test
+npm run api:test
+npm run admin:test
 npm run check:expo
 npm run export:android
 npm run export:ios
@@ -113,6 +115,7 @@ npm run export:web
 npm run admin:build
 npm run build:verify -- --require-dist
 npm run test:web
+npm run test:admin-web
 ```
 
 `build:verify` comprueba versiones alineadas (`.node-version`, `packageManager` y workspaces), plantilla `.env.example` sin secretos, gobernanza SHA-pinned de `.github/workflows/*.yml`, permisos declarados en `app.json` y hashes SHA-256 reproducibles de `apps/mobile/dist` y `apps/admin/dist`. Tras `expo prebuild`, usa `--check-native android` o `--check-native ios` para exigir y revisar el manifiesto correspondiente. Las exportaciones JavaScript siguen sin sustituir la compilación ni las pruebas nativas en dispositivo o emulador.
@@ -123,12 +126,12 @@ npm run test:web
 - La pantalla inicial vive en `apps/mobile/src/features/campus/`.
 - El catálogo y la búsqueda local están en `apps/mobile/src/features/campus/`.
 - El proyecto no necesita una cuenta, acceso a la ubicación, API ni base de datos para consultar el mapa y buscar lugares.
-- Para conectar el dispositivo Android con servicios locales, el lanzador Expo cambia el host `localhost` por `10.0.2.2`; no cambies las URLs del API a una dirección pública.
+- Para conectar el **emulador** Android con servicios locales, el código de cliente (`api-config.ts` y `supabase-client.ts`) resuelve `localhost`/`127.0.0.1` hacia `10.0.2.2` en tiempo de ejecución (no aplica automáticamente a un dispositivo físico); no cambies las URLs del API a una dirección pública.
 - El mapa base usa teselas raster estándar de OpenStreetMap con identificación de aplicación y atribución visibles. Su uso se limita a navegación interactiva de bajo volumen; no se descargan ni precargan teselas. Consulta el [ADR-0007](../adr/0007-development-basemap-provider.md) y la política del servicio antes de reutilizarlo.
 - El catálogo, las redes peatonales, el horario EMT y sus atribuciones se describen en [fuentes de datos](data-sources.md).
 - El cálculo peatonal local, sus límites y la generación del grafo están en [ADR-0012](../adr/0012-campus-pedestrian-routing.md).
 - El horario programado EMT y la ruta directa con tramos a pie están en [ADR-0013](../adr/0013-emt-gtfs-and-transit-routing.md); no son datos de llegada en tiempo real.
-- La propuesta de paleta AA, tipografía, elevaciones y primitivos visuales para la evolución de la interfaz está en la [guía de tokens de diseño y criterios visuales AA](ui-design-tokens.md).
+- La referencia visual vigente (paleta AA, tipografía mínima `12 px`, elevaciones y primitivos implantados en el Sprint 14) está en la [guía de tokens de diseño y criterios visuales AA](ui-design-tokens.md).
 - Las notas de la versión candidata `0.1.0`, la revisión de licencias/dependencias y los límites operativos están en [notas de versión y preparación](release-notes.md).
 
 ## Ubicación en primer plano
@@ -147,4 +150,4 @@ npx expo run:android
 
 Comprueba el manifiesto de `apps/mobile/android/app/src/main/AndroidManifest.xml` y prueba en el dispositivo la concesión y denegación del permiso, la ubicación desactivada y la consulta disponible. El proyecto Android se genera y se ignora en Git; conserva su configuración en `app.json`.
 
-La validación nativa iOS no se sustituye por `npx expo export --platform ios`. Para este Sprint 2 se aceptó expresamente la excepción de no hacer build ni prueba nativa iOS; el export, si se ejecuta, solo comprueba el bundle JavaScript y se registra por separado.
+La validación nativa iOS no se sustituye por `npx expo export --platform ios`: el export solo comprueba el bundle JavaScript. En ausencia de macOS/Xcode local, el workflow `.github/workflows/native-builds.yml` (`ADR-0024`) ejecuta la compilación y arranque en simulador iOS (`macos-latest`), mientras que las pruebas interactivas en dispositivos físicos (incluido VoiceOver y TalkBack) se registran por separado en cada plan de Sprint.

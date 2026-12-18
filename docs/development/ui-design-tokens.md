@@ -1,6 +1,6 @@
 # Guía de tokens de diseño y criterios visuales AA
 
-Esta guía recoge la referencia visual propuesta para el [plan del Sprint 14](../iterations/sprint-14/README.md). Mantiene la identidad universitaria de la UCM, respeta las restricciones cartográficas de [ADR-0007](../adr/0007-development-basemap-provider.md) y [ADR-0011](../adr/0011-public-web-client-and-map-renderer.md) y alinea la interfaz móvil, web y administrativa con los criterios WCAG 2.2 nivel AA de `HU-095`.
+Esta guía recoge la referencia visual vigente implantada en el [Sprint 14](../iterations/sprint-14/README.md). Mantiene la identidad universitaria de la UCM, respeta las restricciones cartográficas de [ADR-0007](../adr/0007-development-basemap-provider.md) y [ADR-0011](../adr/0011-public-web-client-and-map-renderer.md) y alinea la interfaz móvil, web y administrativa con los criterios WCAG 2.2 nivel AA de `HU-095`.
 
 ---
 
@@ -75,9 +75,9 @@ Todos los primitivos deben propagar `accessibilityLabel`, `accessibilityRole`, `
 ## 4. Diferenciación no cromática y paridad con `apps/admin`
 
 - **Cartografía (`CampusMap.tsx`, `LeafletCampusMap.web.tsx`, `leaflet.css`):**
-  - Suavizar el perímetro del campus (`fillOpacity: 0,03–0,04`) manteniendo un contorno granate perceptible.
-  - Unificar la ruta peatonal activa en azul `primary` con halo blanco en web y nativo.
-  - Diferenciar lugares, paradas de autobús, incidencias y avisos mediante **forma y símbolo distintos** (no compartir un círculo con `!` diferenciado únicamente por color) y garantizar contraste `>= 4,5:1` en marcadores con texto.
-  - Mantener visible la atribución `© OpenStreetMap contributors` (`ADR-0007`).
-- **Notificaciones (`NotificationInboxPanel.tsx`):** añadir una etiqueta textual explícita «Sin leer» (visible y en `accessibilityLabel`) además del borde o fondo diferencial.
-- **Panel administrativo (`apps/admin/src/styles.css`):** replicar los tokens semánticos mediante variables CSS (`--canvas: #f6f8fb`, `--control-border: #667085`, `--focus: #1557b0`, `--brand: #b71234`, etc.) manteniendo la independencia de paquetes entre React Native y React/Vite.
+  - El perímetro del campus utiliza un relleno suave (`fillOpacity: 0,035`) manteniendo un contorno granate perceptible.
+  - La ruta peatonal activa se dibuja en azul `primary` con halo blanco en web y nativo.
+  - Lugares, paradas de autobús, incidencias y avisos se diferencian mediante **forma y símbolo distintos** (sin compartir un círculo con `!` diferenciado únicamente por color) y mantienen contraste `>= 4,5:1` en marcadores con texto.
+  - La atribución `© OpenStreetMap contributors` permanece visible (`ADR-0007`).
+- **Notificaciones (`NotificationInboxPanel.tsx`):** muestra una etiqueta textual explícita «Sin leer» (visible y en `accessibilityLabel`) además del borde o fondo diferencial.
+- **Panel administrativo (`apps/admin/src/styles.css`):** replica los tokens semánticos mediante variables CSS (`--canvas: #f6f8fb`, `--control-border: #667085`, `--focus: #1557b0`, `--brand: #b71234`, etc.) manteniendo la independencia de paquetes entre React Native y React/Vite.

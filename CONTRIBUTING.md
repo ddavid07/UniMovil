@@ -17,7 +17,7 @@ El proyecto fija Node.js `26.13.1` en `.node-version` y npm `11.20.0` en `packag
 npm ci
 ```
 
-Android necesita Android Studio y Android SDK. Los builds nativos iOS necesitan macOS y Xcode. Para cuentas, favoritos e incidencias se requiere el stack local de Supabase; los pasos y variables están en la [guía de desarrollo](docs/development/README.md). Usa datos sintéticos y no añadas secretos al repositorio.
+Android necesita Android Studio y Android SDK. Los builds nativos iOS necesitan macOS y Xcode. Para cuentas, favoritos, incidencias, avisos oficiales, catálogo/accesibilidad dinámicos, administración, transporte GTFS y personalización/notificaciones se requiere el stack local de Supabase; los pasos y variables están en la [guía de desarrollo](docs/development/README.md). Usa datos sintéticos y no añadas secretos al repositorio.
 
 ## Rama y commits
 
@@ -50,21 +50,25 @@ Commit: docs: update development guide
 
 Ejecuta las comprobaciones que correspondan a las capas y plataformas afectadas. Los siguientes comandos existen en el workspace:
 
-| Comprobación                             | Comando                                         |
-| ---------------------------------------- | ----------------------------------------------- |
-| Formato                                  | `npm run format:check`                          |
-| ESLint                                   | `npm run lint`                                  |
-| TypeScript                               | `npm run typecheck`                             |
-| Pruebas del workspace                    | `npm run test:ci`                               |
-| Pruebas unitarias del API                | `npm run api:test`                              |
-| Pruebas unitarias del panel admin        | `npm run admin:test`                            |
-| Build del panel administrativo           | `npm run admin:build`                           |
-| Compatibilidad de dependencias Expo      | `npm run check:expo`                            |
-| Integración local con Supabase           | `npm run test:local-supabase`                   |
-| Exportación de web y prueba de navegador | `npm run export:web` y `npm run test:web`       |
-| Builds nativos                           | `npm run mobile:android` o `npm run mobile:ios` |
+| Comprobación                             | Comando                                               |
+| ---------------------------------------- | ----------------------------------------------------- |
+| Formato                                  | `npm run format:check`                                |
+| ESLint                                   | `npm run lint`                                        |
+| TypeScript                               | `npm run typecheck`                                   |
+| Pruebas del workspace                    | `npm run test:ci`                                     |
+| Pruebas unitarias del API                | `npm run api:test`                                    |
+| Pruebas unitarias del panel admin        | `npm run admin:test`                                  |
+| Build del panel administrativo           | `npm run admin:build`                                 |
+| Pruebas de scripts y auditoría de tokens | `npm run test:scripts`                                |
+| Compatibilidad de dependencias Expo      | `npm run check:expo`                                  |
+| Exportaciones de bundles JavaScript      | `npm run export:android`, `export:ios` y `export:web` |
+| Verificación de builds reproducibles     | `npm run build:verify -- --require-dist`              |
+| Integración local con Supabase           | `npm run test:local-supabase`                         |
+| Prueba web pública y matriz              | `npm run test:web` y `npm run test:web:matrix`        |
+| Prueba web del panel administrativo      | `npm run test:admin-web`                              |
+| Builds nativos                           | `npm run mobile:android` o `npm run mobile:ios`       |
 
-La prueba web requiere Chromium. La integración local con Supabase requiere iniciar y configurar el entorno como describe la guía de desarrollo. Un bundle JavaScript no sustituye un build ni una prueba nativa. Registra los comandos ejecutados y sus resultados; no marques como comprobada una plataforma que no se haya podido ejecutar.
+`test:web` y `test:admin-web` requieren Chromium instalado en Playwright; `test:web:matrix` requiere además Firefox y WebKit. La integración local con Supabase requiere iniciar y configurar el entorno como describe la guía de desarrollo. Un bundle JavaScript no sustituye un build ni una prueba nativa. Registra los comandos ejecutados y sus resultados; no marques como comprobada una plataforma que no se haya podido ejecutar.
 
 ## Pull requests
 

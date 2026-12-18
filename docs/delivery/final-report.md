@@ -136,7 +136,7 @@ Las referencias exactas de cada criterio, tarea, PR, prueba y decisión se conse
 
 ## 7. Gestión de riesgos
 
-El equipo mantuvo un registro RSGR con escalas de probabilidad y consecuencia, exposición, tratamiento, señales de seguimiento y respuesta. El documento [Plan de Riesgos](../risks/risk-management-plan.md) contiene las 13 fichas completas; no se substituyen sus acciones por un resumen general.
+El equipo mantuvo un registro RSGR con escalas de probabilidad y consecuencia, exposición, tratamiento, señales de seguimiento y respuesta. El documento [Plan de Riesgos](../risks/risk-management-plan.md) contiene las 13 fichas completas; no se sustituyen sus acciones por un resumen general.
 
 Al cierre, algunos riesgos de mayor exposición son:
 
@@ -155,7 +155,7 @@ La gravedad se justifica en términos del efecto si el riesgo ocurre; probabilid
 
 ### 8.1. RTF realizada por UniMovil al Grupo 2
 
-El equipo preparó una RTF documental del repositorio y Wiki de `barrib02/IS1` sobre las líneas base `3c00265` y `1c432eb`, el 30/11/2026. La jefa de revisión fue Daniel Candales Hernández y Pedro Cespon participó como revisor. El alcance se limitó a requisitos, planificación, riesgos, estructura de documentación y trazabilidad: no se evaluó el código ni se ejecutó la aplicación. El [informe original de ocho páginas](attachments/rtf-grupo2.pdf) forma parte de esta entrega.
+El equipo preparó una RTF documental del repositorio y Wiki de `barrib02/IS1` sobre las líneas base `3c00265` y `1c432eb`, el 30/11/2026. El jefe de revisión fue Daniel Candales Hernández y Pedro Cespón participó como revisor (en la portada del PDF original figura la errata «jefa» y sin tilde). El alcance se limitó a requisitos, planificación, riesgos, estructura de documentación y trazabilidad: no se evaluó el código ni se ejecutó la aplicación. El [informe original de ocho páginas](attachments/rtf-grupo2.pdf) forma parte de esta entrega.
 
 El informe registró seis hallazgos: una prioridad alta, cuatro medias y una baja. Entre ellos: discrepancias de tamaño/prioridad en el resumen de 61 historias del Grupo 2; falta de un orden único del Product Backlog; criterios ambiguos y contradicciones INVEST/tamaño; seguimiento de riesgos difícil de verificar; trazabilidad imperfecta entre planes, daily y resultados; y navegación/identidad documental no uniforme. Esos tamaños y prioridades pertenecen al Grupo 2, no a UniMovil. El informe ordena acciones correctivas y criterios de cierre, pero no afirma que el equipo revisor las ejecutara por el grupo revisado.
 
@@ -193,7 +193,7 @@ Los detalles, las ejecuciones enlazadas y las excepciones están en la [verifica
 
 ### 9.3. Trabajo abierto y límites del build
 
-No se ejecutaron los recorridos manuales de TalkBack y VoiceOver en teléfonos físicos. La automatización de simulador y las pruebas web no satisfacen esos criterios: `HU-095.4` y la comprobación nativa de mapa de `HU-100.2` siguen abiertas. También permanecen los criterios de canal institucional `HU-096.3/.4`, instalación física sobre una versión previa `HU-098.4` y disponibilidad de datos de accesibilidad confirmados para HU-024.
+No se ejecutaron los recorridos manuales de TalkBack y VoiceOver en teléfonos físicos. La automatización de simulador y las pruebas web no satisfacen esos criterios: `HU-095.4` y la comprobación nativa de mapa de `HU-100.2` siguen abiertas. También permanecen abiertos los criterios de canal institucional `HU-096.3/.4`, la instalación física sobre una versión previa `HU-098.4`, la cobertura transversal de auditoría para dominios futuros (`HU-097`) y la disponibilidad de datos de accesibilidad confirmados para `HU-024`.
 
 El código no está conectado a servicios de producción: no hay proyecto gestionado de Supabase, SMTP institucional, proceso operativo de moderación ni proveedor de teselas seleccionado para un piloto público sostenido. La release no incluye credenciales. Para levantar los entornos locales se siguen los pasos de [README](../../README.md) y [desarrollo](../development/README.md).
 

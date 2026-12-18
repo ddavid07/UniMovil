@@ -72,6 +72,8 @@ El producto público tiene como plataformas objetivo Android, iOS y navegador we
 
 La administración es una aplicación separada (`apps/admin/`). Los incrementos de gestión de incidencias y auditoría del Sprint 8 (`#65`–`#74`), avisos oficiales del Sprint 9 (`#75`–`#78`) y catálogo/accesibilidad/salud de datos/cuentas del Sprint 10 están cerrados en `main`. El Sprint 11 (gestión e importación GTFS y salud de fuentes; `#97`–`#100`) fue aceptado el 12/12/2026 tras pasar CI; el cierre registra la excepción de validación nativa Android/iOS. El Sprint 12 se aceptó el 12/12/2026 y quedó integrado mediante PR #109: preferencias, rutas, enlaces compartidos, localización y buzón de notificaciones. CI pasó, incluida la integración local Supabase; las pruebas nativas Android/iOS no se ejecutaron y su riesgo queda registrado para este Sprint.
 
+El Sprint 13 (resiliencia y estados de error, accesibilidad WCAG 2.2 AA, ayuda/versión `/help` y builds reproducibles con matriz Firefox/WebKit y CI nativa; `#115`–`#117`, `#128`, `#134`) fue aceptado el 16/12/2026 con criterios abiertos trazados (`HU-095.4` en móvil, `HU-096.3/.4` y comprobación física de `HU-098.4`). El Sprint 14 (tokens AA, primitivos UI, pulido del mapa, pantallas secundarias y administración; `#126`–`#131`, `#133`, `#136`, `#140`, `#143`) fue aceptado el 18/12/2026 con excepción limitada por falta de pruebas físicas con TalkBack/VoiceOver (`HU-095.4` y parte nativa de `HU-100.2`).
+
 Quedan fuera de las capacidades actuales la llegada de autobuses en tiempo real, una red ciclista verificada, una ruta que pueda afirmarse accesible sin atributos confirmados, la publicación de incidencias reales desde el entorno de desarrollo, un servicio Supabase de producción y la navegación en interiores. El Product Backlog y los planes de Sprint registran el trabajo futuro y sus dependencias.
 
 ---
@@ -124,9 +126,9 @@ Las fuentes, licencias, fechas y límites de cada conjunto están en [Fuentes de
 ### 3.3. Riesgos de accesibilidad, privacidad y operación
 
 - **Información de accesibilidad:** OpenStreetMap no acredita por sí solo que un acceso o camino sea accesible. Los atributos sin evidencia se muestran como desconocidos. HU-024 permanece abierta mientras no exista una ruta real respaldada por datos confirmados.
-- **Validación nativa:** los Sprints 1–7 registran la excepción iOS por falta de macOS/Xcode. En los Sprints 10–11 no se ejecutó validación nativa Android por decisión PO; tampoco se ejecutó validación iOS. Las excepciones de cierre están limitadas a cada Sprint y sus exportaciones JavaScript no cuentan como validación nativa.
-- **Servicio gestionado y cuentas:** Supabase está elegido como plataforma objetivo y se usa localmente en los Sprints 6–7 con cuentas sintéticas. No hay un proyecto Supabase remoto configurado; SMTP gestionado, alojamiento, titularidad y políticas institucionales siguen sin resolverse para operación con datos reales.
-- **Incidencias:** los informes reales empiezan privados y las evidencias se guardan en un bucket privado. La moderación institucional y el panel de gestión aún no están implementados; la consulta pública local se prueba con datos sintéticos.
+- **Validación nativa:** los Sprints 1–9 registran la excepción iOS por falta de macOS/Xcode, y los Sprints 10–12 documentan excepciones de validación nativa Android/iOS aceptadas para sus cierres. Desde el Sprint 13 (`ADR-0024`, `#117`), CI ejecuta compilación Android y arranque en simulador iOS, pero los Sprints 13 y 14 mantienen excepciones acotadas por ausencia de recorridos manuales físicos con TalkBack y VoiceOver (`HU-095.4`, parte nativa de `HU-100.2`) e instalación física sobre versión previa (`HU-098.4`). Las exportaciones JavaScript no cuentan como validación nativa.
+- **Servicio gestionado y cuentas:** Supabase está elegido como plataforma objetivo y se usa localmente en los Sprints 6–14 con cuentas y datos sintéticos. No hay un proyecto Supabase remoto configurado; SMTP gestionado, alojamiento, titularidad y políticas institucionales siguen sin resolverse para operación con datos reales.
+- **Incidencias:** los informes empiezan privados y las evidencias se guardan en un bucket privado. El panel de gestión y moderación local está implementado en `apps/admin` desde el Sprint 8 (`#65`–`#74`), pero no existe operación ni moderación institucional en producción; la consulta pública local se prueba con datos sintéticos.
 - **Dependencias y mantenimiento:** cada Sprint conserva sus riesgos y comprobaciones en su plan. Los resultados históricos no se interpretan como una auditoría recién ejecutada.
 
 ---
@@ -140,7 +142,7 @@ El catálogo distingue cuatro roles de producto:
 - **Público:** consulta información pública sin cuenta.
 - **Usuario registrado:** accede a funciones privadas como favoritos e incidencias propias.
 - **Gestor:** tramita incidencias y mantiene información cuando disponga de autorización.
-- **Administrador:** gestiona roles, fuentes y configuración global dentro del alcance futuro.
+- **Administrador:** gestiona roles y estados de cuentas, catálogo, accesibilidad, fuentes GTFS y consulta la auditoría inmutable en `apps/admin` (Sprints 8–11); la configuración operativa de producción queda fuera del entorno local.
 
 La relación de una persona con la UCM es un dato opcional de perfil y no concede por sí sola permisos administrativos.
 
@@ -148,7 +150,7 @@ La relación de una persona con la UCM es un dato opcional de perfil y no conced
 
 El catálogo vigente contiene **70 historias de usuario y 359 criterios de aceptación**, organizados en diez áreas: cuentas; mapa, búsqueda y lugares; rutas y transporte; accesibilidad y recursos; incidencias y avisos; personalización y notificaciones; administración y datos; seguridad, privacidad y calidad; cliente público web; y coherencia visual y experiencia de usuario.
 
-Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Los Sprints 8–9 están cerrados e integrados (`#65`–`#78`). El Sprint 10 (`#85`–`#92`) fue aceptado con excepción de validación nativa Android. El Sprint 11 (`#97`–`#100`) fue aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. El Sprint 12 (`#109`) quedó aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. Sprint 13 fue aceptado el 16/12/2026 con criterios de HU-095, HU-096 y HU-098 pendientes y registrados en el Product Backlog. HU-097 permanece abierta para ampliar la cobertura de auditoría.
+Los Sprints 1–7 están registrados como incrementos publicados mediante [PR #50](https://github.com/ddavid07/UniMovil/pull/50). Los Sprints 8–9 están cerrados e integrados (`#65`–`#78`). El Sprint 10 (`#85`–`#92`) fue aceptado con excepción de validación nativa Android/iOS. El Sprint 11 (`#97`–`#100`) fue aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. El Sprint 12 (`#109`) quedó aceptado el 12/12/2026 tras pasar CI, incluida la integración Docker de Supabase; su excepción Android/iOS consta en el cierre. El Sprint 13 fue aceptado el 16/12/2026 con criterios de `HU-095`, `HU-096` y `HU-098` pendientes y registrados en el Product Backlog. El Sprint 14 fue aceptado el 18/12/2026 (`#143`) sobre `dce6df8`, manteniendo abiertas `HU-095.4` y la comprobación nativa de mapa de `HU-100.2`. `HU-097` permanece abierta para ampliar la cobertura de auditoría a dominios futuros.
 
 El backlog mantiene HU-024 abierta porque todavía no se puede demostrar una ruta accesible respaldada por atributos confirmados. HU-099 tiene prioridad por acordar. Los detalles y estados por historia figuran en el [Product Backlog](../backlog/product-backlog.md).
 
@@ -163,6 +165,8 @@ Las historias de mayor presencia en los incrementos publicados son:
 - **Transporte:** HU-022, HU-025, HU-026 y HU-027, con límites explícitos para bicicleta y datos en tiempo real.
 - **Accesibilidad y recursos:** HU-024 y HU-040–045, con procedencia y certeza de los atributos.
 - **Cuentas e incidencias:** HU-001–006, HU-014, HU-060 y HU-050–053, respaldadas por autorización de API, almacenamiento privado y pruebas locales con datos sintéticos.
+- **Gestión, avisos, catálogo y transporte administrativo (Sprints 8–11):** HU-054–059, HU-016, HU-070–077 y HU-080, con auditoría inmutable (`HU-097`), importación atómica GTFS y salud de datos.
+- **Personalización, resiliencia, accesibilidad, ayuda y coherencia visual (Sprints 12–14):** HU-007, HU-017, HU-029, HU-061–066, HU-092–096, HU-098 y HU-100.
 
 Los criterios completos y sus reglas son la fuente de verdad; esta lista resume el alcance sin duplicar las fichas.
 
@@ -178,13 +182,13 @@ El Product Backlog utiliza un guion en la columna de puntos cuando no existe un 
 
 El repositorio utiliza npm Workspaces y mantiene estos componentes:
 
-| Ruta                | Responsabilidad y estado                                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| apps/mobile/        | Aplicación Expo para Android e iOS y cliente público exportable a web.                                                                                        |
-| apps/api/           | API NestJS para salud, identidad, cuentas e incidencias.                                                                                                      |
-| packages/contracts/ | Esquemas Zod, tipos compartidos y validación de cobertura aproximada del campus.                                                                              |
-| supabase/           | Configuración reproducible del stack local de Supabase.                                                                                                       |
-| apps/admin/         | Aplicación administrativa React/Vite (incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles, auditoría y gestión GTFS en Sprints 8–11). |
+| Ruta                | Responsabilidad y estado                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| apps/mobile/        | Aplicación Expo para Android e iOS y cliente público exportable a web.                                                                                                                      |
+| apps/api/           | API NestJS para salud, identidad, cuentas, incidencias, avisos oficiales, catálogo/accesibilidad, roles, transporte/GTFS, personalización, enlaces compartidos, notificaciones y auditoría. |
+| packages/contracts/ | Esquemas Zod, tipos compartidos y validación de cobertura aproximada del campus.                                                                                                            |
+| supabase/           | Configuración reproducible del stack local de Supabase.                                                                                                                                     |
+| apps/admin/         | Aplicación administrativa React/Vite (incidencias, avisos, catálogo, accesibilidad, salud de datos, cuentas/roles, auditoría y gestión GTFS en Sprints 8–11).                               |
 
 Las migraciones de PostgreSQL se mantienen con Drizzle en apps/api/drizzle/. El cliente y el API comparten los contratos disponibles desde packages/contracts/.
 
@@ -198,9 +202,9 @@ Las rutas peatonales se calculan localmente con un grafo de OpenStreetMap y Dijk
 
 ### 5.3. API, cuentas e incidencias
 
-La API NestJS ofrece REST y documentación OpenAPI. En los incrementos implementados gestiona salud, Auth, perfil, favoritos y reportes de incidencias. La autorización se comprueba en el servidor a partir de la identidad validada; ocultar controles en la interfaz no concede permisos.
+La API NestJS ofrece REST y documentación OpenAPI. En los incrementos implementados (Sprints 6–13) gestiona salud, Auth, perfil, favoritos, reportes y moderación de incidencias, auditoría administrativa, avisos oficiales, catálogo de lugares/categorías, accesibilidad, salud de datos, gobierno de roles, transporte/importación GTFS, preferencias, rutas guardadas, historial reciente, buzón de notificaciones y normalización de errores HTTP. La autorización se comprueba en el servidor a partir de la identidad validada; ocultar controles en la interfaz no concede permisos.
 
-Supabase es la plataforma elegida para PostgreSQL/PostGIS, Auth y Storage. La implementación y las pruebas de los Sprints 6–7 utilizan la instancia local con datos ficticios, y Drizzle conserva esquema y migraciones. No existe una instancia remota configurada para el producto.
+Supabase es la plataforma elegida para PostgreSQL/PostGIS, Auth y Storage. La implementación y las pruebas de los Sprints 6–14 utilizan la instancia local con datos ficticios, y Drizzle conserva esquema y migraciones (`0000`–`0009`). No existe una instancia remota configurada para el producto.
 
 En móvil, las sesiones utilizan almacenamiento seguro del sistema a través de Expo SecureStore. En web, la sesión se media mediante un BFF NestJS con cookie segura, controles de origen/CSRF y tokens de renovación protegidos en servidor. Las evidencias de incidencias se validan, normalizan, privan de metadatos EXIF y guardan en un bucket privado; no se sirven como enlaces públicos persistentes.
 
@@ -217,7 +221,7 @@ El mapa base usa teselas raster estándar de OpenStreetMap para navegación inte
 
 ### 5.5. Toolchain y automatización
 
-La toolchain fijada usa Node.js 26.13.1, npm 11.20.0, TypeScript estricto, ESLint, Prettier y Jest. La integración continua versionada se activa para pull requests contra main y cambios en main; ejecuta formato, lint, typecheck, pruebas, pruebas de API e integración local con Supabase, compatibilidad Expo, exportaciones Android/iOS/web y una comprobación web con Chromium.
+La toolchain fijada usa Node.js 26.13.1, npm 11.20.0, TypeScript estricto, ESLint, Prettier, Jest, `tsx --test` y Playwright. La integración continua versionada (`.github/workflows/ci.yml` y `.github/workflows/native-builds.yml`, `ADR-0024`) se activa para pull requests contra `main` y cambios en `main`; ejecuta formato, lint, typecheck, `test:ci`, `test:scripts`, `api:test`, `admin:test`, `admin:build`, integración local con Supabase, compatibilidad Expo, exportaciones Android/iOS/web, `build:verify`, `test:admin-web`, smoke web en Chromium, el job paralelo `web-browser-matrix` (Firefox y WebKit) y compilaciones nativas limpias de Android y simulador iOS.
 
 Los workflows de CodeQL y Dependency Review y la configuración de Dependabot también están versionados. En la inspección de solo lectura del 12 de diciembre de 2026 se comprobó que `main` requiere pull request y tres checks, no exige aprobaciones, bloquea force-push y borrado y aplica las reglas a administradores. Auto-merge está habilitado; merge commits y squash están permitidos y rebase merge está deshabilitado. No hay rulesets. Dependabot security updates, secret scanning y push protection se comprobaron el 26 de noviembre; la detección de patrones no asociados a proveedores estaba deshabilitada. `Analyze TypeScript` es uno de los tres checks requeridos; CodeQL no figura en esa lista y GitHub code scanning default setup figura como `not-configured`. El detalle se mantiene en [ADR-0006](../adr/0006-github-governance-and-ci.md); estos valores pueden cambiar.
 

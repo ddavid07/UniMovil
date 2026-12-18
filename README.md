@@ -26,6 +26,7 @@ UniMovil está dirigido a Android, iOS y navegadores web. La misma aplicación E
 - Comunicación privada de incidencias con imágenes procesadas y protegidas; consulta pública de incidencias publicadas, con filtros por categoría, estado y zona aproximada.
 - Consulta pública de avisos y restricciones oficiales vigentes con fuente, zona afectada, marcador cuando existe ubicación resoluble y advertencia en rutas peatonales.
 - Catálogo dinámico de lugares, categorías ordenadas y recursos de accesibilidad publicados desde el panel administrativo con procedencia, fecha de comprobación, certeza (`ADR-0017`), indicación de antigüedad y respaldo local sin conexión (`Modo A`).
+- Preferencias privadas de movilidad, idioma (`es`/`en`), unidades y formato de hora, rutas guardadas, historial reciente con `opt-out`, enlaces compartidos `v=1` sin PII y buzón privado de avisos (`ADR-0022`, `ADR-0023`).
 - Estados accesibles de carga, error, reintento y búsqueda sin resultados.
 - Sección de ayuda y cambios de versión (`/help`) con preguntas frecuentes bilingües (`es`/`en`), límites explícitos, versión instalada derivada de los metadatos del artefacto y notas de versión empaquetadas sin dependencia de red.
 
@@ -42,8 +43,10 @@ La posición se mantiene solo en memoria durante la sesión de la pantalla. UniM
 - Dijkstra sobre la red peatonal local de OSM y datos GTFS oficiales para las alternativas directas de EMT.
 - Expo Location para consultas puntuales de ubicación en primer plano.
 - API REST NestJS/OpenAPI, PostgreSQL/PostGIS con Drizzle, Supabase Auth y Storage.
+- React y Vite para la aplicación administrativa separada (`apps/admin`).
+- Contratos y esquemas compartidos con Zod en `packages/contracts`.
 - npm workspaces para el monorepo.
-- ESLint, Prettier, Jest y React Native Testing Library para calidad y pruebas.
+- ESLint, Prettier, Jest, React Native Testing Library, `tsx --test` / Node Test Runner y Playwright para calidad y pruebas.
 
 MapLibre y Expo Location necesitan módulos nativos; Expo Go no permite validar estos flujos. Para compilar y ejecutar se requiere Android Studio y Android SDK en Android, o macOS y Xcode en iOS.
 
@@ -61,7 +64,9 @@ npm run db:seed-local
 npm run api:dev
 ```
 
-En otra terminal, usa `npm run web:start` o `npm run mobile:start`. Las cuentas, incidencias y evidencias de desarrollo son sintéticas y se guardan en el entorno local; no hay una instancia remota configurada.
+En otra terminal, inicia el cliente con `npm run web:start` o `npm run mobile:start`, y el panel administrativo con `npm run admin:dev` (`http://127.0.0.1:5173`). Las cuentas, incidencias y evidencias de desarrollo son sintéticas y se guardan en el entorno local; no hay una instancia remota configurada.
+
+Para instalar dependencias y arrancar únicamente la aplicación móvil en modo local sin backend:
 
 ```bash
 npm ci
@@ -76,22 +81,15 @@ npm run web:start
 
 Abre `http://localhost:8081` en el navegador mientras el servidor Expo esté activo.
 
-Para exportar el sitio y ejecutar la comprobación de navegador (instala Chromium una vez):
+Para exportar el cliente web y ejecutar las comprobaciones de navegador (instala los navegadores de Playwright una vez):
 
 ```bash
 npm run export:web
 npx playwright install chromium
 npm run test:web
-# Matriz ampliada del Sprint 13
+# Matriz ampliada multi-navegador (Chromium, Firefox y WebKit)
 npx playwright install firefox webkit
 npm run test:web:matrix -- --report tmp/web-matrix.json
-npm run api:test
-npm run admin:test
-npm run admin:build
-npm run test:admin-web
-npm run test:scripts
-npm run build:verify -- --require-dist
-npm run test:local-supabase
 ```
 
 Para generar un development build nativo:
@@ -101,21 +99,33 @@ npm run mobile:android
 npm run mobile:ios
 ```
 
-Ejecuta desde la raíz las comprobaciones de calidad y las exportaciones de JavaScript:
+Ejecuta desde la raíz las comprobaciones de calidad, pruebas por paquete y exportaciones de JavaScript:
 
 ```bash
 npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run api:test
+npm run admin:test
+npm run admin:build
+npm run test:admin-web
+npm run test:scripts
 npm run check:expo
 npm run export:android
 npm run export:ios
 npm run export:web
+npm run build:verify -- --require-dist
 npm run test:web
 ```
 
-`test:web` requiere instalar Chromium una vez y ejecuta los flujos web de búsqueda, rutas y transporte en tamaños de escritorio y móvil. Las exportaciones validan el bundle JavaScript de cada plataforma; no sustituyen una compilación nativa ni una prueba en dispositivo.
+Para la integración completa con PostgreSQL/Supabase (requiere el stack local activo y `.env.local` generados con los comandos de arriba):
+
+```bash
+npm run test:local-supabase
+```
+
+`test:web` requiere instalar Chromium una vez y ejecuta los flujos web de búsqueda, rutas, transporte, `/incidents`, `/notices`, `/account`, `/help` y `/reset-password` en escritorio (`1280 × 800`), móvil estrecho (`390 × 844`), reflow `320 × 640`, navegación con teclado y ampliación al `200 %`. Las exportaciones validan el bundle JavaScript de cada plataforma; no sustituyen una compilación nativa ni una prueba en dispositivo.
 
 Consulta la [evidencia del Sprint 13](docs/iterations/sprint-13/build-evidence.md), la [verificación del Sprint 14](docs/iterations/sprint-14/verification.md) y la [guía de tokens de diseño AA](docs/development/ui-design-tokens.md) para reproducir los builds y revisar los resultados por plataforma.
 
