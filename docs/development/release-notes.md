@@ -1,8 +1,9 @@
-# Notas de versión y revisión de preparación (`0.1.0`)
+# Notas de versión y entrega académica (`0.1.0`)
 
 - **Versión del artefacto:** `0.1.0` (sincronizada entre `package.json`, los cuatro workspaces y `apps/mobile/app.json`, verificada por `npm run build:verify` y `apps/api/test/upgrade-migration.spec.ts`).
-- **Estado del artefacto:** **Compilación candidata de desarrollo** (`development_candidate`). No constituye una versión publicada en tiendas ni autoriza despliegue público u operación con datos reales.
-- **Fecha de corte:** 13 de diciembre de 2026 (`Sprint 13`).
+- **Estado del artefacto:** **Snapshot académico de una compilación candidata** (`academic_handoff`; `/help` conserva el estado `development_candidate`). No constituye una versión publicada en tiendas ni autoriza despliegue público u operación con datos reales.
+- **Fecha de corte:** 18 de diciembre de 2026 (`Sprint 14`).
+- **Release de GitHub:** [UniMovil 0.1.0 — entrega académica](https://github.com/ddavid07/UniMovil/releases/tag/v0.1.0).
 - **Consulta en la aplicación:** ruta `/help` (`apps/mobile/src/features/help/HelpScreen.tsx`) y módulo empaquetado sin dependencia de red `apps/mobile/src/shared/version-info/index.ts`.
 
 ---
@@ -26,6 +27,10 @@
    - Revisión de contraste WCAG 2.2 AA (`>= 4,5:1` en tokens semánticos), anuncios dinámicos, tablas y `skip-link` en `apps/admin`, redistribución a `320 px` CSS y alternativas textuales al mapa (`HU-095`).
    - Pantalla `/help` con preguntas frecuentes bilingües (`es`/`en`), versión derivada de `app.json`, aviso explícito de compilación candidata y notas de versión empaquetadas (`HU-096`, `HU-098`).
    - Verificación reproducible de builds (`npm run build:verify`) y compilación nativa limpia en CI para Android (`assembleDebug`) y simulador iOS (`xcodebuild` + `simctl`, `ADR-0024`).
+6. **Coherencia visual, navegación y verificación del Sprint 14:**
+   - Tokens semánticos, superficies, estados y tipografía mínima de `12 px`; contraste AA y navegación por teclado en el cliente móvil/web y la aplicación administrativa (`HU-100`, `HU-095`).
+   - Ayuda, recuperación de contraseña, callback de autenticación y seguimiento de incidencias usan los primitivos compartidos; las auditorías automatizadas de tokens, contraste y suelo tipográfico pasan.
+   - La CI sobre el incremento de código `dce6df8` verificó pruebas unitarias, API, administración y scripts; matriz Chromium/Firefox/WebKit; APK debug Android; y compilación, instalación y arranque en simulador iOS. `HU-095.4` y la comprobación nativa de mapa de `HU-100.2` permanecen abiertas.
 
 ---
 

@@ -5,6 +5,7 @@ El Product Backlog es la lista ordenada y evolutiva del trabajo de UniMovil. El 
 ## Fuente de verdad
 
 - [Product Backlog](product-backlog.md): orden, prioridad, estado, Sprint o corte y evidencia.
+- [Evolución histórica](history.md): línea base recuperable, historias añadidas o retiradas y estimaciones verificables.
 - [Historias de usuario](../requirements/user-stories/README.md): tarjeta, criterios de aceptación, reglas y dependencias.
 - [Planes y resultados de Sprint](../iterations/README.md): alcance seleccionado, comprobaciones y límites de cada incremento.
 

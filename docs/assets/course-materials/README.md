@@ -26,6 +26,10 @@ Asignatura Ingeniería del Software I, curso académico 2026–2027. Los archivo
 - [topic-07-9-1-project-planning-exercises.pdf](lecture-notes/topic-07-9-1-project-planning-exercises.pdf)
 - [topic-07-9-project-planning-rup-ieee-1058.pdf](lecture-notes/topic-07-9-project-planning-rup-ieee-1058.pdf)
 
+## Entrega final
+
+- [Instrucciones de entrega final](final-delivery-instructions.pdf), Facultad de Informática, curso 2026–2027 (documento del 1 de diciembre de 2026).
+
 ## Procedencia
 
 Los materiales fueron proporcionados por una persona colaboradora del proyecto. Entre los documentos se incluyen referencias a estándares IEEE e ISO.

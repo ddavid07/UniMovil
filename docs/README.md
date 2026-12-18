@@ -5,11 +5,12 @@ Este directorio reúne la documentación versionada junto al código. Su conteni
 ## Contenido
 
 - [Requisitos](requirements/README.md): fundamentos, catálogo funcional, historias y criterios de aceptación.
-- [Product Backlog](backlog/product-backlog.md): estado de las historias implementadas en los Sprints 1–14 y trabajo futuro.
+- [Product Backlog](backlog/product-backlog.md): estado de las historias implementadas en los Sprints 1–14 y trabajo futuro; incluye el [historial de cambios](backlog/history.md).
 - [Metodología](methodology/README.md): prácticas de trabajo, responsabilidades y [Definition of Done](methodology/definition-of-done.md).
 - [Desarrollo local](development/README.md): instalación, API, Supabase local, migraciones, builds nativos y exportación web.
 - [Tokens de diseño y criterios visuales AA](development/ui-design-tokens.md): paleta WCAG 2.2 AA, tipografía (`>= 12 px`), espaciado, primitivos UI y referencia visual del Sprint 14.
-- [Notas de versión y preparación (`0.1.0`)](development/release-notes.md): cambios integrados, conservación de datos en actualización, revisión de licencias/dependencias y límites vigentes.
+- [Notas de versión y entrega (`0.1.0`)](development/release-notes.md): cambios integrados, conservación de datos en actualización, revisión de licencias/dependencias y límites vigentes.
+- [Entrega final](delivery/README.md): [memoria académica](delivery/final-report.md), reconstrucción del backlog, uso de IA generativa e informes RTF.
 - [Fuentes de datos y atribuciones](development/data-sources.md): catálogo, cartografía, red de rutas, horarios de EMT y marca institucional.
 - [Iteraciones](iterations/README.md): índice, planes y resultados de los Sprints 1–14; incluye una [plantilla común](iterations/sprint-template.md).
 - [Validación y trazabilidad](validation/README.md): matriz `HU ↔ criterios ↔ pruebas` y verificación de los incrementos.
