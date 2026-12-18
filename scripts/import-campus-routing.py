@@ -13,7 +13,7 @@ from urllib.parse import urlencode
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BOUNDARY_PATH = ROOT / "apps/mobile/src/features/campus/data/campus-boundary.json"
+BOUNDARY_PATH = ROOT / "packages/contracts/data/campus-boundary.json"
 OUTPUT_PATH = ROOT / "apps/mobile/src/features/campus/data/campus-routing-network.json"
 OSM_MAP_API = "https://api.openstreetmap.org/api/0.6/map"
 LICENSE = "ODbL-1.0"

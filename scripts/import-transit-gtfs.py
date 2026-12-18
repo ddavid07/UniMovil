@@ -16,7 +16,7 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BOUNDARY_PATH = ROOT / "apps/mobile/src/features/campus/data/campus-boundary.json"
+BOUNDARY_PATH = ROOT / "packages/contracts/data/campus-boundary.json"
 OUTPUT_PATH = ROOT / "apps/mobile/src/features/campus/data/campus-transit.json"
 DATASET_URL = "https://datos.emtmadrid.es/es/dataset/gtfs-de-emtmadrid"
 LICENSE_NAME = "Open Data Commons Attribution License"
