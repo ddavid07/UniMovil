@@ -814,14 +814,28 @@ async function verifyViewport(browser, viewport) {
           ),
       );
     assert.deepEqual(githubHosts, []);
+    await checkDoubledText(page, viewport);
     await checkPageWidth(page, viewport);
+    await page.getByRole('link', { name: /Volver al campus/ }).press('Enter');
+    await page.waitForURL((url) => url.pathname === '/');
+    await page.getByRole('textbox', { name: 'Buscar lugares del campus' }).waitFor();
+
+    await page.goto(`${baseUrl}/reset-password`, { waitUntil: 'networkidle' });
+    await page.getByRole('heading', { name: 'Restablecer contraseña' }).waitFor();
+    await page
+      .getByText('El enlace de recuperación no es válido o ha caducado. Solicita otro.')
+      .waitFor();
+    await checkDoubledText(page, viewport);
+    await checkPageWidth(page, viewport);
+    await page.getByRole('link', { name: 'Volver a la cuenta' }).press('Enter');
+    await page.waitForURL((url) => url.pathname === '/account');
     await page.getByRole('link', { name: /Volver al campus/ }).press('Enter');
     await page.waitForURL((url) => url.pathname === '/');
     await page.getByRole('textbox', { name: 'Buscar lugares del campus' }).waitFor();
 
     assert.deepEqual(pageErrors, [], `Browser page errors at ${viewport.width}px.`);
     stdout.write(
-      `Web smoke passed for /, /incidents, /notices, /account and /help at ${viewport.width} × ${viewport.height}\n`,
+      `Web smoke passed for /, /incidents, /notices, /account, /help and /reset-password at ${viewport.width} × ${viewport.height}\n`,
     );
   } finally {
     await page.close();
