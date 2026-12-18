@@ -3,6 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-23
 - **Decisores:** Equipo UniMovil
+- **Nota de vigencia:** ampliada con localización bilingüe `es`/`en` en [ADR-0022](0022-personal-data-isolation-sync-and-deletion.md) y con la estrategia vigente de pruebas por capa (`tsx --test` / Node Test Runner en `apps/api`, `apps/admin` y `scripts`, Playwright en web y CI nativa) en [ADR-0024](0024-reproducible-builds-browser-matrix-and-native-ci.md).
 
 ## Contexto
 

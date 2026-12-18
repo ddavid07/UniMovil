@@ -3,7 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-11-23
 - **Decisores:** Equipo UniMovil
-- **Nota de vigencia:** la exclusión de una web pública de la decisión original fue sustituida por [ADR-0010](0010-public-web-client.md). El resto de esta decisión permanece vigente.
+- **Nota de vigencia:** la exclusión de una web pública de la decisión original fue sustituida por [ADR-0010](0010-public-web-client.md), y la restricción al español en la interfaz fue ampliada con soporte bilingüe `es`/`en` (`HU-065`) en [ADR-0022](0022-personal-data-isolation-sync-and-deletion.md). El resto de esta decisión permanece vigente.
 
 ## Contexto
 

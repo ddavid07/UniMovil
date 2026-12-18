@@ -41,4 +41,4 @@ Esta decisión sustituye únicamente la restricción de usar MapLibre Demo Tiles
 - [Política oficial de uso de teselas de OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/)
 - [MapLibre React Native: configuración de peticiones HTTP](https://maplibre.org/maplibre-react-native/docs/modules/transform-request-manager/)
 - [MapLibre React Native: estilos y teselas](https://maplibre.org/maplibre-react-native/docs/setup/getting-started/)
-- Implementación de referencia en `main`: `apps/mobile/src/features/campus/map/map-style.ts` y `useMapController.ts`.
+- Implementación de referencia en `main`: `apps/mobile/src/features/campus/map/map-style.ts` y `apps/mobile/src/features/campus/map/CampusMap.tsx`.

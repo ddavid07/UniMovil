@@ -4,6 +4,7 @@
 - **Fecha:** 2026-11-23
 - **Decisores:** Equipo UniMovil
 - **Última verificación de configuración remota:** 2026-12-12
+- **Nota de vigencia:** los workflows de CI se ampliaron en [ADR-0024](0024-reproducible-builds-browser-matrix-and-native-ci.md) con el job paralelo `web-browser-matrix` (Firefox y WebKit) y `.github/workflows/native-builds.yml` (Android/simulador iOS), sin cambiar los tres checks requeridos de la inspección remota del `2026-12-12`.
 
 ## Contexto
 
@@ -39,7 +40,7 @@ Los archivos versionados describen workflows, Dependabot y plantillas. Las regla
 - No se permiten force-push ni borrado de `main`.
 - Auto-merge está habilitado. Merge commits y squash están permitidos; rebase merge está deshabilitado. No se encontraron rulesets.
 - Dependabot security updates, secret scanning y secret scanning push protection están habilitados. La detección de patrones de secretos que no son de proveedores está deshabilitada.
-- `Analyze TypeScript` está en la lista de checks requeridos. CodeQL se ejecuta mediante el workflow versionado, pero no figura entre esos tres contextos requeridos; GitHub code scanning default setup figura como `not-configured`.
+- `Analyze TypeScript` (job de `.github/workflows/codeql.yml`) está en la lista de checks requeridos; el contexto del _default setup_ de CodeQL no figura entre esos tres contextos requeridos porque GitHub code scanning default setup figura como `not-configured`.
 
 La protección de rama, sus checks y los métodos de fusión se volvieron a comprobar el 12 de diciembre. Dependabot security updates, secret scanning y push protection se habían comprobado el 26 de noviembre; su estado se debe verificar de nuevo si cambia la configuración. No se modificaron Settings durante estas comprobaciones.
 

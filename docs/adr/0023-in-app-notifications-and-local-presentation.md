@@ -3,7 +3,7 @@
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-12
 - **Decisores:** Equipo UniMovil
-- **Relacionado con:** ADR-0002, ADR-0009, ADR-0014, ADR-0015, ADR-0018, ADR-0019 y ADR-0022
+- **Relacionado con:** ADR-0002, ADR-0009, ADR-0010, ADR-0014, ADR-0015, ADR-0018, ADR-0019 y ADR-0022
 
 ## Contexto
 

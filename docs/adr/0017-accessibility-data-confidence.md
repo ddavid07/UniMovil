@@ -4,6 +4,7 @@
 - **Fecha:** 2026-11-25
 - **Decisores:** Equipo UniMovil
 - **Relacionado con:** ADR-0004, ADR-0008, ADR-0012 y ADR-0014
+- **Nota de vigencia:** ampliada por [ADR-0020](0020-catalog-accessibility-health-and-account-governance.md) (reglas SQL `OSM_INSUFFICIENT_FOR_CONFIRMED` y degradación por vencimiento a 90 días) y por [ADR-0022](0022-personal-data-isolation-sync-and-deletion.md) (persistencia de `mobility_priority: 'accessible'` en `user_preferences`, manteniendo `avoidStairs` en sesión).
 
 ## Contexto
 

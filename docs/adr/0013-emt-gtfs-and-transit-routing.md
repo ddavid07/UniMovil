@@ -4,6 +4,7 @@
 - **Fecha:** 2026-11-25
 - **Decisores:** Equipo UniMovil
 - **Relacionado con:** ADR-0004, ADR-0007, ADR-0011 y ADR-0012
+- **Nota de vigencia:** sustituida parcialmente por [ADR-0021](0021-transit-management-and-gtfs-import.md) en el Sprint 11, que introduce persistencia en PostgreSQL/PostGIS e importación atómica GTFS desde administración conservando `campus-transit.json` como respaldo `Modo A` y semilla inicial.
 
 ## Contexto
 

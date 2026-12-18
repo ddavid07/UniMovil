@@ -4,6 +4,7 @@
 - **Fecha:** 2026-11-25
 - **Decisores:** Equipo UniMovil
 - **Relacionado con:** ADR-0002, ADR-0004, ADR-0007 y ADR-0010
+- **Nota de vigencia:** la matriz de navegadores y ventanas fue ampliada en [ADR-0024](0024-reproducible-builds-browser-matrix-and-native-ci.md) a Chromium, Firefox y WebKit en `1280 × 800`, `390 × 844` y reflow `320 × 640`.
 
 ## Contexto
 
