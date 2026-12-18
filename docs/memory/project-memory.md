@@ -96,7 +96,7 @@ La descripción del proceso, el refinamiento y la trazabilidad se mantienen en [
 
 Scrum contempla Sprint Planning, Daily Scrum, Sprint Review y Sprint Retrospective. La metodología del proyecto describe su propósito y relación con los artefactos. Los planes de Sprint recogen alcance y resultados; las actas se conservan por separado en [docs/meetings/](../meetings/) cuando existen registros de reuniones.
 
-La carpeta de reuniones contiene las RTF recibidas de los Grupos 6 y 7; la memoria de entrega adjunta también la RTF realizada por UniMovil al Grupo 2. Los planes distinguen las decisiones de aceptación del Product Owner de las reuniones. En el repositorio y la Wiki accesibles no se localizaron actas de Sprint Review, retrospectiva o Daily Scrum de los Sprints 1–14. La acción M-02 de la RTF del Grupo 6 —evaluar una lista de comprobación documental en una retrospectiva real— sigue pendiente; no se ha creado un acta retroactiva.
+La carpeta de reuniones contiene las RTF recibidas de los Grupos 6 y 7 y el acta de la RTF realizada por UniMovil al Grupo 1; la memoria de entrega adjunta también el informe RTF realizado por UniMovil al Grupo 2. Los planes distinguen las decisiones de aceptación del Product Owner de las reuniones. En el repositorio y la Wiki accesibles no se localizaron actas de Sprint Review, retrospectiva o Daily Scrum de los Sprints 1–14. La acción M-02 de la RTF del Grupo 6 —evaluar una lista de comprobación documental en una retrospectiva real— sigue pendiente; no se ha creado un acta retroactiva.
 
 ### 2.3. Artefactos y Definition of Done
 

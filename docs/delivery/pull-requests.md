@@ -1,6 +1,6 @@
 # Aportaciones y pull requests por integrante
 
-Consulta de GitHub del 18/12/2026, hasta la [PR #147](https://github.com/ddavid07/UniMovil/pull/147). Se incluyen solo las PR fusionadas directamente en `main`. El número identifica la propuesta y la fecha indica su integración (UTC). Las PR intermedias hacia otras ramas quedan fuera del recuento. El autor de la propuesta puede haber trabajado con otros integrantes. Los títulos se conservan tal y como constan en GitHub.
+Consulta de GitHub del 18/12/2026, hasta la [PR #148](https://github.com/ddavid07/UniMovil/pull/148). Se incluyen solo las PR fusionadas directamente en `main`. El número identifica la propuesta y la fecha indica su integración (UTC). Las PR intermedias hacia otras ramas quedan fuera del recuento, y una única PR puede integrar varios commits atómicos (por ejemplo, `#140` reúne 16 commits). El autor de la propuesta puede haber trabajado con otros integrantes. Los títulos se conservan tal y como constan en GitHub.
 
 ## Daniel David · Product Owner y Developer
 
@@ -63,7 +63,7 @@ Consulta de GitHub del 18/12/2026, hasta la [PR #147](https://github.com/ddavid0
 
 ## Pedro Cespón · Developer
 
-[`@pcespon`](https://github.com/pcespon) · 18 PR. Trabajó en validación del sistema, gestión de incidencias, avisos y correcciones de la RTF del Grupo 6. Implementó cambios de catálogo en API y administración, y la importación GTFS con su panel. Automatizó builds y la matriz web. En el Sprint 14 separó los cambios de mapa, pantallas y administración, corrigió teclado y foco, y reunió la evidencia de cierre.
+[`@pcespon`](https://github.com/pcespon) · 19 PR. Trabajó en validación del sistema, gestión de incidencias, avisos y correcciones de la RTF del Grupo 6 (donde asistió como revisado, además de participar como revisor del Grupo 2). Implementó cambios de catálogo en API y administración, y la importación GTFS con su panel. Automatizó builds y la matriz web. En el Sprint 14 separó los cambios de mapa, pantallas y administración, corrigió teclado y foco, y reunió la evidencia de cierre y cobertura de entrega.
 
 | PR                                                    | Integración | Título                                                                                                                                      |
 | ----------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -85,18 +85,19 @@ Consulta de GitHub del 18/12/2026, hasta la [PR #147](https://github.com/ddavid0
 | [#131](https://github.com/ddavid07/UniMovil/pull/131) | 2026-12-15  | feat(HU-095, HU-100): mejorar la accesibilidad del panel administrativo y documentar las pruebas (Sprint 14.4)                              |
 | [#133](https://github.com/ddavid07/UniMovil/pull/133) | 2026-12-16  | fix(HU-095): corregir la navegación por teclado y verificar la accesibilidad web del Sprint 14                                              |
 | [#142](https://github.com/ddavid07/UniMovil/pull/142) | 2026-12-18  | docs: preparar el cierre del Sprint 14 y documentar la validación pendiente de accesibilidad                                                |
+| [#148](https://github.com/ddavid07/UniMovil/pull/148) | 2026-12-18  | Completar la memoria de entrega con planificación, aportaciones, uso de IA y cobertura                                                      |
 
-## Pablo Palacios · Developer
+## Pablo Palacios Rico · Developer
 
-[`@pablopr06`](https://github.com/pablopr06) · 5 PR. Trabajó en los avisos públicos y en las pruebas de interfaz web y administrativa. Llevó al cliente la vigencia del transporte y preparó cambios de ayuda y notas de versión. En el Sprint 14 amplió la comprobación visual y el uso de componentes comunes en pantallas secundarias.
+[`@pablopr06`](https://github.com/pablopr06) · 5 PR (21 commits integrados en `main`). Implementó la consulta pública de avisos (`HU-016`, `HU-058`), las pruebas de interfaz web y administrativa del catálogo en el Sprint 10 y la comunicación de vigencia y origen manual/GTFS del transporte en cliente. En el Sprint 13 desarrolló el centro de ayuda `/help`, `version-info`, pruebas de conservación de datos en actualización y notas de versión `0.1.0`; en el Sprint 14 migró las pantallas secundarias (`/help`, `/reset-password`, `/auth/callback`, `IncidentFollowUp`) a primitivos y tokens AA, eliminó hex residuales, automatizó la auditoría tipográfica `>= 12 px`, añadió pruebas web de ampliación al `200 %` y alineó parches de Expo SDK 58 en CI. Participó como revisor en la RTF al Grupo 1 y como revisado ante el Grupo 7.
 
-| PR                                                    | Integración | Título                                                                 |
-| ----------------------------------------------------- | ----------- | ---------------------------------------------------------------------- |
-| [#78](https://github.com/ddavid07/UniMovil/pull/78)   | 2026-11-29  | Feat/hu 016 hu 058 public notices                                      |
-| [#92](https://github.com/ddavid07/UniMovil/pull/92)   | 2026-11-30  | test(HU-070,HU-071,HU-073,HU-075,HU-076): complete Sprint 10 UI/web t… |
-| [#99](https://github.com/ddavid07/UniMovil/pull/99)   | 2026-12-02  | feat(HU-072,HU-074,HU-075,HU-080): reflejar vigencia GTFS, origen man… |
-| [#128](https://github.com/ddavid07/UniMovil/pull/128) | 2026-12-14  | Feat/sprint 13 help release notes and docs                             |
-| [#140](https://github.com/ddavid07/UniMovil/pull/140) | 2026-12-18  | Feat/sprint 14 secondary screens tokens and qa                         |
+| PR                                                    | Integración | Título                                                                                                            |
+| ----------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------- |
+| [#78](https://github.com/ddavid07/UniMovil/pull/78)   | 2026-11-29  | Feat/hu 016 hu 058 public notices                                                                                 |
+| [#92](https://github.com/ddavid07/UniMovil/pull/92)   | 2026-11-30  | test(HU-070,HU-071,HU-073,HU-075,HU-076): complete Sprint 10 UI/web tests, admin accessibility and docs           |
+| [#99](https://github.com/ddavid07/UniMovil/pull/99)   | 2026-12-02  | feat(HU-072,HU-074,HU-075,HU-080): reflejar vigencia GTFS, origen manual/EMT y bajas de transporte en móvil y web |
+| [#128](https://github.com/ddavid07/UniMovil/pull/128) | 2026-12-14  | Feat/sprint 13 help release notes and docs                                                                        |
+| [#140](https://github.com/ddavid07/UniMovil/pull/140) | 2026-12-18  | Feat/sprint 14 secondary screens tokens and qa                                                                    |
 
 ## Charlie Fox · Developer
 
