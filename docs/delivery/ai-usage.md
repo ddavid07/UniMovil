@@ -6,7 +6,7 @@ El 18/12/2026 el Product Owner comunicó que los cinco integrantes usaron IA gen
 
 La asistencia en código abarcó interfaces, contratos, migraciones, scripts y pruebas. En la gestión se aplicó al refinamiento de historias, la planificación de incrementos y la revisión cruzada de ADR, riesgos, backlog y documentación. Las PR permiten reconstruir el resultado integrado. La procedencia exacta de cada fragmento, los modelos y sus versiones por persona quedaron sin registrar.
 
-**Cómo leer los casos.** Los casos 1 a 4 son ejemplos didácticos redactados con asistencia de IA para esta memoria (tanto sus instrucciones como sus respuestas son simuladas y separan la técnica de refinamiento de la evidencia real enlazada). Los casos 5 y 6 recogen sesiones reales registradas con Google Antigravity durante los Sprints 13 y 14, conservando las peticiones originales, el refinamiento aplicado, los archivos modificados y su validación en CI.
+**Cómo leer los casos.** Los casos 1 a 4 son ejemplos didácticos redactados con asistencia de IA para esta memoria (tanto sus instrucciones como sus respuestas son simuladas y separan la técnica de refinamiento de la evidencia real enlazada). Los casos 5 y 6 recogen sesiones reales registradas con Google Antigravity durante los Sprints 13 y 14, con un resumen de las peticiones, su refinamiento, los archivos modificados y la verificación en CI. Se omiten las transcripciones originales.
 
 ## Caso 1 · Un horario nuevo que no debe invalidar el anterior
 
@@ -102,7 +102,7 @@ La asistencia en código abarcó interfaces, contratos, migraciones, scripts y p
 
 **Petición inicial**
 
-> «haz un pull y dime como va el sprint 12 y 13 deberia faltar solo lo del developer 4 del sprint 13 dime si es asi»
+El equipo solicitó comparar los planes de los Sprints 12 y 13 con la versión integrada y localizar el trabajo técnico pendiente.
 
 **Respuesta y contraste del agente**
 
@@ -110,7 +110,7 @@ La asistencia en código abarcó interfaces, contratos, migraciones, scripts y p
 
 **Refinamiento**
 
-> «haz lo que falte del sprint 13 del bloque de developer 4 y subelo para luego hacer yo un merge»
+Tras el diagnóstico, pidió completar la ayuda y las notas de versión dentro del alcance del Sprint 13.
 
 **Resolución técnica y validación**
 
@@ -122,7 +122,7 @@ La asistencia en código abarcó interfaces, contratos, migraciones, scripts y p
 
 **Petición inicial y acotación de alcance**
 
-> «mirame a ver que falta de los sprints hasta el 14» → «divide lo que me falta del trabajo en varios commits» → «una cosa el sprint review no esta metido no?»
+La consulta pasó de una revisión general de los Sprints a una lista de cambios técnicos para el cierre, separada de las ceremonias sin acta.
 
 **Respuesta y refinamiento**
 
@@ -130,7 +130,7 @@ La asistencia en código abarcó interfaces, contratos, migraciones, scripts y p
 
 **Segundo refinamiento tras fallo de integración continua**
 
-> Al abrir la PR, GitHub Actions falló en `CI / Quality, platform bundles and web smoke test` y en los builds nativos. El integrante adjuntó la captura del check en rojo: «me ha salido esto que debo hacer». El asistente inspeccionó los logs de la ejecución remota, diagnosticó que `npm run check:expo` (`expo install --check`) rechazaba cuatro parches recién publicados de Expo SDK 58 (`expo ~58.1.4`, `expo-notifications ~58.1.12`, `expo-router ~58.1.1`, `react-native-worklets 0.13.3`) y aplicó `npm exec --workspace=@unimovil/mobile -- expo install --fix` actualizando `apps/mobile/package.json` y `package-lock.json`.
+> Al abrir la PR, GitHub Actions falló en `CI / Quality, platform bundles and web smoke test` y en los builds nativos. El integrante adjuntó una captura de la ejecución fallida y solicitó un diagnóstico. El asistente inspeccionó los logs de la ejecución remota, diagnosticó que `npm run check:expo` (`expo install --check`) rechazaba cuatro parches recién publicados de Expo SDK 58 (`expo ~58.1.4`, `expo-notifications ~58.1.12`, `expo-router ~58.1.1`, `react-native-worklets 0.13.3`) y aplicó `npm exec --workspace=@unimovil/mobile -- expo install --fix` actualizando `apps/mobile/package.json` y `package-lock.json`.
 
 **Validación y evidencia real**
 

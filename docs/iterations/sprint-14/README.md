@@ -1,6 +1,6 @@
 # Sprint 14 — pulido visual, tokens de diseño y accesibilidad AA
 
-- **Estado:** Cerrado por aceptación del Product Owner el 18/12/2026, con una excepción limitada de verificación. T1–T7 completadas; T8 parcial porque siguen sin ejecutarse los recorridos con TalkBack y VoiceOver en dispositivos físicos. El incremento aceptado corresponde al código integrado hasta `dce6df8`; la excepción mantiene abiertos `HU-095.4` y la comprobación nativa de `HU-100.2`. La aceptación del incremento no registra una Sprint Review ni una retrospectiva como celebradas. Véanse la [decisión de cierre](#aceptación-del-product-owner-18122026) y la [evidencia por plataforma](verification.md#evidencia-del-incremento-integrado).
+- **Estado:** Cerrado por aceptación del Product Owner el 18/12/2026, con una excepción limitada de verificación. T1–T7 completadas; T8 parcial porque siguen sin ejecutarse los recorridos con TalkBack y VoiceOver en dispositivos físicos. El incremento aceptado corresponde al código integrado hasta `dce6df8`; la excepción mantiene abiertos `HU-095.4` y la comprobación nativa de `HU-100.2`. El equipo validó por videollamada el balance de la retrospectiva final. La aceptación del PO y la validación del equipo son decisiones distintas. Véanse la [decisión de cierre](#aceptación-del-product-owner-18122026) y la [evidencia por plataforma](verification.md#evidencia-del-incremento-integrado).
 
 ## Sprint Goal y valor
 
@@ -143,6 +143,6 @@ No consta acta contemporánea de reunión con stakeholders para los Sprints 1–
 
 ### Sprint Retrospective
 
-No constan actas contemporáneas de retrospectivas para los Sprints 1–13. La **retrospectiva honesta de cierre del Sprint 14 y balance del cuatrimestre** (trabajo concentrado en picos en lugar de ritmo diario, falta de comunicación interna, omisión de ceremonias/actas `M-02`, infrautilización de Issues/Projects y estimaciones, pruebas físicas tardías y plan concreto de cambios) está recogida en [Sprint Reviews y Retrospectiva final](../../delivery/sprint-reviews-and-retrospectives.md#22-retrospectiva-final-de-cierre-sprint-14-y-balance-del-cuatrimestre--18122026) como borrador honesto de cierre del 18/12/2026.
+Los cinco integrantes validaron por videollamada la [retrospectiva final](../../delivery/sprint-reviews-and-retrospectives.md) del Sprint 14 y del cuatrimestre, según confirmó Pedro Cespón. El balance documenta las dificultades de coordinación, la falta de actas, los límites de las estimaciones y las pruebas físicas pendientes. Incluye medidas de mejora y seguimiento. Siguen sin constar actas contemporáneas de retrospectivas de los Sprints 1–13.
 
 Las [actas](../../meetings/) contendrán únicamente reuniones celebradas. Se aplica el [tema 3.1](../../assets/course-materials/lecture-notes/topic-03-1-agile-and-scrum.pdf) sobre inspección y adaptación del backlog (pp. 34–36), mejora del equipo (pp. 37–39) e incremento y Definición de Terminado (pp. 48–51).
