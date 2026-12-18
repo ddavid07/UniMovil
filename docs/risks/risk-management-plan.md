@@ -151,9 +151,9 @@ Las fichas de nivel **IN** y **H** reciben tratamiento prioritario porque afecta
 ### RG-10 — Dependencia de código o textos generados con IA sin comprensión del equipo
 
 - **Valoración:** Probable (4) × Crítica (4) = **IN (16)**.
-- **Evidencia:** [AGENTS.md](../../AGENTS.md) regula explícitamente la asistencia de agentes de código sobre un monorepo amplio (Expo, MapLibre, NestJS, Drizzle y Supabase). Si un cambio generado con IA se integra sin entender sus invariantes o sin verificar qué comprueban sus pruebas, el equipo pierde capacidad de mantenimiento y defensa técnica.
+- **Evidencia:** el Product Owner comunicó el 18/12/2026 que los cinco integrantes usaron activamente IA generativa tanto para código como para gestión documental. El historial identifica ChatGPT/Codex en la colaboración con el PO y commits del GitHub Copilot coding agent; no se conservan herramientas, modelos, prompts ni procedencia de código por integrante o archivo. El tamaño del monorepo y esta falta de trazabilidad hacen necesario comprobar comprensión y comportamiento, no asumirlos por la presencia de CI.
 - **Reducción:** trabajar en cortes y Pull Requests pequeños por historia o bloque documental, exigir lectura del diff antes de hacer commit, validar en local `format:check`, `lint`, `typecheck`, `test:ci` y `api:test`, y acompañar cada cambio funcional con pruebas comprensibles por su autor.
-- **Supervisión:** revisar en cada PR que los contratos, casos negativos y documentos afectados coinciden con la arquitectura real; comprobar antes de cada Revisión Técnica Formal que cada miembro explica la lógica de los módulos que firma.
+- **Supervisión:** revisar en cada PR que los contratos, casos negativos y documentos afectados coinciden con la arquitectura real; comprobar antes de cada Revisión Técnica Formal que cada miembro puede explicar la lógica de los módulos que presenta. Registrar prompts representativos y límites de atribución en la [memoria de uso de IA](../delivery/ai-usage.md), sin atribuir líneas a una persona o modelo sin evidencia.
 - **Gestión:** si se detecta código opaco o documentación no contrastada con la ejecución real, detener nuevas ampliaciones sobre ese bloque, simplificarlo o rehacerlo en cortes revisados y corregir cualquier afirmación no comprobada.
 
 ### RG-11 — Pérdida de ritmo semanal y acumulación de trabajo en Sprints 8–14

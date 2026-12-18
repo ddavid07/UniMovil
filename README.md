@@ -119,6 +119,10 @@ npm run test:web
 
 Consulta la [evidencia del Sprint 13](docs/iterations/sprint-13/build-evidence.md), la [verificación del Sprint 14](docs/iterations/sprint-14/verification.md) y la [guía de tokens de diseño AA](docs/development/ui-design-tokens.md) para reproducir los builds y revisar los resultados por plataforma.
 
+## Entrega académica
+
+La entrega final de Ingeniería del Software I se publica como [UniMovil 0.1.0](https://github.com/ddavid07/UniMovil/releases/tag/v0.1.0). La [memoria de entrega](docs/delivery/final-report.md) resume la evolución, el proceso Scrum, los riesgos, las pruebas, el uso de IA y las contribuciones. Esta versión no está desplegada en producción ni publicada en tiendas.
+
 ## Estructura
 
 ```text

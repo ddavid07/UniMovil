@@ -6,10 +6,11 @@
 - **Titulación:** Doble Grado en Ingeniería Informática y Matemáticas.
 - **Centro:** Facultad de Informática, Universidad Complutense de Madrid (UCM).
 - **Curso académico:** 2026/2027.
-- **Fecha de corte documental:** 16 de diciembre de 2026.
+- **Fecha de corte documental:** 18 de diciembre de 2026.
 - **Equipo y responsabilidades:** Equipo UniMovil. Las responsabilidades de Product Owner, Scrum Master y Developers se describen en la [metodología](../methodology/README.md).
 - **Repositorio de código y documentación versionada:** [github.com/ddavid07/UniMovil](https://github.com/ddavid07/UniMovil).
 - **Wiki del proyecto:** [Wiki de UniMovil](https://github.com/ddavid07/UniMovil/wiki).
+- **Memoria académica final:** [Entrega 0.1.0](../delivery/final-report.md).
 
 ---
 
@@ -93,7 +94,7 @@ La descripción del proceso, el refinamiento y la trazabilidad se mantienen en [
 
 Scrum contempla Sprint Planning, Daily Scrum, Sprint Review y Sprint Retrospective. La metodología del proyecto describe su propósito y relación con los artefactos. Los planes de Sprint recogen alcance y resultados; las actas se conservan por separado en [docs/meetings/](../meetings/) cuando existen registros de reuniones.
 
-La carpeta de reuniones contiene actas de Revisiones Técnicas Formales (RTF) de los Grupos 6 y 7. Las aceptaciones PO de Sprint 10 y Sprint 11 están registradas en sus planes y no se presentan como reuniones. No consta una retrospectiva para el Sprint 11; la acción M-02 de la RTF del Grupo 6 sigue pendiente de evaluación en una retrospectiva real.
+La carpeta de reuniones contiene las RTF recibidas de los Grupos 6 y 7; la memoria de entrega adjunta también la RTF realizada por UniMovil al Grupo 2. Los planes distinguen las decisiones de aceptación del Product Owner de las reuniones. En el repositorio y la Wiki accesibles no se localizaron actas de Sprint Review, retrospectiva o Daily Scrum de los Sprints 1–14. La acción M-02 de la RTF del Grupo 6 —evaluar una lista de comprobación documental en una retrospectiva real— sigue pendiente; no se ha creado un acta retroactiva.
 
 ### 2.3. Artefactos y Definition of Done
 
@@ -167,7 +168,7 @@ Los criterios completos y sus reglas son la fuente de verdad; esta lista resume 
 
 ### 4.4. Estimación
 
-El Product Backlog utiliza un guion en la columna de puntos cuando no existe un valor vigente registrado. No se trasladan estimaciones de documentos anteriores. La prioridad indica importancia funcional relativa y no establece por sí sola un orden de ejecución ni una fecha.
+El Product Backlog utiliza un guion en la columna de puntos cuando no existe un valor vigente registrado. La revisión de la primera línea base y del historial recuperable no encontró estimaciones numéricas de esfuerzo por historia; véase la [reconstrucción histórica del backlog](../backlog/history.md), que también separa la mención conversacional a un borrador de tres semanas de una estimación aprobada. La prioridad indica importancia funcional relativa y no establece por sí sola un orden de ejecución ni una fecha.
 
 ---
 
@@ -243,7 +244,7 @@ Las decisiones de arquitectura y configuración aceptadas se encuentran en los [
 | [13 — resiliencia y preparación de versión](../iterations/sprint-13/README.md)    | Sprint aceptado por el PO el 16/12/2026: `HU-094` completa; accesibilidad web comprobada hasta #133; permanecen pendientes TalkBack/VoiceOver nativos, canal institucional (`HU-096.3/.4`) e instalación física app-sobre-app (`HU-098.4`).                                                                                                                                                  |
 | [14 — pulido visual y accesibilidad](../iterations/sprint-14/README.md)           | Aceptado por el PO el 18/12/2026 con excepción limitada. Cortes 14.1–14.4 (#126, #127, #129–#131), seguimiento web #133, mejoras UX #136 y auditoría visual ampliada #140. T8 queda parcial; `HU-095.4` y la comprobación nativa de mapa de `HU-100.2` siguen abiertas.                                                                                                                      |
 
-Los Sprints 1–14 están cerrados por aceptación del Product Owner, con límites y excepciones registrados. Sprint 13 conserva criterios abiertos de `HU-095`, `HU-096` y `HU-098`. Sprint 14 se aceptó el 18/12/2026 sobre el incremento de código `dce6df8`, con T8 parcial; `HU-095.4` y la comprobación nativa de mapa de `HU-100.2` permanecen abiertas hasta verificarlas en dispositivos físicos. Esta decisión no acredita conformidad completa ni autorización de distribución. No consta Sprint Review ni retrospectiva celebradas para Sprint 14. El [índice de Iterations](../iterations/README.md) contiene la vista general y la plantilla compartida.
+Los Sprints 1–14 están cerrados por aceptación del Product Owner, con límites y excepciones registrados. Sprint 13 conserva criterios abiertos de `HU-095`, `HU-096` y `HU-098`. Sprint 14 se aceptó el 18/12/2026 sobre el incremento de código `dce6df8`, con T8 parcial; `HU-095.4` y la comprobación nativa de mapa de `HU-100.2` permanecen abiertas hasta verificarlas en dispositivos físicos. Esta decisión no acredita conformidad completa ni autorización de distribución. En los registros accesibles no consta que se celebraran Sprint Review o retrospectiva para este Sprint. La [memoria de entrega](../delivery/final-report.md) reúne la reconstrucción histórica, la evidencia y estas limitaciones.
 
 ---
 
